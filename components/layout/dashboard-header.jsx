@@ -4,6 +4,7 @@ import { Menu } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ThemeSwitcher } from '@/components/theme-switcher'
+import { GlobalSearch } from '@/components/search/global-search'
 import { useSession } from 'next-auth/react'
 
 export function DashboardHeader({ 
@@ -45,6 +46,11 @@ export function DashboardHeader({
         <h1 className="text-lg font-semibold md:text-xl lg:text-2xl flex-1 md:flex-none">
           {title}
         </h1>
+
+        {/* Search bar */}
+        <div className="hidden md:block flex-1 max-w-md mx-4">
+          <GlobalSearch />
+        </div>
 
         {/* Spacer for desktop */}
         <div className="hidden md:flex flex-1" />

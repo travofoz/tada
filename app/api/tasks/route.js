@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { todoDb } from '@/lib/database/db';
+import { todoDb, activityDb } from '@/lib/database/db';
 import { uuidv7 } from 'uuidv7';
 
 /**
@@ -81,8 +81,19 @@ export async function POST(request) {
       dueDate: dueDate ? new Date(dueDate).toISOString() : null
     });
 
-    // Update with Phase 1 enhancements (we'll need to enhance todoDb.create later)
-    // For now, just get the created task
+    // Log activity
+    const activityId = uuidv7();
+    activityDb.create({
+      id: activityId,
+      actorUserId: session.user.id,
+      actionType: 'created',
+      resourceType: 'todo',
+      resourceId: taskId,
+      teamId: null, // Will add team context later
+      metadata: { title: title.trim(), status, priority }
+    });
+
+    // Get the created task
     const task = todoDb.getByUser(session.user.id, {}).find(t => t.id === taskId);
 
     return NextResponse.json({ 
