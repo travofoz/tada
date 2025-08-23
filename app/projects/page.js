@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
-import { ProjectList } from '@/components/projects/project-list';
+import { ProjectDashboard } from '@/components/projects/project-dashboard';
 
 export default async function ProjectsPage() {
   const session = await getServerSession(authOptions);
@@ -13,7 +13,7 @@ export default async function ProjectsPage() {
 
   return (
     <DashboardLayout title="Projects">
-      <ProjectList />
+      <ProjectDashboard />
     </DashboardLayout>
   );
 }

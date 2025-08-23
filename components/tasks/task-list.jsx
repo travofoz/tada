@@ -5,8 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { TaskForm } from './task-form';
-import { TaskItem } from './task-item';
-import { Plus, Filter, Search } from 'lucide-react';
+import { Plus, Filter, Search, GripVertical, Edit3, Trash2, ChevronRight, ChevronDown } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 
 const priorityColors = {
@@ -25,11 +24,21 @@ const statusColors = {
 
 export function TaskList() {
   const [tasks, setTasks] = useState([]);
+  const [lists, setLists] = useState([]);
+  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
+  const [showListForm, setShowListForm] = useState(false);
   const [editingTask, setEditingTask] = useState(null);
+  const [editingList, setEditingList] = useState(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [expandedTasks, setExpandedTasks] = useState(new Set());
+  
+  // Navigation state
+  const [currentView, setCurrentView] = useState('projects'); // 'projects', 'lists', 'tasks'
+  const [selectedProject, setSelectedProject] = useState(null);
+  const [selectedList, setSelectedList] = useState(null);
 
   useEffect(() => {
     fetchTasks();
@@ -48,17 +57,12 @@ export function TaskList() {
         const listsData = listsResponse.ok ? await listsResponse.json() : { lists: [] };
         const projectsData = projectsResponse.ok ? await projectsResponse.json() : { projects: [] };
         
-        // Enrich tasks with project and list names
-        const enrichedTasks = (tasksData.tasks || []).map(task => ({
-          ...task,
-          projectName: projectsData.projects?.find(p => p.id === task.project_id)?.name || 'No Project',
-          listName: listsData.lists?.find(l => l.id === task.list_id)?.name || 'No List'
-        }));
-        
-        setTasks(enrichedTasks);
+        setTasks(tasksData.tasks || []);
+        setLists(listsData.lists || []);
+        setProjects(projectsData.projects || []);
       }
     } catch (error) {
-      console.error('Error fetching tasks:', error);
+      console.error('Error fetching data:', error);
     } finally {
       setLoading(false);
     }
@@ -107,10 +111,60 @@ export function TaskList() {
       });
 
       if (response.ok) {
-        await fetchTasks(); // Refresh list
+        await fetchTasks();
       }
     } catch (error) {
       console.error('Error deleting task:', error);
+    }
+  };
+
+  const handleListCreate = async (listData) => {
+    try {
+      const response = await fetch('/api/lists', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(listData)
+      });
+
+      if (response.ok) {
+        await fetchTasks();
+        setShowListForm(false);
+      }
+    } catch (error) {
+      console.error('Error creating list:', error);
+    }
+  };
+
+  const handleListUpdate = async (listId, updates) => {
+    try {
+      const response = await fetch(`/api/lists/${listId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updates)
+      });
+
+      if (response.ok) {
+        await fetchTasks();
+        setEditingList(null);
+      }
+    } catch (error) {
+      console.error('Error updating list:', error);
+    }
+  };
+
+  const handleListDelete = async (listId) => {
+    if (!confirm('Delete this list and all its tasks?')) return;
+
+    try {
+      const response = await fetch(`/api/lists/${listId}`, {
+        method: 'DELETE'
+      });
+
+      if (response.ok) {
+        await fetchTasks();
+      }
+    } catch (error) {
+      console.error('Error deleting list:', error);
     }
   };
 
@@ -121,15 +175,120 @@ export function TaskList() {
     return matchesSearch && matchesStatus;
   });
 
-  // Group tasks by project
-  const tasksByProject = filteredTasks.reduce((acc, task) => {
-    const projectName = task.projectName || 'No Project';
-    if (!acc[projectName]) {
-      acc[projectName] = [];
+  // Group tasks by list
+  const tasksByList = filteredTasks.reduce((acc, task) => {
+    const listId = task.list_id || 'no-list';
+    if (!acc[listId]) {
+      acc[listId] = [];
     }
-    acc[projectName].push(task);
+    acc[listId].push(task);
     return acc;
   }, {});
+
+  // Helper functions
+  const toggleTaskExpansion = (taskId) => {
+    const newExpanded = new Set(expandedTasks);
+    if (newExpanded.has(taskId)) {
+      newExpanded.delete(taskId);
+    } else {
+      newExpanded.add(taskId);
+    }
+    setExpandedTasks(newExpanded);
+  };
+
+  const getSubtasks = (parentId) => {
+    return filteredTasks.filter(task => task.parent_id === parentId);
+  };
+
+  const getProjectName = (projectId) => {
+    return projects.find(p => p.id === projectId)?.name || 'No Project';
+  };
+
+  const getListName = (listId) => {
+    return lists.find(l => l.id === listId)?.name || 'No List';
+  };
+
+  // Task Card Component
+  const TaskCard = ({ task, subtasks = [] }) => (
+    <div className="bg-white border border-border/50 rounded-lg p-3 mb-2 shadow-sm hover:shadow-md transition-shadow">
+      <div className="flex items-start justify-between mb-2">
+        <div className="flex items-center gap-2 flex-1">
+          {subtasks.length > 0 && (
+            <button
+              onClick={() => toggleTaskExpansion(task.id)}
+              className="text-gray-500 hover:text-gray-700"
+            >
+              {expandedTasks.has(task.id) ? (
+                <ChevronDown className="h-4 w-4" />
+              ) : (
+                <ChevronRight className="h-4 w-4" />
+              )}
+            </button>
+          )}
+          <div className="flex-1">
+            <h4 className="font-medium text-sm">{task.title}</h4>
+            {task.description && (
+              <p className="text-xs text-muted-foreground mt-1">{task.description}</p>
+            )}
+          </div>
+        </div>
+        <div className="flex items-center gap-1">
+          <Badge variant="outline" className={`text-xs ${statusColors[task.status]} text-white`}>
+            {task.status}
+          </Badge>
+          <Badge variant="outline" className={`text-xs ${priorityColors[task.priority]} text-white`}>
+            {task.priority}
+          </Badge>
+        </div>
+      </div>
+      
+      <div className="flex items-center justify-between text-xs text-muted-foreground">
+        <div className="flex items-center gap-3">
+          {task.project_id && (
+            <span>📁 {getProjectName(task.project_id)}</span>
+          )}
+          {task.due_date && (
+            <span>📅 {new Date(task.due_date).toLocaleDateString()}</span>
+          )}
+        </div>
+        <div className="flex gap-1">
+          <button
+            onClick={() => setEditingTask(task.id)}
+            className="p-1 hover:bg-gray-100 rounded"
+          >
+            <Edit3 className="h-3 w-3" />
+          </button>
+          <button
+            onClick={() => handleTaskDelete(task.id)}
+            className="p-1 hover:bg-red-100 text-red-600 rounded"
+          >
+            <Trash2 className="h-3 w-3" />
+          </button>
+        </div>
+      </div>
+
+      {/* Subtasks */}
+      {expandedTasks.has(task.id) && subtasks.length > 0 && (
+        <div className="mt-3 ml-4 space-y-2 border-l-2 border-gray-200 pl-3">
+          {subtasks.map(subtask => (
+            <TaskCard key={subtask.id} task={subtask} subtasks={getSubtasks(subtask.id)} />
+          ))}
+        </div>
+      )}
+
+      {/* Inline editing */}
+      {editingTask === task.id && (
+        <div className="mt-3 pt-3 border-t border-border/50">
+          <TaskForm
+            task={task}
+            onSubmit={(updates) => handleTaskUpdate(task.id, updates)}
+            onCancel={() => setEditingTask(null)}
+            isEditing
+          />
+        </div>
+      )}
+    </div>
+  );
 
   if (loading) {
     return <div className="p-4">Loading tasks...</div>;

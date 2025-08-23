@@ -8,6 +8,7 @@ import { ThemeSwitcher } from '@/components/theme-switcher'
 import { GlobalSearch } from '@/components/search/global-search'
 import { ClipboardWidget } from '@/components/clipboard/clipboard-widget'
 import { AIAssistantChat } from '@/components/ai/ai-assistant-chat'
+import { QuickTaskWidget } from '@/components/tasks/quick-task-widget'
 import { useSession, signOut } from 'next-auth/react'
 
 export function DashboardHeader({ 
@@ -61,6 +62,9 @@ export function DashboardHeader({
 
         {/* Right side actions */}
         <div className="flex items-center gap-2">
+          {/* Quick Task widget */}
+          <QuickTaskWidget />
+
           {/* AI Assistant button */}
           <Button
             variant={aiChatOpen ? "default" : "ghost"}
