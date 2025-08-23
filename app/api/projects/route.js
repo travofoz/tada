@@ -191,8 +191,8 @@ export async function POST(request) {
             // Create a list for each phase
             const listId = uuidv7();
             database.insert(
-              'INSERT INTO lists (id, project_id, name, description, position) VALUES (?, ?, ?, ?, ?)',
-              [listId, projectId, phase.name || `Phase ${index + 1}`, phase.description || '', index]
+              'INSERT INTO lists (id, owner_user_id, project_id, name, description, position) VALUES (?, ?, ?, ?, ?, ?)',
+              [listId, session.user.id, projectId, phase.name || `Phase ${index + 1}`, phase.description || '', index]
             );
             
             if (phase.tasks && Array.isArray(phase.tasks) && estimation.tasks) {
@@ -222,8 +222,8 @@ export async function POST(request) {
           // Create a default list for the tasks
           const listId = uuidv7();
           database.insert(
-            'INSERT INTO lists (id, project_id, name, description, position) VALUES (?, ?, ?, ?, ?)',
-            [listId, projectId, 'Project Tasks', 'Tasks generated from AI estimation', 0]
+            'INSERT INTO lists (id, owner_user_id, project_id, name, description, position) VALUES (?, ?, ?, ?, ?, ?)',
+            [listId, session.user.id, projectId, 'Project Tasks', 'Tasks generated from AI estimation', 0]
           );
           
           for (const task of estimation.tasks) {
