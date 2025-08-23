@@ -114,6 +114,40 @@ Team: "Design Team"
 └── Dave (Team Member - Commenter access)
 ```
 
+## Blocking/Dependency System
+
+### Cross-Resource Dependencies
+Resources can be blocked by any other resource type:
+
+#### "Can't Complete Until" Relationships
+- **Task** blocked by → Task, List, Project, or User action
+- **List** blocked by → Task, List, Project, or User action  
+- **Project** blocked by → Task, List, Project, or User action
+
+#### Examples
+```
+Task: "Deploy to production" 
+├── Blocked by: Task "Complete code review"
+├── Blocked by: List "QA Testing Checklist" 
+└── Blocked by: Project "Security Audit"
+
+Project: "Website Launch"
+├── Blocked by: Task "Get client approval"
+├── Blocked by: List "Pre-launch checklist"
+└── Blocked by: Project "Payment Gateway Integration"
+
+List: "Marketing Campaign"
+├── Blocked by: Task "Finalize budget"
+└── Blocked by: Project "Brand Guidelines Update"
+```
+
+#### Implementation
+- `blocked_by_id` + `blocked_by_type` fields on all resources
+- Multiple blocking relationships via junction table
+- Cascade resolution when blocking item is completed
+- Visual dependency chains in UI
+- Auto-notifications when blocking items are resolved
+
 ## Future Considerations
 
 - **Partial Ownership Transfer**: Transfer only specific sub-resources
@@ -121,3 +155,5 @@ Team: "Design Team"
 - **Organizational Ownership**: Resources owned by organization entities
 - **Time-based Access**: Temporary access permissions
 - **Conditional Transfers**: Automated transfers based on rules/triggers
+- **Smart Dependencies**: Auto-suggest blocking relationships based on content/context
+- **Dependency Visualization**: Gantt charts and network diagrams for complex dependency chains

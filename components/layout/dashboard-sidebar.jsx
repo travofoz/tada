@@ -2,6 +2,7 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
+import { useSession } from 'next-auth/react'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
@@ -10,6 +11,7 @@ import { dashboardNavigation } from '@/lib/config/dashboard-navigation'
 import { cn } from '@/lib/utils'
 
 export function DashboardSidebar({ className, collapsed = false, onToggle }) {
+  const { data: session } = useSession()
   const pathname = usePathname()
 
   const renderNavGroup = (items, title) => (
@@ -110,6 +112,16 @@ export function DashboardSidebar({ className, collapsed = false, onToggle }) {
         <div className="px-3">
           {renderNavGroup(dashboardNavigation.settings)}
         </div>
+
+        {/* Admin navigation - only show for admin users */}
+        {session?.user?.role === 'admin' && (
+          <>
+            <Separator />
+            <div className="px-3">
+              {renderNavGroup(dashboardNavigation.admin, 'Admin')}
+            </div>
+          </>
+        )}
 
       </div>
 
