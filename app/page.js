@@ -17,87 +17,87 @@ function SuggestionButtons({ onSuggestionClick }) {
   const [fadeKey, setFadeKey] = useState(0)
 
   const suggestions = useMemo(() => [
-    'Build a fitness app with workout tracking and meal planning',
-    'Create a personal finance dashboard with budget management', 
-    'Design a social media platform for pet owners',
-    'Develop an e-commerce site for handmade crafts',
-    'Build a project management tool for freelancers',
-    'Create a recipe sharing app with ingredient lists',
-    'Design a meditation and mindfulness mobile app',
-    'Develop a local event discovery platform',
-    'Build a home automation control system',
-    'Create a language learning app with AI tutoring',
-    'Design a travel planning and booking platform',
-    'Develop a task scheduling app for teams',
-    'Build a portfolio website for photographers',
-    'Create a habit tracking app with gamification',
-    'Design a restaurant ordering and delivery system',
-    'Develop a real estate listing platform',
-    'Build a weather app with hyper-local forecasting',
-    'Create a music streaming service with social features',
-    'Design a job board for remote workers',
-    'Develop a video conferencing platform for education',
+    'Build a fitness app that judges your form using computer vision and existential dread',
+    'Create a personal finance dashboard that tells you exactly how broke you\'ll be in retirement', 
+    'Design OnlyFans for houseplants (PlantFans) - subscribers pay to watch your succulents grow',
+    'Develop an NFT marketplace for screenshots of your own tweets',
+    'Build Notion but for ADHD people who will abandon it after 2 weeks anyway',
+    'Create a recipe app that only shows meals you can make with 3 ingredients and crushing depression',
+    'Design a meditation app that plays the sound of your GitHub contribution graph filling up',
+    'Develop Yelp but for rating other people\'s code reviews',
+    'Build a home automation system that judges your life choices out loud',
+    'Create Duolingo but it teaches you how to explain technical debt to your PM',
+    'Design a travel app that only shows places you can afford with your startup salary',
+    'Develop Slack but every message is automatically passive-aggressive',
+    'Build a portfolio website that crashes when someone actually tries to hire you',
+    'Create a habit tracker that sends your failures directly to your mother',
+    'Design DoorDash but for emergency therapy sessions at 2am',
+    'Develop Zillow but for rating how likely your neighbors are to complain about noise',
+    'Build a weather app that includes your ex\'s emotional forecast',
+    'Create Spotify but it only plays lo-fi beats while you debug production on Friday night',
+    'Design AngelList but specifically for funding your emotional support side projects',
+    'Develop Zoom but with a "cry alone" breakout room feature',
     // AI-Generated Suggestions - Batch 1
-    'A web-based collaborative storyboarding tool for indie filmmakers, allowing real-time sketching, scene notes, and export to PDF',
-    'A mobile app that uses AR to overlay plant care tips and watering schedules when you point your camera at houseplants',
-    'An API that aggregates global air quality data and provides customizable alerts for developers building health‑aware applications',
-    'A browser game where players program tiny robots in JavaScript to solve puzzle mazes and compete on leaderboards',
-    'A desktop utility that monitors clipboard activity and suggests context‑aware shortcuts or formatting templates',
-    'A progressive web app that lets users create and share personalized workout routines with video demonstrations and progress tracking',
-    'A Slack bot that analyzes channel sentiment in real time and offers morale‑boosting memes when negativity spikes',
-    'A web platform for crowdsourced translation of open‑source documentation, gamifying contributions with badges and points',
-    'A mobile mindfulness app that adapts breathing exercises based on the user\'s heart‑rate data from a wearable device',
-    'An API that provides real‑time cryptocurrency transaction graphs for developers building portfolio dashboards',
-    'A 2‑D side‑scrolling platformer where players control a time‑shifting character to solve environment puzzles',
-    'A SaaS tool that auto‑generates GDPR‑compliant privacy policies based on user input and continuously monitors compliance changes',
-    'A web app that visualizes personal finance data with interactive Sankey diagrams and predictive budgeting insights',
-    'A mobile game that turns daily commute routes into RPG quests, awarding virtual loot for distance traveled',
-    'A CI/CD pipeline plugin that automatically detects insecure dependencies and suggests secure alternatives',
-    'An API that returns culturally appropriate greeting messages based on locale, time zone, and user preferences',
-    'A Chrome extension that rewrites complex legal jargon on webpages into plain English while preserving legal meaning',
-    'A multiplayer trivia app that uses real‑time speech‑to‑text to let users answer questions verbally',
-    'A desktop app that syncs and visualizes Git commit histories across multiple repositories as a unified timeline',
-    'A web‑based recipe generator that creates meal plans from a user\'s dietary restrictions and pantry inventory',
-    'An IoT dashboard that lets homeowners control and schedule smart‑plug power usage with AI‑driven energy‑saving recommendations',
-    'A VR meditation experience that procedurally generates calming environments based on the user\'s mood inputs',
-    'A RESTful service that converts handwritten notes images into structured Markdown using OCR and AI',
-    'A gamified language learning app that uses a card‑matching mechanic to teach vocabulary in short daily sessions',
-    'A browser‑based code editor that supports live pair programming through WebRTC video and shared cursors',
-    'A mobile tool that scans receipts, extracts expense data, and auto‑categorizes them for personal budgeting',
-    'A web API that returns historical weather patterns for any location, ideal for agricultural planning apps',
-    'A turn‑based strategy game where players manage a colony on an alien planet, balancing resources and alien diplomacy',
-    'A command‑line utility that benchmarks internet speed across multiple servers and logs results for network diagnostics',
-    'A progressive web app that helps volunteers organize community clean‑up events with sign‑up sheets and map routes',
-    'An AI‑powered chatbot that assists users in drafting cover letters tailored to specific job postings',
-    'A desktop scheduler that visualizes and optimizes meeting times across global time zones using constraint solving',
-    'A social networking site for book lovers that matches readers based on genre preferences and reading speed',
-    'A mobile app that uses the phone\'s microphone to detect snoring patterns and suggests sleep improvement tips',
-    'An API that provides random, location‑based trivia questions for travel‑themed applications',
-    'A web app that lets musicians collaboratively compose sheet music in real time with version control',
-    'A puzzle game that challenges players to rearrange circuitry components to power a virtual robot',
-    'A SaaS platform that monitors website accessibility compliance and generates actionable remediation reports',
-    'A mobile health app that tracks daily water intake and sends smart reminders based on activity levels',
-    'A backend service that generates stylized QR codes that embed brand colors and logos while remaining scannable',
-    'An interactive map that visualizes global COVID‑19 vaccination rates with time‑slider heatmaps',
-    'A browser game where players debug malfunctioning code snippets to advance through levels and earn achievements',
-    'A tool that automatically converts CSV datasets into interactive dashboards using customizable widgets',
-    'A smartwatch app that alerts cyclists of upcoming traffic signals and suggests optimal speed adjustments',
-    'A web‑based mentorship matching platform that pairs junior developers with mentors based on skill gaps and goals',
-    'A mobile AR game that hides virtual treasures in real‑world landmarks, encouraging exploration and education',
-    'An API that predicts stock price volatility using machine learning models trained on news sentiment',
-    'A desktop note‑taking app that organizes thoughts using mind‑map visualizations and supports markdown export',
-    'A serverless function that validates and sanitizes user‑generated HTML to prevent XSS attacks in web apps',
-    'A multiplayer online board game that simulates planetary colonization, requiring negotiation and resource management',
-    // AI-Generated Suggestions - Batch 2 (Creative/Experimental)
-    'AI-powered scent composer that generates custom perfume recipes based on a user\'s mood diary',
-    'AR-enabled street art explorer that overlays historical anecdotes and artist interviews onto murals when viewed through a smartphone',
-    'Crowdsourced urban soundscape map where participants record ambient noises and the system visualizes city acoustics in real time',
-    'Interactive LED floor installation that reacts to footstep pressure patterns to create collaborative rhythm performances',
-    'Smart composting companion robot that monitors kitchen waste, suggests recipes to reduce waste, and tracks carbon offset contributions',
-    'VR empathy trainer that immerses users in daily challenges faced by people with invisible disabilities, adjusting difficulty based on biometric feedback',
-    'Procedural music generator that translates live weather data from any location into ambient soundtracks for meditation',
-    'DIY biofeedback wearable that captures heart rate variability and visualizes emotional states through kinetic sculpture movements',
-    'Community-run microgrid simulator where neighborhoods allocate renewable energy credits and negotiate power trades via a game interface',
+    'Figma but it automatically adds Comic Sans when you\'re not looking',
+    'Pokemon Go but you catch JavaScript errors in the wild and they\'re all TypeError: undefined',
+    'API that tells you which of your friends are actually just ChatGPT bots (spoiler: it\'s all of them)',
+    'Browser game where you debug other people\'s React components while they judge your life choices',
+    'Desktop app that automatically saves everything to your Downloads folder and never lets you find it again',
+    'PWA for sharing workout routines that nobody will ever actually do (includes 47 unused gym memberships)',
+    'Slack bot that replaces all your messages with "this could have been an email" after 5pm',
+    'GitHub but for documenting all the times you said "I\'ll refactor this later" (spoiler: you didn\'t)',
+    'Apple Watch app that monitors your stress levels and suggests you should have gone to therapy years ago',
+    'API that provides real-time graphs of your regret levels as you buy more Ethereum',
+    'Mario but every time you die the game posts your failures to LinkedIn with "thoughts on resilience?"',
+    'GDPR compliance tool that generates 47-page privacy policies nobody will read (including yourself)',
+    'Mint.com but it just shows a single red line going down while playing sad violin music',
+    'Pokemon Go but for collecting technical debt - gotta catch \'em all (spoiler: they\'re breeding)',
+    'CI/CD plugin that automatically pushes to main every Friday at 5pm with "YOLO" commit messages',
+    'API that returns "Hello World" in 47 languages but they\'re all just increasingly passive-aggressive',
+    'Chrome extension that turns all legal documents into "ur fucked lol" with varying degrees of politeness',
+    'Kahoot but every wrong answer automatically applies you to 12 MLM schemes',
+    'Git visualizer that shows your commit history as a timeline of increasingly desperate weekend commits',
+    'Recipe app that only suggests meals made from whatever expired stuff is in your fridge right now',
+    'Smart home dashboard that turns off your internet when you\'ve been coding for 14 hours straight (you\'ll thank it later)',
+    'VR meditation that generates calming environments until you realize you\'re just procrastinating on that PR review',
+    'OCR service that converts your handwritten notes into Markdown but judges your handwriting in the README',
+    'Duolingo but every wrong answer makes you explain your career choices to your disappointed Asian parents',
+    'VS Code but every time you pair program it live streams your imposter syndrome to Twitch',
+    'Receipt scanner that categorizes all expenses as "things I bought instead of going to therapy"',
+    'Weather API for farmers that also includes a forecast for how dead your houseplants will be',
+    'Civilization VI but you\'re managing a Silicon Valley startup and the aliens are your investors',
+    'CLI tool that tests your internet speed and judges you for still using DSL in 2024',
+    'Volunteer coordination app that matches you with community service based on your GitHub commit frequency (spoiler: you\'re not helping anyone)',
+    'ChatGPT for cover letters that makes you sound desperate in 12 different professional ways',
+    'Calendar app that schedules meetings across time zones and automatically includes "sorry I\'m late" in every invite',
+    'Goodreads but it matches you with people who will judge you for not finishing Infinite Jest',
+    'Sleep tracking app that detects your snoring and automatically orders you a CPAP machine on Amazon',
+    'Trivia API that asks "why are you traveling instead of saving for retirement?" based on your location',
+    'Google Docs for musicians but every collaboration ends in a heated argument about tempo',
+    'Electronics puzzle game where every solution reveals how unemployable you\'d be as an actual engineer',
+    'Accessibility compliance tool that generates reports nobody reads while your site remains completely unusable',
+    'Hydration app that tracks your water intake and judges you for drinking energy drinks at 3am instead',
+    'QR code generator that makes branded codes so ugly even your scanner app gives up and suggests therapy',
+    'COVID map that shows vaccination rates and your likelihood of getting canceled for having opinions about them',
+    'Leetcode but every bug you fix in the game gets committed directly to production (featuring real consequences!)',
+    'CSV dashboard maker that turns your spreadsheet of failures into beautiful visualizations of incompetence',
+    'Smartwatch for cyclists that alerts you to traffic lights and your impending mid-life crisis',
+    'Blind but for finding someone to explain why your code sucks (mentorship with extra emotional damage)',
+    'Pokemon Go but you collect rare bugs from legacy codebases (shiny segfaults are worth 1000 XP)',
+    'ML stock predictor trained on WSB sentiment analysis and cocaine-fueled Discord chats',
+    'Notion but for mind maps that you\'ll abandon after making one titled "My Life Goals" with no content',
+    'Serverless function that sanitizes HTML but introduces 3 new vulnerabilities for every XSS it prevents',
+    'Risk but you\'re colonizing Mars and every negotiation is just arguing about who has to debug the oxygen system',
+    // Peak TPOT Slop - The Good Stuff 🔥
+    'AI nose that makes custom perfumes based on your Twitter sentiment (warning: may smell like desperation)',
+    'AR app that shows street art history but mostly just displays "FIRST" comments from 2008',
+    'Sound map where everyone uploads their city noise and it just becomes a heat map of motorcycle exhausts and crying',
+    'LED floor that responds to footsteps by playing the Vine boom sound effect (advanced users can unlock air horn)',
+    'Robot that judges your food waste and automatically orders you a therapist specializing in guilt and climate anxiety',
+    'VR disability simulator that makes you experience checking your privilege in real-time (includes haptic feedback)',
+    'Weather music generator that turns hurricanes into lo-fi beats and droughts into sad indie acoustic songs',
+    'DIY heart monitor that turns your anxiety into kinetic sculptures (featuring the "production deploy on Friday" collection)',
+    'Neighborhood energy trading sim where you can buy renewable credits with Dogecoin and everyone argues about NFTs',
     'Algorithmic poetry printer that uses satellite imagery of users\' hometowns to inspire haikus printed on biodegradable paper',
     'Haptic storytelling glove that renders tactile sensations corresponding to narrative events in an audiobook',
     'Digital garden planner that uses computer vision to assess backyard sunlight patterns and recommends optimal plant pairings',
@@ -220,12 +220,12 @@ export default function Home() {
   }
 
   const features = [
-    { icon: Brain, title: 'AI-Powered', desc: 'Smart project estimation and task breakdown' },
-    { icon: Zap, title: 'Lightning Fast', desc: 'Blazing performance with Next.js 15' },
-    { icon: Users, title: 'Team Collaboration', desc: 'Real-time collaboration tools' },
-    { icon: Shield, title: 'Self-Host Ready', desc: 'Host on a cheap VPS for small teams' },
-    { icon: Smartphone, title: 'Mobile First', desc: 'Perfect on any device, anywhere' },
-    { icon: Palette, title: '35+ Themes', desc: 'Beautiful themes with OKCHL colors' }
+    { icon: Brain, title: 'AI-Powered*', desc: '*AI is just a fancy autocomplete that somehow works' },
+    { icon: Zap, title: 'Lightning Fast', desc: 'Next.js 15 goes brrrrr (when it actually compiles)' },
+    { icon: Users, title: 'Team "Collaboration"', desc: 'Real-time tools for arguing about semicolons' },
+    { icon: Shield, title: 'Self-Host Ready', desc: 'Break your own server instead of ours' },
+    { icon: Smartphone, title: 'Mobile First', desc: 'Perfect for checking why prod is down at 3am' },
+    { icon: Palette, title: '35+ Themes', desc: 'Beautiful ways to procrastinate on actual work' }
   ]
 
   return (
@@ -250,7 +250,7 @@ export default function Home() {
               TADA
             </h1>
             <p className="text-2xl md:text-3xl text-muted-foreground mb-4 animate-fade-in-up delay-200">
-              AI-Powered Project Management <span className="text-primary font-bold">Suite</span>
+              AI-Powered <span className="line-through">Chaos</span> Project Management <span className="text-primary font-bold">Slop</span>
             </p>
             <p className="text-lg text-muted-foreground mb-12 max-w-2xl mx-auto animate-fade-in-up delay-400">
               Far beyond todo lists. Complete project lifecycle management with AI estimation, 
@@ -690,7 +690,7 @@ export default function Home() {
       <section className="py-20 px-4 bg-muted/5">
         <div className="container mx-auto">
           <h2 className="text-4xl font-bold text-center mb-16 animate-fade-in-up">
-            Why Choose TADA?
+            Why Choose TADA? (Because You Hate Yourself)
           </h2>
           <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
             {features.map((feature, i) => (
@@ -710,8 +710,8 @@ export default function Home() {
       <section className="py-20 px-4 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10">
         <div className="container mx-auto">
           <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">Open Beta Features</h2>
-            <p className="text-xl text-muted-foreground">Join early access to cutting-edge project management</p>
+            <h2 className="text-4xl font-bold mb-4">Open Beta Slop</h2>
+            <p className="text-xl text-muted-foreground">Join early access to barely-functional project management</p>
           </div>
           
           <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -719,28 +719,28 @@ export default function Home() {
             <div className="space-y-4">
               <h3 className="text-lg font-bold text-primary flex items-center gap-2">
                 <div className="w-2 h-2 bg-primary rounded-full animate-pulse"></div>
-                Live Now
+                Live Now (Kinda)
               </h3>
               <ul className="space-y-2 text-sm">
                 <li className="flex items-center gap-2">
                   <div className="w-1 h-1 bg-chart-2 rounded-full"></div>
-                  AI Project Estimation
+                  AI Project Overestimation
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1 h-1 bg-chart-2 rounded-full"></div>
-                  Smart Task Breakdown
+                  Smart Task Breakdown (Into Chaos)
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1 h-1 bg-chart-2 rounded-full"></div>
-                  35+ Beautiful Themes
+                  35+ Ways to Procrastinate
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1 h-1 bg-chart-2 rounded-full"></div>
-                  Real-time Collaboration
+                  Real-time Disappointment
                 </li>
                 <li className="flex items-center gap-2">
                   <div className="w-1 h-1 bg-chart-2 rounded-full"></div>
-                  Mobile-First Design
+                  Mobile-First Existential Crisis
                 </li>
               </ul>
             </div>
