@@ -6,6 +6,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { CheckSquare, Calendar, Tag, Star, Plus, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Timer } from '@/components/tasks/timer-widget'
+import { ActivityFeed } from '@/components/activity/activity-feed'
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
@@ -155,6 +156,11 @@ export default async function DashboardPage() {
               </Button>
             </CardContent>
           </Card>
+        </div>
+
+        {/* Activity Feed */}
+        <div className="mt-6">
+          <ActivityFeed limit={10} />
         </div>
       </div>
     </DashboardLayout>
