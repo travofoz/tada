@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { projectDb, activityDb, todoDb, swotDb } from '@/lib/database/db';
+import { projectDb, activityDb, todoDb, swotDb, database } from '@/lib/database/db';
 import { uuidv7 } from 'uuidv7';
 
 /**
