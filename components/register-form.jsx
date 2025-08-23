@@ -9,9 +9,10 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
-import { Loader2, AlertCircle, RefreshCw, Eye, EyeOff, HelpCircle, Zap } from 'lucide-react'
+import { Loader2, AlertCircle, RefreshCw, Eye, EyeOff, HelpCircle, Zap, Copy } from 'lucide-react'
 import { PasswordStrengthIndicator } from '@/components/password-strength-indicator'
 import { PasswordMatchIndicator } from '@/components/password-match-indicator'
+import { toast } from 'sonner'
 
 export function RegisterForm({
   className,
@@ -30,16 +31,73 @@ export function RegisterForm({
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   const [showPasswordModal, setShowPasswordModal] = useState(false)
+  const [showPassphrases, setShowPassphrases] = useState(false)
+  const [showTraditional, setShowTraditional] = useState(false)
   const router = useRouter()
 
-  // Generate password suggestions (passphrases) in modal
+  // Copy password to clipboard with toast
+  const copyToClipboard = async (password) => {
+    try {
+      // Try modern clipboard API first (only if available and in secure context)
+      if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(password)
+        toast.success('Password copied to clipboard!')
+        return
+      }
+      
+      // Fallback for non-secure contexts (like remote development)
+      const textArea = document.createElement('textarea')
+      textArea.value = password
+      textArea.style.position = 'fixed'
+      textArea.style.left = '-999999px'
+      textArea.style.top = '-999999px'
+      document.body.appendChild(textArea)
+      textArea.focus()
+      textArea.select()
+      
+      const successful = document.execCommand('copy')
+      document.body.removeChild(textArea)
+      
+      if (successful) {
+        toast.success('Password copied to clipboard!')
+      } else {
+        // If both methods fail, show the password in a toast for manual copy
+        toast('Password ready to copy:', {
+          description: password,
+          duration: 5000
+        })
+      }
+    } catch (err) {
+      console.error('Failed to copy:', err)
+      // Show password in toast for manual copy
+      toast('Password ready to copy:', {
+        description: password,
+        duration: 5000
+      })
+    }
+  }
+
+  // Generate password suggestions (passphrases) with toggle
   const generatePasswordSuggestions = async () => {
+    if (showPassphrases && passwordSuggestions.length > 0) {
+      // Toggle off if already showing
+      setShowPassphrases(false)
+      setPasswordSuggestions([])
+      return
+    }
+    
+    // Close traditional if open
+    setShowTraditional(false)
+    setTraditionalPasswords([])
+    
     try {
       const response = await fetch('/api/auth/register?action=password-suggestions&count=3')
       const data = await response.json()
       setPasswordSuggestions(data.suggestions || [])
+      setShowPassphrases(true)
     } catch (error) {
       console.error('Failed to generate password suggestions:', error)
+      toast.error('Failed to generate passphrases')
     }
   }
 
@@ -67,22 +125,35 @@ export function RegisterForm({
     return password.split('').sort(() => 0.5 - Math.random()).join('')
   }
 
-  // Generate 3 traditional password options
+  // Generate 3 traditional password options with toggle
   const generateTraditionalPasswords = () => {
+    if (showTraditional && traditionalPasswords.length > 0) {
+      // Toggle off if already showing
+      setShowTraditional(false)
+      setTraditionalPasswords([])
+      return
+    }
+    
+    // Close passphrases if open
+    setShowPassphrases(false)
+    setPasswordSuggestions([])
+    
     const passwords = []
     for (let i = 0; i < 3; i++) {
       passwords.push(generateTraditionalPassword())
     }
     setTraditionalPasswords(passwords)
+    setShowTraditional(true)
   }
 
-  const useTraditionalPassword = (password) => {
+  const usePassword = (password) => {
     setFormData(prev => ({
       ...prev,
       password: password,
       confirmPassword: password
     }))
     setShowPasswordModal(false)
+    copyToClipboard(password)
   }
 
   const handleChange = (e) => {
@@ -260,31 +331,34 @@ export function RegisterForm({
                                 type="button" 
                                 onClick={generatePasswordSuggestions}
                                 className="w-full"
-                                variant="outline"
+                                variant={showPassphrases ? "default" : "outline"}
                               >
                                 <RefreshCw className="h-4 w-4 mr-2" />
-                                Generate Passphrase Options
+                                {showPassphrases ? 'Hide Passphrases' : 'Generate Passphrase Options'}
                               </Button>
                               
-                              {passwordSuggestions.length > 0 && (
+                              {showPassphrases && passwordSuggestions.length > 0 && (
                                 <div className="space-y-1">
                                   <p className="text-xs text-muted-foreground">Choose one:</p>
                                   {passwordSuggestions.map((suggestion, index) => (
-                                    <button
-                                      key={index}
-                                      type="button"
-                                      className="block w-full text-left text-sm px-3 py-2 rounded bg-green-50 dark:bg-green-900/40 hover:bg-green-100 dark:hover:bg-green-900/60 border font-mono transition-colors"
-                                      onClick={() => {
-                                        setFormData(prev => ({
-                                          ...prev,
-                                          password: suggestion,
-                                          confirmPassword: suggestion
-                                        }))
-                                        setShowPasswordModal(false)
-                                      }}
-                                    >
-                                      {suggestion}
-                                    </button>
+                                    <div key={index} className="flex gap-2">
+                                      <button
+                                        type="button"
+                                        className="flex-1 text-left text-sm px-3 py-2 rounded bg-green-50 dark:bg-green-900/40 hover:bg-green-100 dark:hover:bg-green-900/60 border font-mono transition-colors"
+                                        onClick={() => usePassword(suggestion)}
+                                      >
+                                        {suggestion}
+                                      </button>
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        className="px-2 py-2"
+                                        onClick={() => copyToClipboard(suggestion)}
+                                      >
+                                        <Copy className="h-4 w-4" />
+                                      </Button>
+                                    </div>
                                   ))}
                                 </div>
                               )}
@@ -307,24 +381,34 @@ export function RegisterForm({
                                 type="button" 
                                 onClick={generateTraditionalPasswords}
                                 className="w-full"
-                                variant="outline"
+                                variant={showTraditional ? "default" : "outline"}
                               >
                                 <Zap className="h-4 w-4 mr-2" />
-                                Generate Strong Password Options
+                                {showTraditional ? 'Hide Passwords' : 'Generate Strong Password Options'}
                               </Button>
                               
-                              {traditionalPasswords.length > 0 && (
+                              {showTraditional && traditionalPasswords.length > 0 && (
                                 <div className="space-y-1">
                                   <p className="text-xs text-muted-foreground">Choose one:</p>
                                   {traditionalPasswords.map((password, index) => (
-                                    <button
-                                      key={index}
-                                      type="button"
-                                      className="block w-full text-left text-sm px-3 py-2 rounded bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 border font-mono transition-colors break-all"
-                                      onClick={() => useTraditionalPassword(password)}
-                                    >
-                                      {password}
-                                    </button>
+                                    <div key={index} className="flex gap-2">
+                                      <button
+                                        type="button"
+                                        className="flex-1 text-left text-sm px-3 py-2 rounded bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 border font-mono transition-colors break-all"
+                                        onClick={() => usePassword(password)}
+                                      >
+                                        {password}
+                                      </button>
+                                      <Button
+                                        type="button"
+                                        variant="ghost"
+                                        size="sm"
+                                        className="px-2 py-2"
+                                        onClick={() => copyToClipboard(password)}
+                                      >
+                                        <Copy className="h-4 w-4" />
+                                      </Button>
+                                    </div>
                                   ))}
                                 </div>
                               )}
