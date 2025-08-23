@@ -1,0 +1,75 @@
+'use client'
+
+import { Menu } from 'lucide-react'
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
+import { ThemeSwitcher } from '@/components/theme-switcher'
+import { useSession } from 'next-auth/react'
+
+export function DashboardHeader({ 
+  title = "Dashboard", 
+  onMobileMenuToggle,
+  showMobileMenu = false 
+}) {
+  const { data: session } = useSession()
+  
+  const userInitials = session?.user?.email 
+    ? session.user.email.substring(0, 2).toUpperCase()
+    : "U"
+
+  const userRole = session?.user?.role || "user"
+
+  return (
+    <header className="sticky top-0 z-40 border-b bg-background">
+      <div className="flex h-16 items-center gap-4 px-4 md:px-6">
+        {/* Mobile menu button */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className="md:hidden"
+          onClick={onMobileMenuToggle}
+          aria-label="Toggle menu"
+        >
+          <Menu className="h-5 w-5" />
+        </Button>
+
+        {/* Mobile brand */}
+        <div className="flex items-center gap-2 md:hidden">
+          <div className="flex h-8 w-8 items-center justify-center rounded-md bg-primary text-primary-foreground text-sm font-bold">
+            T
+          </div>
+          <span className="font-semibold">tada</span>
+        </div>
+
+        {/* Page title */}
+        <h1 className="text-lg font-semibold md:text-xl lg:text-2xl flex-1 md:flex-none">
+          {title}
+        </h1>
+
+        {/* Spacer for desktop */}
+        <div className="hidden md:flex flex-1" />
+
+        {/* Right side actions */}
+        <div className="flex items-center gap-2">
+          {/* Role badge */}
+          <Badge 
+            variant={userRole === 'admin' ? 'destructive' : 'secondary'}
+            className="hidden sm:inline-flex capitalize"
+          >
+            {userRole}
+          </Badge>
+
+          {/* Theme selector */}
+          <ThemeSwitcher />
+
+          {/* Sign out button */}
+          <form action="/api/auth/signout" method="post">
+            <Button variant="outline" size="sm" type="submit">
+              Sign Out
+            </Button>
+          </form>
+        </div>
+      </div>
+    </header>
+  )
+}

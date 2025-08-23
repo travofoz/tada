@@ -1,14 +1,11 @@
 import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
-import { ThemeSwitcher } from '@/components/theme-switcher'
+import { DashboardLayout } from '@/components/layout/dashboard-layout'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { CheckSquare, Calendar, Tag, Star, Plus, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { signOut } from 'next-auth/react'
 
-/**
- * Basic Dashboard Page - placeholder until full dashboard is built
- */
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
 
@@ -18,103 +15,144 @@ export default async function DashboardPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
-      {/* Header */}
-      <header className="border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
-        <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <div className="flex items-center space-x-4">
-            <h1 className="text-2xl font-bold">tada</h1>
-            <div className="hidden md:flex items-center space-x-2">
-              <span className="text-sm text-muted-foreground">Welcome,</span>
-              <span className="text-sm font-medium">{session.user?.name}</span>
-              {session.user?.role === 'admin' && (
-                <span className="text-xs bg-primary text-primary-foreground px-2 py-1 rounded">
-                  Admin
-                </span>
-              )}
-            </div>
-          </div>
-          
-          <div className="flex items-center space-x-3">
-            <ThemeSwitcher />
-            <form action="/api/auth/signout" method="post">
-              <Button variant="outline" size="sm" type="submit">
-                Sign Out
-              </Button>
-            </form>
-          </div>
+    <DashboardLayout title="Dashboard">
+      <div className="space-y-6">
+        {/* Welcome section */}
+        <div className="space-y-2">
+          <h1 className="text-3xl font-bold tracking-tight">Welcome to tada</h1>
+          <p className="text-muted-foreground">
+            Manage your tasks and stay organized.
+          </p>
         </div>
-      </header>
 
-      {/* Main Content */}
-      <main className="container mx-auto p-4 space-y-6">
-        {/* Welcome Card */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Welcome to Tada! 🎉</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-muted-foreground">
-              You're successfully logged in! This is a basic dashboard placeholder.
-            </p>
-            
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="p-4 border rounded-lg">
-                <h3 className="font-semibold mb-2">User Info</h3>
-                <div className="text-sm space-y-1">
-                  <p><strong>Name:</strong> {session.user?.name}</p>
-                  <p><strong>Email:</strong> {session.user?.email}</p>
-                  <p><strong>Role:</strong> {session.user?.role}</p>
-                  <p><strong>ID:</strong> {session.user?.id}</p>
-                </div>
-              </div>
-              
-              <div className="p-4 border rounded-lg">
-                <h3 className="font-semibold mb-2">Theme System</h3>
-                <p className="text-sm text-muted-foreground mb-3">
-                  Try switching themes using the theme picker in the top right!
-                </p>
-                <div className="text-xs text-muted-foreground space-y-1">
-                  <p>✨ 35+ Beautiful Themes</p>
-                  <p>🎨 OKCHL Color System</p>
-                  <p>🌙 Light/Dark/System modes</p>
-                </div>
-              </div>
-            </div>
+        {/* Quick stats */}
+        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Total Tasks</CardTitle>
+              <CheckSquare className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">12</div>
+              <p className="text-xs text-muted-foreground">
+                +2 from yesterday
+              </p>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Completed</CardTitle>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">8</div>
+              <p className="text-xs text-muted-foreground">
+                67% completion rate
+              </p>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Due Today</CardTitle>
+              <Calendar className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">3</div>
+              <p className="text-xs text-muted-foreground">
+                2 overdue
+              </p>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+              <CardTitle className="text-sm font-medium">Categories</CardTitle>
+              <Tag className="h-4 w-4 text-muted-foreground" />
+            </CardHeader>
+            <CardContent>
+              <div className="text-2xl font-bold">5</div>
+              <p className="text-xs text-muted-foreground">
+                Work, Personal, etc.
+              </p>
+            </CardContent>
+          </Card>
+        </div>
 
-            {/* Features Coming Soon */}
-            <div className="border-t pt-4">
-              <h3 className="font-semibold mb-2">Coming Soon</h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2 text-sm">
-                <div className="flex items-center space-x-2">
-                  <span>📝</span>
-                  <span>Todo Management</span>
+        <div className="grid gap-6 lg:grid-cols-2">
+          {/* Recent tasks */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <CheckSquare className="h-5 w-5" />
+                Recent Tasks
+              </CardTitle>
+              <CardDescription>
+                Your latest task activity
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm">
+                  <div className="h-2 w-2 rounded-full bg-green-500" />
+                  <span className="flex-1">Complete project proposal</span>
+                  <span className="text-muted-foreground">2h ago</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <span>📁</span>
-                  <span>Projects</span>
+                <div className="flex items-center gap-2 text-sm">
+                  <div className="h-2 w-2 rounded-full bg-yellow-500" />
+                  <span className="flex-1">Review code changes</span>
+                  <span className="text-muted-foreground">4h ago</span>
                 </div>
-                <div className="flex items-center space-x-2">
-                  <span>🏷️</span>
-                  <span>Categories</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <span>🔗</span>
-                  <span>Dependencies</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <span>💾</span>
-                  <span>Rich Content</span>
-                </div>
-                <div className="flex items-center space-x-2">
-                  <span>👥</span>
-                  <span>User Management</span>
+                <div className="flex items-center gap-2 text-sm">
+                  <div className="h-2 w-2 rounded-full bg-blue-500" />
+                  <span className="flex-1">Schedule team meeting</span>
+                  <span className="text-muted-foreground">Yesterday</span>
                 </div>
               </div>
-            </div>
-          </CardContent>
-        </Card>
-      </main>
-    </div>
+              <Button className="w-full" variant="outline">
+                <Plus className="h-4 w-4 mr-2" />
+                Add New Task
+              </Button>
+            </CardContent>
+          </Card>
+
+          {/* Starred tasks */}
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Star className="h-5 w-5" />
+                Starred Tasks
+              </CardTitle>
+              <CardDescription>
+                Your most important tasks
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <div className="flex items-center gap-2 text-sm">
+                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                  <span className="flex-1">Finish quarterly report</span>
+                  <span className="text-muted-foreground">Due tomorrow</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                  <span className="flex-1">Call with client</span>
+                  <span className="text-muted-foreground">Today 3pm</span>
+                </div>
+                <div className="flex items-center gap-2 text-sm">
+                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                  <span className="flex-1">Deploy new features</span>
+                  <span className="text-muted-foreground">This week</span>
+                </div>
+              </div>
+              <Button className="w-full" variant="outline">
+                View All Starred
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </DashboardLayout>
   )
 }

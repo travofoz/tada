@@ -37,42 +37,84 @@ export function RegisterForm({
 
   // Copy password to clipboard with toast
   const copyToClipboard = async (password) => {
+    let copySuccessful = false
+    
+    console.log('Clipboard debug:', {
+      hasNavigator: typeof navigator !== 'undefined',
+      hasClipboard: typeof navigator !== 'undefined' && !!navigator.clipboard,
+      isSecureContext: window.isSecureContext,
+      protocol: window.location.protocol,
+      hostname: window.location.hostname
+    })
+    
     try {
       // Try modern clipboard API first (only if available and in secure context)
       if (typeof navigator !== 'undefined' && navigator.clipboard && window.isSecureContext) {
         await navigator.clipboard.writeText(password)
-        toast.success('Password copied to clipboard!')
-        return
+        copySuccessful = true
+        console.log('✅ Modern clipboard API worked')
+      } else {
+        // Fallback for non-secure contexts (like remote development)
+        const textArea = document.createElement('textarea')
+        textArea.value = password
+        textArea.style.position = 'fixed'
+        textArea.style.left = '-999999px'
+        textArea.style.top = '-999999px'
+        textArea.style.opacity = '0'
+        textArea.style.pointerEvents = 'none'
+        document.body.appendChild(textArea)
+        
+        // Focus and select text
+        textArea.focus()
+        textArea.select()
+        textArea.setSelectionRange(0, password.length)
+        
+        // Try to copy
+        copySuccessful = document.execCommand('copy')
+        document.body.removeChild(textArea)
       }
       
-      // Fallback for non-secure contexts (like remote development)
-      const textArea = document.createElement('textarea')
-      textArea.value = password
-      textArea.style.position = 'fixed'
-      textArea.style.left = '-999999px'
-      textArea.style.top = '-999999px'
-      document.body.appendChild(textArea)
-      textArea.focus()
-      textArea.select()
-      
-      const successful = document.execCommand('copy')
-      document.body.removeChild(textArea)
-      
-      if (successful) {
+      if (copySuccessful) {
         toast.success('Password copied to clipboard!')
       } else {
-        // If both methods fail, show the password in a toast for manual copy
-        toast('Password ready to copy:', {
+        // Show password in toast for manual copy since clipboard methods failed
+        toast('Clipboard access denied. Password:', {
           description: password,
-          duration: 5000
+          duration: 8000,
+          action: {
+            label: 'Select All',
+            onClick: () => {
+              // Create another textarea and select all for easy manual copy
+              const tempArea = document.createElement('textarea')
+              tempArea.value = password
+              tempArea.style.position = 'fixed'
+              tempArea.style.left = '50%'
+              tempArea.style.top = '50%'
+              tempArea.style.transform = 'translate(-50%, -50%)'
+              tempArea.style.zIndex = '9999'
+              tempArea.style.background = 'white'
+              tempArea.style.border = '2px solid #333'
+              tempArea.style.padding = '10px'
+              document.body.appendChild(tempArea)
+              tempArea.focus()
+              tempArea.select()
+              
+              // Remove after 3 seconds
+              setTimeout(() => {
+                if (document.body.contains(tempArea)) {
+                  document.body.removeChild(tempArea)
+                }
+              }, 3000)
+            }
+          }
         })
       }
     } catch (err) {
       console.error('Failed to copy:', err)
       // Show password in toast for manual copy
-      toast('Password ready to copy:', {
+      toast('Clipboard failed. Manual copy:', {
         description: password,
-        duration: 5000
+        duration: 8000
       })
     }
   }

@@ -1,0 +1,190 @@
+import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth/next';
+import { authOptions } from '@/lib/auth';
+import { database } from '@/lib/database/db';
+
+/**
+ * GET /api/tasks/[id]
+ * Get a specific task
+ */
+export async function GET(request, { params }) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = params;
+    
+    const task = database.selectOne(
+      'SELECT * FROM todos WHERE id = @id AND user_id = @userId',
+      { id, userId: session.user.id }
+    );
+
+    if (!task) {
+      return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+    }
+
+    // Parse JSON fields
+    task.tags = task.tags ? JSON.parse(task.tags) : [];
+
+    return NextResponse.json({ task });
+  } catch (error) {
+    console.error('Task GET error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+/**
+ * PUT /api/tasks/[id]
+ * Update a task
+ */
+export async function PUT(request, { params }) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = params;
+    const body = await request.json();
+
+    // Check if task exists and belongs to user
+    const existingTask = database.selectOne(
+      'SELECT * FROM todos WHERE id = @id AND user_id = @userId',
+      { id, userId: session.user.id }
+    );
+
+    if (!existingTask) {
+      return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+    }
+
+    const {
+      title,
+      description,
+      status,
+      priority,
+      dueDate,
+      estimatedHours,
+      hourlyRate,
+      trackTime,
+      tags
+    } = body;
+
+    // Build update query dynamically
+    const updates = [];
+    const params = { id, userId: session.user.id };
+
+    if (title !== undefined) {
+      updates.push('title = @title');
+      params.title = title.trim();
+    }
+    if (description !== undefined) {
+      updates.push('description = @description');
+      params.description = description;
+    }
+    if (status !== undefined) {
+      updates.push('status = @status');
+      params.status = status;
+      
+      // Set completed_at if marking as completed
+      if (status === 'completed' && existingTask.status !== 'completed') {
+        updates.push('completed_at = @completedAt');
+        params.completedAt = new Date().toISOString();
+      } else if (status !== 'completed') {
+        updates.push('completed_at = NULL');
+      }
+    }
+    if (priority !== undefined) {
+      updates.push('priority = @priority');
+      params.priority = priority;
+    }
+    if (dueDate !== undefined) {
+      updates.push('due_date = @dueDate');
+      params.dueDate = dueDate ? new Date(dueDate).toISOString() : null;
+    }
+    if (estimatedHours !== undefined) {
+      updates.push('estimated_hours = @estimatedHours');
+      params.estimatedHours = estimatedHours;
+    }
+    if (hourlyRate !== undefined) {
+      updates.push('hourly_rate = @hourlyRate');
+      params.hourlyRate = hourlyRate;
+    }
+    if (trackTime !== undefined) {
+      updates.push('track_time = @trackTime');
+      params.trackTime = trackTime;
+    }
+    if (tags !== undefined) {
+      updates.push('tags = @tags');
+      params.tags = JSON.stringify(tags);
+    }
+
+    if (updates.length === 0) {
+      return NextResponse.json({ error: 'No fields to update' }, { status: 400 });
+    }
+
+    updates.push('updated_at = CURRENT_TIMESTAMP');
+
+    const query = `UPDATE todos SET ${updates.join(', ')} WHERE id = @id AND user_id = @userId`;
+    
+    database.update(query, params);
+
+    // Get updated task
+    const updatedTask = database.selectOne(
+      'SELECT * FROM todos WHERE id = @id AND user_id = @userId',
+      { id, userId: session.user.id }
+    );
+
+    // Parse JSON fields
+    updatedTask.tags = updatedTask.tags ? JSON.parse(updatedTask.tags) : [];
+
+    return NextResponse.json({ 
+      task: updatedTask,
+      message: 'Task updated successfully'
+    });
+
+  } catch (error) {
+    console.error('Task PUT error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}
+
+/**
+ * DELETE /api/tasks/[id]
+ * Delete a task
+ */
+export async function DELETE(request, { params }) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const { id } = params;
+    
+    // Check if task exists and belongs to user
+    const task = database.selectOne(
+      'SELECT * FROM todos WHERE id = @id AND user_id = @userId',
+      { id, userId: session.user.id }
+    );
+
+    if (!task) {
+      return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+    }
+
+    // Delete task (cascading will handle dependencies, files, etc.)
+    database.delete(
+      'DELETE FROM todos WHERE id = @id AND user_id = @userId',
+      { id, userId: session.user.id }
+    );
+
+    return NextResponse.json({ 
+      message: 'Task deleted successfully'
+    });
+
+  } catch (error) {
+    console.error('Task DELETE error:', error);
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
+  }
+}

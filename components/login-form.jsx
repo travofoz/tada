@@ -87,7 +87,7 @@ export function LoginForm({
               <div className="flex flex-col items-center text-center">
                 <h1 className="text-2xl font-bold">{isRegister ? 'Create Account' : 'Welcome back'}</h1>
                 <p className="text-muted-foreground text-balance">
-                  {isRegister ? 'Create your tada account' : 'Sign in to your todo dashboard'}
+                  {isRegister ? 'Create your tada account' : 'Sign into tada'}
                 </p>
               </div>
               
@@ -174,11 +174,11 @@ export function LoginForm({
       
       <div className="text-muted-foreground text-center text-xs text-balance">
         By clicking continue, you agree to our{" "}
-        <a href="#" className="underline underline-offset-4 hover:text-primary">
+        <a href="/legal/terms" className="underline underline-offset-4 hover:text-primary">
           Terms of Service
         </a>{" "}
         and{" "}
-        <a href="#" className="underline underline-offset-4 hover:text-primary">
+        <a href="/legal/privacy" className="underline underline-offset-4 hover:text-primary">
           Privacy Policy
         </a>.
       </div>

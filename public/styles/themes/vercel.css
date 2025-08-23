@@ -1,8 +1,8 @@
 @layer themes {
   @supports (color: oklch(0% 0 0)) {
     .vercel {
-      --font-sans: Geist, sans-serif;
-      --font-mono: Geist Mono, monospace;
+      --font-sans: Poiret One, sans-serif;
+      --font-mono: JetBrains Mono, monospace;
       --font-serif: Georgia, serif;
       --radius: 0.5rem;
       --tracking-tighter: calc(var(--tracking-normal) - 0.05em);
@@ -95,9 +95,9 @@
       --sidebar-accent-foreground: oklch(1 0 0);
       --sidebar-border: oklch(0.32 0 0);
       --sidebar-ring: oklch(0.72 0 0);
-      --font-sans: Geist, sans-serif;
+      --font-sans: Inter, sans-serif;
       --font-serif: Georgia, serif;
-      --font-mono: Geist Mono, monospace;
+      --font-mono: JetBrains Mono, monospace;
       --shadow-color: hsl(0 0% 0%);
       --shadow-opacity: 0.18;
       --shadow-blur: 2px;
