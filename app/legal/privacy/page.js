@@ -163,7 +163,7 @@ export default function PrivacyPolicyPage() {
                   <ul className="list-disc pl-6 space-y-1">
                     <li>Right to access your data</li>
                     <li>Right to rectification</li>
-                    <li>Right to erasure ("right to be forgotten")</li>
+                    <li>Right to erasure (&quot;right to be forgotten&quot;)</li>
                     <li>Right to data portability</li>
                   </ul>
                 </div>
@@ -200,7 +200,7 @@ export default function PrivacyPolicyPage() {
                   <li>Anonymize personal identifiers</li>
                   <li>Focus on aggregated usage patterns</li>
                   <li>Do not track users across other websites</li>
-                  <li>Respect your browser's Do Not Track settings</li>
+                  <li>Respect your browser&apos;s Do Not Track settings</li>
                 </ul>
               </div>
             </CardContent>
@@ -208,7 +208,7 @@ export default function PrivacyPolicyPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>7. Children's Privacy</CardTitle>
+              <CardTitle>7. Children&apos;s Privacy</CardTitle>
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <p>
@@ -240,7 +240,7 @@ export default function PrivacyPolicyPage() {
                 We may update this Privacy Policy from time to time. When we make material changes, we will:
               </p>
               <ul className="list-disc pl-6 space-y-1">
-                <li>Update the "Last updated" date at the top of this policy</li>
+                <li>Update the &quot;Last updated&quot; date at the top of this policy</li>
                 <li>Notify you through the Service or by email</li>
                 <li>Give you the opportunity to review changes before they take effect</li>
               </ul>
@@ -259,7 +259,7 @@ export default function PrivacyPolicyPage() {
                 If you have any questions about this Privacy Policy or our privacy practices, please contact us through:
               </p>
               <ul className="list-disc pl-6 space-y-1">
-                <li>The application's support or settings section</li>
+                <li>The application&apos;s support or settings section</li>
                 <li>Our support documentation</li>
                 <li>The feedback mechanisms provided in the Service</li>
               </ul>

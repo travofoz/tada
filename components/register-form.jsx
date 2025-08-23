@@ -1,7 +1,8 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useRouter } from 'next/navigation'
+import { signIn } from 'next-auth/react'
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
@@ -34,6 +35,15 @@ export function RegisterForm({
   const [showPassphrases, setShowPassphrases] = useState(false)
   const [showTraditional, setShowTraditional] = useState(false)
   const router = useRouter()
+
+  // Check for pending project data on mount
+  useEffect(() => {
+    const pendingProject = localStorage.getItem('pendingProject')
+    if (pendingProject) {
+      console.log('Found pending project data:', JSON.parse(pendingProject))
+      // We'll create this project after successful registration
+    }
+  }, [])
 
   // Copy password to clipboard with toast
   const copyToClipboard = async (password) => {
@@ -253,11 +263,62 @@ export function RegisterForm({
         return
       }
 
-      // Registration successful, redirect to login
-      router.push('/auth/login?message=Account created successfully')
+      // Registration successful - now auto-login and create project
+      const signInResult = await signIn('credentials', {
+        email: formData.email,
+        password: formData.password,
+        redirect: false
+      })
+      
+      if (!signInResult?.ok) {
+        // If auto-login fails, redirect to login
+        router.push('/auth/login?message=Account created successfully')
+        return
+      }
+
+      // Now logged in - check for pending project
+      const pendingProject = localStorage.getItem('pendingProject')
+      if (pendingProject) {
+        try {
+          const projectData = JSON.parse(pendingProject)
+          
+          // Create the project now that we're logged in
+          const projectRes = await fetch('/api/projects', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              name: projectData.name,
+              description: projectData.description,
+              estimation: projectData.estimation
+            })
+          })
+          
+          if (projectRes.ok) {
+            // Clear pending project and redirect to dashboard
+            localStorage.removeItem('pendingProject')
+            toast.success('Account created and project added!')
+            router.push('/dashboard')
+          } else {
+            // If project creation fails, still redirect to dashboard
+            toast.success('Account created successfully!')
+            router.push('/dashboard')
+          }
+        } catch (err) {
+          console.error('Error creating pending project:', err)
+          toast.success('Account created successfully!')
+          router.push('/dashboard')
+        }
+      } else {
+        // Normal registration flow - redirect to dashboard
+        toast.success('Account created successfully!')
+        router.push('/dashboard')
+      }
     } catch (err) {
       console.error('Registration error:', err)
       setError('An error occurred during registration')
+    } finally {
       setIsLoading(false)
     }
   }
@@ -270,7 +331,7 @@ export function RegisterForm({
           tada
         </h1>
         <p className="text-lg text-muted-foreground">
-          Todo App with Style
+          AI-Powered Project Management Suite
         </p>
       </div>
 
@@ -278,7 +339,7 @@ export function RegisterForm({
         <CardHeader className="text-center">
           <CardTitle className="text-2xl font-bold">Create Account</CardTitle>
           <p className="text-muted-foreground">
-            Sign up to start organizing your tasks
+            Join thousands of teams using complete project management
           </p>
         </CardHeader>
         

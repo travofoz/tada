@@ -28,7 +28,7 @@ export default function TermsOfServicePage() {
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <p>
-                By accessing and using tada ("the Service"), you accept and agree to be bound by the terms and provision of this agreement.
+                By accessing and using tada (&quot;the Service&quot;), you accept and agree to be bound by the terms and provision of this agreement.
               </p>
               <p>
                 If you do not agree to abide by the above, please do not use this service.
@@ -81,7 +81,7 @@ export default function TermsOfServicePage() {
                 <li>Violate any applicable laws or regulations</li>
                 <li>Infringe upon the rights of others</li>
                 <li>Upload or transmit harmful, offensive, or illegal content</li>
-                <li>Attempt to gain unauthorized access to the Service or other users' accounts</li>
+                <li>Attempt to gain unauthorized access to the Service or other users&apos; accounts</li>
                 <li>Interfere with or disrupt the Service or servers</li>
                 <li>Use the Service for any commercial purpose without authorization</li>
               </ul>
@@ -148,7 +148,7 @@ export default function TermsOfServicePage() {
             </CardHeader>
             <CardContent className="space-y-4 text-sm">
               <p>
-                The Service is provided "as is" without warranties of any kind. To the maximum extent permitted by law, we disclaim all warranties and shall not be liable for:
+                The Service is provided &quot;as is&quot; without warranties of any kind. To the maximum extent permitted by law, we disclaim all warranties and shall not be liable for:
               </p>
               <ul className="list-disc pl-6 space-y-1">
                 <li>Any indirect, incidental, or consequential damages</li>

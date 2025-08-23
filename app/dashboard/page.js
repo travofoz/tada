@@ -7,6 +7,7 @@ import { CheckSquare, Calendar, Tag, Star, Plus, TrendingUp, Zap } from 'lucide-
 import { Button } from '@/components/ui/button'
 import { Timer } from '@/components/tasks/timer-widget'
 import { ActivityFeed } from '@/components/activity/activity-feed'
+import { projectDb, todoDb } from '@/lib/database/db'
 import Link from 'next/link'
 
 export default async function DashboardPage() {
@@ -16,6 +17,42 @@ export default async function DashboardPage() {
   if (!session) {
     redirect('/auth/login')
   }
+
+  // Fetch real data
+  const projects = projectDb.getForUser(session.user.id)
+  const allTasks = []
+  
+  // Get all tasks for user's projects
+  projects.forEach(project => {
+    const projectTasks = todoDb.getByUser(session.user.id).filter(task => task.project_id === project.id)
+    allTasks.push(...projectTasks)
+  })
+
+  // Calculate stats
+  const totalTasks = allTasks.length
+  const completedTasks = allTasks.filter(task => task.status === 'completed').length
+  const todayTasks = allTasks.filter(task => {
+    if (!task.due_date) return false
+    const today = new Date().toDateString()
+    return new Date(task.due_date).toDateString() === today
+  }).length
+  const projectCount = projects.length
+
+  // Recent tasks (last 3 completed or updated)
+  const recentTasks = allTasks
+    .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
+    .slice(0, 3)
+
+  // Starred tasks (high priority tasks due soon)
+  const starredTasks = allTasks
+    .filter(task => task.priority === 'high' && task.status !== 'completed')
+    .sort((a, b) => {
+      if (!a.due_date && !b.due_date) return 0
+      if (!a.due_date) return 1
+      if (!b.due_date) return -1
+      return new Date(a.due_date) - new Date(b.due_date)
+    })
+    .slice(0, 3)
 
   return (
     <DashboardLayout title="Dashboard">
@@ -36,9 +73,9 @@ export default async function DashboardPage() {
               <CheckSquare className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">12</div>
+              <div className="text-2xl font-bold">{totalTasks}</div>
               <p className="text-xs text-muted-foreground">
-                +2 from yesterday
+                Across {projectCount} project{projectCount !== 1 ? 's' : ''}
               </p>
             </CardContent>
           </Card>
@@ -49,9 +86,9 @@ export default async function DashboardPage() {
               <TrendingUp className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">8</div>
+              <div className="text-2xl font-bold">{completedTasks}</div>
               <p className="text-xs text-muted-foreground">
-                67% completion rate
+                {totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0}% completion rate
               </p>
             </CardContent>
           </Card>
@@ -62,9 +99,9 @@ export default async function DashboardPage() {
               <Calendar className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">3</div>
+              <div className="text-2xl font-bold">{todayTasks}</div>
               <p className="text-xs text-muted-foreground">
-                2 overdue
+                Due today
               </p>
             </CardContent>
           </Card>
@@ -75,9 +112,9 @@ export default async function DashboardPage() {
               <Tag className="h-4 w-4 text-muted-foreground" />
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">5</div>
+              <div className="text-2xl font-bold">{projectCount}</div>
               <p className="text-xs text-muted-foreground">
-                Work, Personal, etc.
+                Active projects
               </p>
             </CardContent>
           </Card>
@@ -97,21 +134,24 @@ export default async function DashboardPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <div className="h-2 w-2 rounded-full bg-green-500" />
-                  <span className="flex-1">Complete project proposal</span>
-                  <span className="text-muted-foreground">2h ago</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <div className="h-2 w-2 rounded-full bg-yellow-500" />
-                  <span className="flex-1">Review code changes</span>
-                  <span className="text-muted-foreground">4h ago</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <div className="h-2 w-2 rounded-full bg-blue-500" />
-                  <span className="flex-1">Schedule team meeting</span>
-                  <span className="text-muted-foreground">Yesterday</span>
-                </div>
+                {recentTasks.length > 0 ? (
+                  recentTasks.map((task) => (
+                    <div key={task.id} className="flex items-center gap-2 text-sm">
+                      <div className={`h-2 w-2 rounded-full ${
+                        task.status === 'completed' ? 'bg-green-500' : 
+                        task.status === 'in_progress' ? 'bg-yellow-500' : 'bg-blue-500'
+                      }`} />
+                      <span className="flex-1">{task.title}</span>
+                      <span className="text-muted-foreground">
+                        {new Date(task.updated_at).toLocaleDateString()}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-sm text-muted-foreground text-center py-4">
+                    No tasks yet. Create your first task!
+                  </div>
+                )}
               </div>
               <div className="space-y-2">
                 <Button className="w-full" variant="outline">
@@ -144,21 +184,21 @@ export default async function DashboardPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <div className="flex items-center gap-2 text-sm">
-                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                  <span className="flex-1">Finish quarterly report</span>
-                  <span className="text-muted-foreground">Due tomorrow</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                  <span className="flex-1">Call with client</span>
-                  <span className="text-muted-foreground">Today 3pm</span>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Star className="h-4 w-4 text-yellow-500 fill-current" />
-                  <span className="flex-1">Deploy new features</span>
-                  <span className="text-muted-foreground">This week</span>
-                </div>
+                {starredTasks.length > 0 ? (
+                  starredTasks.map((task) => (
+                    <div key={task.id} className="flex items-center gap-2 text-sm">
+                      <Star className="h-4 w-4 text-yellow-500 fill-current" />
+                      <span className="flex-1">{task.title}</span>
+                      <span className="text-muted-foreground">
+                        {task.due_date ? new Date(task.due_date).toLocaleDateString() : 'No due date'}
+                      </span>
+                    </div>
+                  ))
+                ) : (
+                  <div className="text-sm text-muted-foreground text-center py-4">
+                    No high priority tasks
+                  </div>
+                )}
               </div>
               <Button className="w-full" variant="outline">
                 View All Starred

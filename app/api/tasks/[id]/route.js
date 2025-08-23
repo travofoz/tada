@@ -78,51 +78,51 @@ export async function PUT(request, context) {
 
     // Build update query dynamically
     const updates = [];
-    const params = { id, userId: session.user.id };
+    const queryParams = { id, userId: session.user.id };
 
     if (title !== undefined) {
       updates.push('title = @title');
-      params.title = title.trim();
+      queryParams.title = title.trim();
     }
     if (description !== undefined) {
       updates.push('description = @description');
-      params.description = description;
+      queryParams.description = description;
     }
     if (status !== undefined) {
       updates.push('status = @status');
-      params.status = status;
+      queryParams.status = status;
       
       // Set completed_at if marking as completed
       if (status === 'completed' && existingTask.status !== 'completed') {
         updates.push('completed_at = @completedAt');
-        params.completedAt = new Date().toISOString();
+        queryParams.completedAt = new Date().toISOString();
       } else if (status !== 'completed') {
         updates.push('completed_at = NULL');
       }
     }
     if (priority !== undefined) {
       updates.push('priority = @priority');
-      params.priority = priority;
+      queryParams.priority = priority;
     }
     if (dueDate !== undefined) {
       updates.push('due_date = @dueDate');
-      params.dueDate = dueDate ? new Date(dueDate).toISOString() : null;
+      queryParams.dueDate = dueDate ? new Date(dueDate).toISOString() : null;
     }
     if (estimatedHours !== undefined) {
       updates.push('estimated_hours = @estimatedHours');
-      params.estimatedHours = estimatedHours;
+      queryParams.estimatedHours = estimatedHours;
     }
     if (hourlyRate !== undefined) {
       updates.push('hourly_rate = @hourlyRate');
-      params.hourlyRate = hourlyRate;
+      queryParams.hourlyRate = hourlyRate;
     }
     if (trackTime !== undefined) {
       updates.push('track_time = @trackTime');
-      params.trackTime = trackTime;
+      queryParams.trackTime = trackTime;
     }
     if (tags !== undefined) {
       updates.push('tags = @tags');
-      params.tags = JSON.stringify(tags);
+      queryParams.tags = JSON.stringify(tags);
     }
 
     if (updates.length === 0) {

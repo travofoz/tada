@@ -7,6 +7,15 @@ import { createUser } from '@/lib/auth'
  */
 export async function POST(request) {
   try {
+    // Check origin for security
+    const origin = request.headers.get('origin');
+    const host = request.headers.get('host');
+    const allowedOrigins = ['https://meatspace.lol', `https://${host}`, `http://${host}`];
+    
+    if (origin && !allowedOrigins.includes(origin)) {
+      return NextResponse.json({ error: 'Forbidden origin' }, { status: 403 });
+    }
+
     const { name, email, password } = await request.json()
 
     // Basic validation

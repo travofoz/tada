@@ -22,6 +22,9 @@ function CustomThemeManager({ children }) {
         const savedTheme = localStorage.getItem('custom-theme');
         if (savedTheme) {
             setCustomTheme(savedTheme);
+        } else {
+            // Default to elegant-luxury-light for new visitors
+            setCustomTheme('elegant-luxury-light');
         }
     }, []);
     
@@ -108,6 +111,7 @@ export function ThemeProvider({ children }) {
             defaultTheme="system"
             enableSystem
             disableTransitionOnChange={false}
+            suppressHydrationWarning
         >
             <CustomThemeManager>
                 <ThemeLoader />

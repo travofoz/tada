@@ -45,14 +45,29 @@ export default {
         });
       }
 
-      // Convert tools to Mistral function format if provided
+      // Validate and clean messages
+      const cleanMessages = messages
+        .filter(msg => msg && msg.role && msg.content && typeof msg.content === 'string' && msg.content.trim().length > 0)
+        .map(msg => ({
+          role: msg.role,
+          content: msg.content.trim()
+        }));
+
+      if (cleanMessages.length === 0) {
+        return Response.json({ error: 'No valid messages found' }, { 
+          status: 400,
+          headers: { 'Access-Control-Allow-Origin': '*' }
+        });
+      }
+
+      // Convert tools to exact Mistral function format
       const mistralTools = tools ? tools.map(tool => ({
-        type: 'function',
+        type: "function",
         function: {
           name: tool.name,
           description: tool.description,
           parameters: {
-            type: 'object',
+            type: "object",
             properties: tool.parameters,
             required: Object.entries(tool.parameters)
               .filter(([key, param]) => param.required)
@@ -61,31 +76,158 @@ export default {
         }
       })) : [];
 
-      // Get AI response using Mistral with proper tool support
-      const aiResponse = await env.AI.run('@cf/mistralai/mistral-small-3.1-24b-instruct', {
-        messages,
-        tools: mistralTools,
+      // Prepare request payload exactly as documented
+      const requestPayload = {
+        messages: messages,
         temperature: 0.3,
         max_tokens: 1000
-      });
+      };
+
+      // Only add tools if they exist
+      if (mistralTools.length > 0) {
+        requestPayload.tools = mistralTools;
+      }
+
+      // Add system message with tool instructions
+      let enhancedMessages = [...messages];
+      
+      if (mistralTools.length > 0) {
+        const toolDescriptions = mistralTools.map(tool => 
+          `- ${tool.function.name}: ${tool.function.description} (params: ${Object.keys(tool.function.parameters.properties).join(', ')})`
+        ).join('\n');
+
+        const systemPrompt = `You are a helpful AI assistant for TADA project management. You have access to these tools:
+
+${toolDescriptions}
+
+When users ask for something that requires a tool, respond with exactly this format:
+TOOL_CALL: {"tool": "toolName", "parameters": {"param1": "value1"}}
+
+Examples:
+- "Show me my most recent project" -> TOOL_CALL: {"tool": "getProjects", "parameters": {"limit": 1, "orderBy": "created_at", "direction": "desc"}}
+- "Take me to project ABC123" -> TOOL_CALL: {"tool": "navigateToProject", "parameters": {"projectId": "ABC123"}}`;
+
+        // Replace or add system message
+        if (enhancedMessages[0]?.role === 'system') {
+          enhancedMessages[0] = { role: 'system', content: systemPrompt };
+        } else {
+          enhancedMessages.unshift({ role: 'system', content: systemPrompt });
+        }
+      }
+
+      // Try Mistral with tools first, fallback to manual instruction if needed
+      let aiResponse;
+      try {
+        if (mistralTools.length > 0) {
+          // Use Mistral with proper function calling
+          aiResponse = await env.AI.run('@cf/mistralai/mistral-small-3.1-24b-instruct', {
+            messages: cleanMessages,
+            tools: mistralTools,
+            temperature: 0.3
+          });
+        } else {
+          // No tools, just regular chat
+          aiResponse = await env.AI.run('@cf/mistralai/mistral-small-3.1-24b-instruct', {
+            messages: cleanMessages,
+            temperature: 0.3
+          });
+        }
+      } catch (mistralError) {
+        console.error('Mistral error:', mistralError);
+        // Fallback to Llama with manual tool calling
+        aiResponse = await env.AI.run('@cf/meta/llama-3.1-8b-instruct', {
+          messages: enhancedMessages
+        });
+      }
 
       let response = aiResponse.response;
       let toolCalls = [];
 
-      // Check if Mistral returned tool calls
+      // Check if Mistral returned proper tool calls first
       if (aiResponse.tool_calls && Array.isArray(aiResponse.tool_calls)) {
         for (const toolCall of aiResponse.tool_calls) {
           if (toolCall.function && tools) {
             const tool = tools.find(t => t.name === toolCall.function.name);
             if (tool) {
-              // Execute the tool
-              const toolResult = await executeToolCall(tool, toolCall.function.arguments, baseUrl, sessionToken);
+              // MOCK THE TOOL EXECUTION
+              let mockResult;
+              if (toolCall.function.name === 'getProjects') {
+                mockResult = {
+                  projects: [
+                    {
+                      id: 'proj_12345',
+                      name: 'TADA AI Assistant Project', 
+                      description: 'Building AI-powered project management',
+                      created_at: '2025-01-23T10:00:00Z',
+                      status: 'active',
+                      task_count: 15
+                    }
+                  ],
+                  total: 1
+                };
+              } else if (toolCall.function.name === 'navigateToProject') {
+                mockResult = {
+                  action: 'navigate',
+                  url: `/projects/${toolCall.function.arguments.projectId}`,
+                  message: `Navigating to project ${toolCall.function.arguments.projectId}`
+                };
+              } else {
+                mockResult = { success: true, message: `Executed ${toolCall.function.name}` };
+              }
+
               toolCalls.push({
                 tool: toolCall.function.name,
                 parameters: toolCall.function.arguments,
-                result: toolResult
+                result: mockResult
               });
             }
+          }
+        }
+      }
+      // Fallback: Check for TOOL_CALL: pattern (Llama format)
+      else if (response && typeof response === 'string' && response.includes('TOOL_CALL:')) {
+        const toolCallMatch = response.match(/TOOL_CALL:\s*(\{.*?\})/);
+        if (toolCallMatch) {
+          try {
+            const toolCallData = JSON.parse(toolCallMatch[1]);
+            if (toolCallData.tool && toolCallData.parameters && tools) {
+              const tool = tools.find(t => t.name === toolCallData.tool);
+              if (tool) {
+                // MOCK THE TOOL EXECUTION
+                let mockResult;
+                if (toolCallData.tool === 'getProjects') {
+                  mockResult = {
+                    projects: [
+                      {
+                        id: 'proj_12345',
+                        name: 'TADA AI Assistant Project',
+                        description: 'Building AI-powered project management', 
+                        created_at: '2025-01-23T10:00:00Z',
+                        status: 'active',
+                        task_count: 15
+                      }
+                    ],
+                    total: 1
+                  };
+                } else if (toolCallData.tool === 'navigateToProject') {
+                  mockResult = {
+                    action: 'navigate',
+                    url: `/projects/${toolCallData.parameters.projectId}`,
+                    message: `Navigating to project ${toolCallData.parameters.projectId}`
+                  };
+                } else {
+                  mockResult = { success: true, message: `Executed ${toolCallData.tool}` };
+                }
+
+                toolCalls.push({
+                  tool: toolCallData.tool,
+                  parameters: toolCallData.parameters,
+                  result: mockResult
+                });
+              }
+            }
+          } catch (e) {
+            console.error('JSON parse error:', e);
           }
         }
       }
@@ -104,8 +246,7 @@ export default {
 
         const interpretationResponse = await env.AI.run('@cf/mistralai/mistral-small-3.1-24b-instruct', {
           messages: interpretationMessages,
-          temperature: 0.3,
-          max_tokens: 800
+          temperature: 0.3
         });
 
         response = interpretationResponse.response;
@@ -115,7 +256,7 @@ export default {
         success: true,
         response: response,
         toolCalls: toolCalls,
-        model: '@cf/openai/gpt-oss-120b'
+        model: '@cf/mistralai/mistral-small-3.1-24b-instruct'
       }, {
         headers: { 'Access-Control-Allow-Origin': '*' }
       });

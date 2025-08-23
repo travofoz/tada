@@ -10,6 +10,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Alert, AlertDescription } from '@/components/ui/alert'
 import { Loader2, AlertCircle } from 'lucide-react'
+import { toast } from 'sonner'
 
 export function LoginForm({
   className,
@@ -66,9 +67,19 @@ export function LoginForm({
           setError('Invalid email or password')
           setIsLoading(false)
         } else if (result?.ok) {
+          // Show welcome toast
+          toast.info("Mind the mess. This is brainstorming mode so things are just thrown wherever for now and in various states of brokenness", {
+            duration: 6000,
+            style: {
+              maxWidth: '500px'
+            }
+          })
+          
           // Force full page reload to ensure session is properly hydrated
           // and middleware re-evaluates auth state (prevents Next.js cache issues)
-          window.location.href = callbackUrl
+          setTimeout(() => {
+            window.location.href = callbackUrl
+          }, 1000)
         }
       }
     } catch (err) {
