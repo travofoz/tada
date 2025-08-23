@@ -1,0 +1,431 @@
+'use client'
+
+import { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { cn } from "@/lib/utils"
+import { Button } from "@/components/ui/button"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Input } from "@/components/ui/input"
+import { Label } from "@/components/ui/label"
+import { Alert, AlertDescription } from '@/components/ui/alert'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
+import { Loader2, AlertCircle, RefreshCw, Eye, EyeOff, HelpCircle, Zap } from 'lucide-react'
+import { PasswordStrengthIndicator } from '@/components/password-strength-indicator'
+import { PasswordMatchIndicator } from '@/components/password-match-indicator'
+
+export function RegisterForm({
+  className,
+  ...props
+}) {
+  const [formData, setFormData] = useState({
+    name: '',
+    email: '',
+    password: '',
+    confirmPassword: ''
+  })
+  const [isLoading, setIsLoading] = useState(false)
+  const [error, setError] = useState('')
+  const [passwordSuggestions, setPasswordSuggestions] = useState([])
+  const [traditionalPasswords, setTraditionalPasswords] = useState([])
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [showPasswordModal, setShowPasswordModal] = useState(false)
+  const router = useRouter()
+
+  // Generate password suggestions (passphrases) in modal
+  const generatePasswordSuggestions = async () => {
+    try {
+      const response = await fetch('/api/auth/register?action=password-suggestions&count=3')
+      const data = await response.json()
+      setPasswordSuggestions(data.suggestions || [])
+    } catch (error) {
+      console.error('Failed to generate password suggestions:', error)
+    }
+  }
+
+  // Generate a strong traditional password
+  const generateTraditionalPassword = () => {
+    const uppercase = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
+    const lowercase = 'abcdefghijklmnopqrstuvwxyz'  
+    const numbers = '0123456789'
+    const symbols = '!@#$%^&*()_+-=[]{}|;:,.<>?'
+    
+    // Ensure we have at least one of each required type
+    let password = ''
+    password += uppercase[Math.floor(Math.random() * uppercase.length)]
+    password += lowercase[Math.floor(Math.random() * lowercase.length)]
+    password += numbers[Math.floor(Math.random() * numbers.length)]
+    password += symbols[Math.floor(Math.random() * symbols.length)]
+    
+    // Fill remaining 12 characters randomly
+    const allChars = uppercase + lowercase + numbers + symbols
+    for (let i = 4; i < 16; i++) {
+      password += allChars[Math.floor(Math.random() * allChars.length)]
+    }
+    
+    // Shuffle the password
+    return password.split('').sort(() => 0.5 - Math.random()).join('')
+  }
+
+  // Generate 3 traditional password options
+  const generateTraditionalPasswords = () => {
+    const passwords = []
+    for (let i = 0; i < 3; i++) {
+      passwords.push(generateTraditionalPassword())
+    }
+    setTraditionalPasswords(passwords)
+  }
+
+  const useTraditionalPassword = (password) => {
+    setFormData(prev => ({
+      ...prev,
+      password: password,
+      confirmPassword: password
+    }))
+    setShowPasswordModal(false)
+  }
+
+  const handleChange = (e) => {
+    setFormData(prev => ({
+      ...prev,
+      [e.target.name]: e.target.value
+    }))
+  }
+
+  const handleSubmit = async (e) => {
+    e.preventDefault()
+    setIsLoading(true)
+    setError('')
+
+    // Validation
+    const requiredFields = ['name', 'email', 'password', 'confirmPassword']
+    const missingFields = requiredFields.filter(field => !formData[field].trim())
+    
+    if (missingFields.length > 0) {
+      setError(`Missing required fields: ${missingFields.join(', ')}`)
+      setIsLoading(false)
+      return
+    }
+
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match')
+      setIsLoading(false)
+      return
+    }
+
+    if (formData.password.length < 8) {
+      setError('Password must be at least 8 characters')
+      setIsLoading(false)
+      return
+    }
+
+    try {
+      const res = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          name: formData.name,
+          email: formData.email,
+          password: formData.password
+        }),
+      })
+
+      const data = await res.json()
+
+      if (!res.ok) {
+        setError(data.error || 'Registration failed')
+        setIsLoading(false)
+        return
+      }
+
+      // Registration successful, redirect to login
+      router.push('/auth/login?message=Account created successfully')
+    } catch (err) {
+      console.error('Registration error:', err)
+      setError('An error occurred during registration')
+      setIsLoading(false)
+    }
+  }
+
+  return (
+    <div className={cn("flex flex-col gap-6", className)} {...props}>
+      {/* Brand Header */}
+      <div className="text-center mb-6">
+        <h1 className="text-4xl font-bold text-foreground mb-2">
+          tada
+        </h1>
+        <p className="text-lg text-muted-foreground">
+          Todo App with Style
+        </p>
+      </div>
+
+      <Card className="w-full mx-auto">
+        <CardHeader className="text-center">
+          <CardTitle className="text-2xl font-bold">Create Account</CardTitle>
+          <p className="text-muted-foreground">
+            Sign up to start organizing your tasks
+          </p>
+        </CardHeader>
+        
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {error && (
+              <Alert variant="destructive">
+                <AlertCircle className="h-4 w-4" />
+                <AlertDescription>
+                  {error}
+                </AlertDescription>
+              </Alert>
+            )}
+
+            {/* Personal Information */}
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <Label htmlFor="name">Full Name *</Label>
+                  <Input
+                    id="name"
+                    name="name"
+                    type="text"
+                    placeholder="John Smith"
+                    value={formData.name}
+                    onChange={handleChange}
+                    disabled={isLoading}
+                    required
+                  />
+                </div>
+
+                <div className="grid gap-2">
+                  <Label htmlFor="email">Email Address *</Label>
+                  <Input
+                    id="email"
+                    name="email"
+                    type="email"
+                    placeholder="your.email@example.com"
+                    value={formData.email}
+                    onChange={handleChange}
+                    disabled={isLoading}
+                    required
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Password Section */}
+            <div className="space-y-4">
+              <h3 className="text-lg font-semibold text-foreground border-b pb-2">Password</h3>
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <div className="grid gap-2">
+                  <div className="h-6 flex items-center justify-between">
+                    <Label htmlFor="password">Password *</Label>
+                    <Dialog open={showPasswordModal} onOpenChange={setShowPasswordModal}>
+                      <DialogTrigger asChild>
+                        <Button 
+                          type="button" 
+                          variant="ghost" 
+                          size="sm" 
+                          className="h-auto p-1 text-xs"
+                        >
+                          <HelpCircle className="h-3 w-3 mr-1" />
+                          Generate
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent className="sm:max-w-[600px]">
+                        <DialogHeader>
+                          <DialogTitle className="flex items-center gap-2">
+                            <Zap className="h-5 w-5 text-yellow-500" />
+                            Password Generator
+                          </DialogTitle>
+                          <DialogDescription>
+                            Choose a secure password style
+                          </DialogDescription>
+                        </DialogHeader>
+                        
+                        <div className="space-y-6">
+                          {/* Passphrase Option */}
+                          <div className="space-y-4">
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-full bg-green-100 dark:bg-green-900 flex items-center justify-center">
+                                <span className="text-green-600 dark:text-green-400 font-bold text-sm">1</span>
+                              </div>
+                              <div>
+                                <h4 className="font-semibold text-green-600 dark:text-green-400">Passphrases (Recommended)</h4>
+                                <p className="text-sm text-muted-foreground">Strong and easy to remember</p>
+                              </div>
+                            </div>
+                            <div className="ml-10 space-y-2">
+                              <Button 
+                                type="button" 
+                                onClick={generatePasswordSuggestions}
+                                className="w-full"
+                                variant="outline"
+                              >
+                                <RefreshCw className="h-4 w-4 mr-2" />
+                                Generate Passphrase Options
+                              </Button>
+                              
+                              {passwordSuggestions.length > 0 && (
+                                <div className="space-y-1">
+                                  <p className="text-xs text-muted-foreground">Choose one:</p>
+                                  {passwordSuggestions.map((suggestion, index) => (
+                                    <button
+                                      key={index}
+                                      type="button"
+                                      className="block w-full text-left text-sm px-3 py-2 rounded bg-green-50 dark:bg-green-900/40 hover:bg-green-100 dark:hover:bg-green-900/60 border font-mono transition-colors"
+                                      onClick={() => {
+                                        setFormData(prev => ({
+                                          ...prev,
+                                          password: suggestion,
+                                          confirmPassword: suggestion
+                                        }))
+                                        setShowPasswordModal(false)
+                                      }}
+                                    >
+                                      {suggestion}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Traditional Option */}
+                          <div className="space-y-4">
+                            <div className="flex items-center gap-2">
+                              <div className="w-8 h-8 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center">
+                                <span className="text-blue-600 dark:text-blue-400 font-bold text-sm">2</span>
+                              </div>
+                              <div>
+                                <h4 className="font-semibold text-blue-600 dark:text-blue-400">Traditional Password</h4>
+                                <p className="text-sm text-muted-foreground">Random characters</p>
+                              </div>
+                            </div>
+                            <div className="ml-10 space-y-2">
+                              <Button 
+                                type="button" 
+                                onClick={generateTraditionalPasswords}
+                                className="w-full"
+                                variant="outline"
+                              >
+                                <Zap className="h-4 w-4 mr-2" />
+                                Generate Strong Password Options
+                              </Button>
+                              
+                              {traditionalPasswords.length > 0 && (
+                                <div className="space-y-1">
+                                  <p className="text-xs text-muted-foreground">Choose one:</p>
+                                  {traditionalPasswords.map((password, index) => (
+                                    <button
+                                      key={index}
+                                      type="button"
+                                      className="block w-full text-left text-sm px-3 py-2 rounded bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 border font-mono transition-colors break-all"
+                                      onClick={() => useTraditionalPassword(password)}
+                                    >
+                                      {password}
+                                    </button>
+                                  ))}
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                  
+                  <div className="relative">
+                    <Input
+                      id="password"
+                      name="password"
+                      type={showPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      value={formData.password}
+                      onChange={handleChange}
+                      disabled={isLoading}
+                      required
+                      className="pr-10"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowPassword(!showPassword)}
+                    >
+                      {showPassword ? (
+                        <EyeOff className="h-4 w-4 text-muted-foreground" />
+                      ) : (
+                        <Eye className="h-4 w-4 text-muted-foreground" />
+                      )}
+                    </Button>
+                  </div>
+                  
+                  <PasswordStrengthIndicator 
+                    password={formData.password}
+                  />
+                </div>
+
+                <div className="grid gap-2">
+                  <div className="h-6 flex items-center justify-between">
+                    <Label htmlFor="confirmPassword">Confirm Password *</Label>
+                  </div>
+                  <div className="relative">
+                    <Input
+                      id="confirmPassword"
+                      name="confirmPassword"
+                      type={showConfirmPassword ? "text" : "password"}
+                      placeholder="••••••••"
+                      value={formData.confirmPassword}
+                      onChange={handleChange}
+                      disabled={isLoading}
+                      required
+                      className="pr-10"
+                    />
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                      onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    >
+                      {showConfirmPassword ? (
+                        <EyeOff className="h-4 w-4 text-muted-foreground" />
+                      ) : (
+                        <Eye className="h-4 w-4 text-muted-foreground" />
+                      )}
+                    </Button>
+                  </div>
+                  
+                  <PasswordMatchIndicator 
+                    password={formData.password}
+                    confirmPassword={formData.confirmPassword}
+                  />
+                </div>
+              </div>
+            </div>
+
+            <Button type="submit" className="w-full mt-8" disabled={isLoading}>
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Creating account...
+                </>
+              ) : (
+                'Create Account'
+              )}
+            </Button>
+
+            <div className="text-center text-sm">
+              Already have an account?{' '}
+              <a href="/auth/login" className="underline underline-offset-4">
+                Sign in
+              </a>
+            </div>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  )
+}
