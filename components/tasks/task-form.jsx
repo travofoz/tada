@@ -25,7 +25,7 @@ export function TaskForm({ task = null, onSubmit, onCancel }) {
     estimatedHours: task?.estimated_hours || '',
     hourlyRate: task?.hourly_rate || '',
     trackTime: task?.track_time || false,
-    tags: task?.tags ? task.tags.join(', ') : ''
+    tags: task?.tags ? (typeof task.tags === 'string' ? JSON.parse(task.tags) : task.tags).join(', ') : ''
   });
 
   const handleSubmit = (e) => {

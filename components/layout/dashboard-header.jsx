@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ThemeSwitcher } from '@/components/theme-switcher'
 import { GlobalSearch } from '@/components/search/global-search'
+import { ClipboardWidget } from '@/components/clipboard/clipboard-widget'
 import { useSession } from 'next-auth/react'
 
 export function DashboardHeader({ 
@@ -64,6 +65,9 @@ export function DashboardHeader({
           >
             {userRole}
           </Badge>
+
+          {/* Clipboard widget */}
+          <ClipboardWidget onOpenFullPanel={() => window.location.href = '/clipboard'} />
 
           {/* Theme selector */}
           <ThemeSwitcher />

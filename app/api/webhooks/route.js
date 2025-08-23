@@ -3,12 +3,7 @@ import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
 import { database } from '@/lib/database/db';
 import { uuidv7 } from 'uuidv7';
-import crypto from 'crypto';
 
-/**
- * GET /api/webhooks
- * Get webhooks for user/team
- */
 export async function GET(request) {
   try {
     const session = await getServerSession(authOptions);
@@ -16,37 +11,24 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { searchParams } = new URL(request.url);
-    const teamId = searchParams.get('teamId');
-
-    let query = 'SELECT * FROM webhooks WHERE owner_user_id = @userId';
-    const params = { userId: session.user.id };
-
-    if (teamId) {
-      query += ' AND team_id = @teamId';
-      params.teamId = teamId;
-    }
-
-    query += ' ORDER BY created_at DESC';
-    const webhooks = database.select(query, params);
-
-    // Parse JSON fields
-    webhooks.forEach(webhook => {
-      webhook.events = JSON.parse(webhook.events || '[]');
-      webhook.filters = JSON.parse(webhook.filters || '{}');
-    });
+    const webhooks = database.select(`
+      SELECT 
+        w.*,
+        (SELECT COUNT(*) FROM webhook_logs wl WHERE wl.webhook_id = w.id AND wl.status = 'success') as success_count,
+        (SELECT COUNT(*) FROM webhook_logs wl WHERE wl.webhook_id = w.id AND wl.status = 'failed') as failure_count,
+        (SELECT AVG(wl.response_time) FROM webhook_logs wl WHERE wl.webhook_id = w.id AND wl.status = 'success') as avg_response_time
+      FROM webhooks w 
+      WHERE w.user_id = ? 
+      ORDER BY w.created_at DESC
+    `, [session.user.id]);
 
     return NextResponse.json({ webhooks });
   } catch (error) {
-    console.error('Webhooks GET error:', error);
+    console.error('Get webhooks error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
-/**
- * POST /api/webhooks
- * Create a new webhook
- */
 export async function POST(request) {
   try {
     const session = await getServerSession(authOptions);
@@ -55,64 +37,60 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const {
-      name,
-      url,
-      events = [],
-      filters = {},
-      teamId,
-      generateSecret = true
+    const { 
+      name, 
+      url, 
+      method = 'POST', 
+      headers = {}, 
+      body: webhookBody = {}, 
+      events = [], 
+      active = true,
+      retry_count = 3,
+      timeout = 30
     } = body;
 
-    // Validate required fields
-    if (!name?.trim() || !url?.trim()) {
-      return NextResponse.json({ error: 'Name and URL are required' }, { status: 400 });
+    if (!name?.trim()) {
+      return NextResponse.json({ error: 'Name is required' }, { status: 400 });
     }
 
-    // Validate URL format
-    try {
-      new URL(url);
-    } catch {
-      return NextResponse.json({ error: 'Invalid URL format' }, { status: 400 });
+    if (!url?.trim()) {
+      return NextResponse.json({ error: 'URL is required' }, { status: 400 });
+    }
+
+    if (!events.length) {
+      return NextResponse.json({ error: 'At least one event is required' }, { status: 400 });
     }
 
     const webhookId = uuidv7();
-    const secret = generateSecret ? crypto.randomBytes(32).toString('hex') : null;
 
-    // Create webhook
-    database.insert(
-      `INSERT INTO webhooks (id, owner_user_id, team_id, name, url, secret, events, filters, status)
-       VALUES (@id, @ownerUserId, @teamId, @name, @url, @secret, @events, @filters, @status)`,
-      {
-        id: webhookId,
-        ownerUserId: session.user.id,
-        teamId: teamId || null,
-        name: name.trim(),
-        url: url.trim(),
-        secret,
-        events: JSON.stringify(events),
-        filters: JSON.stringify(filters),
-        status: 'active'
-      }
-    );
+    database.insert(`
+      INSERT INTO webhooks (
+        id, user_id, name, url, method, headers, body, 
+        events, active, retry_count, timeout_seconds
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `, [
+      webhookId,
+      session.user.id,
+      name.trim(),
+      url.trim(),
+      method,
+      JSON.stringify(headers),
+      JSON.stringify(webhookBody),
+      JSON.stringify(events),
+      active ? 1 : 0,
+      retry_count,
+      timeout
+    ]);
 
-    // Get created webhook
-    const webhook = database.selectOne(
-      'SELECT * FROM webhooks WHERE id = @id',
-      { id: webhookId }
-    );
-
-    // Parse JSON fields
-    webhook.events = JSON.parse(webhook.events);
-    webhook.filters = JSON.parse(webhook.filters);
-
-    return NextResponse.json({
+    const webhook = database.selectOne('SELECT * FROM webhooks WHERE id = ?', [webhookId]);
+    
+    return NextResponse.json({ 
       webhook,
       message: 'Webhook created successfully'
     }, { status: 201 });
 
   } catch (error) {
-    console.error('Webhooks POST error:', error);
+    console.error('Create webhook error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

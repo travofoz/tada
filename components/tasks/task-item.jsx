@@ -126,9 +126,9 @@ export function TaskItem({ task, isEditing, onEdit, onUpdate, onDelete, onCancel
             )}
 
             {/* Tags */}
-            {task.tags && task.tags.length > 0 && (
+            {task.tags && (
               <div className="flex gap-1 flex-wrap">
-                {task.tags.map(tag => (
+                {(typeof task.tags === 'string' ? JSON.parse(task.tags) : task.tags).filter(tag => tag).map(tag => (
                   <Badge key={tag} variant="outline" className="text-xs">
                     {tag}
                   </Badge>

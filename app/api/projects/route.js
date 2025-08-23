@@ -58,6 +58,10 @@ export async function POST(request) {
 
     const projectId = uuidv7();
     
+    // Debug session and user info
+    console.log('Session user:', JSON.stringify(session.user, null, 2));
+    console.log('Creating project for user ID:', session.user.id);
+    
     // Create project
     projectDb.create({
       id: projectId,

@@ -3,10 +3,11 @@ import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { DashboardLayout } from '@/components/layout/dashboard-layout'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { CheckSquare, Calendar, Tag, Star, Plus, TrendingUp } from 'lucide-react'
+import { CheckSquare, Calendar, Tag, Star, Plus, TrendingUp, Zap } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Timer } from '@/components/tasks/timer-widget'
 import { ActivityFeed } from '@/components/activity/activity-feed'
+import Link from 'next/link'
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
@@ -112,10 +113,18 @@ export default async function DashboardPage() {
                   <span className="text-muted-foreground">Yesterday</span>
                 </div>
               </div>
-              <Button className="w-full" variant="outline">
-                <Plus className="h-4 w-4 mr-2" />
-                Add New Task
-              </Button>
+              <div className="space-y-2">
+                <Button className="w-full" variant="outline">
+                  <Plus className="h-4 w-4 mr-2" />
+                  Add New Task
+                </Button>
+                <Link href="/ai/estimation">
+                  <Button className="w-full" variant="outline">
+                    <Zap className="h-4 w-4 mr-2" />
+                    AI Estimate Project
+                  </Button>
+                </Link>
+              </div>
             </CardContent>
           </Card>
 

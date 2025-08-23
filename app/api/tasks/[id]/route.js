@@ -14,7 +14,7 @@ export async function GET(request, { params }) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
     
     const task = database.selectOne(
       'SELECT * FROM todos WHERE id = @id AND user_id = @userId',
@@ -46,12 +46,15 @@ export async function PUT(request, { params }) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
     const body = await request.json();
 
-    // Check if task exists and belongs to user
+    // Check if task exists and user has access (either owns task or owns project)
     const existingTask = database.selectOne(
-      'SELECT * FROM todos WHERE id = @id AND user_id = @userId',
+      `SELECT t.*, p.owner_user_id as project_owner 
+       FROM todos t 
+       LEFT JOIN projects p ON t.project_id = p.id 
+       WHERE t.id = @id AND (t.user_id = @userId OR p.owner_user_id = @userId)`,
       { id, userId: session.user.id }
     );
 
@@ -161,7 +164,7 @@ export async function DELETE(request, { params }) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id } = params;
+    const { id } = await params;
     
     // Check if task exists and belongs to user
     const task = database.selectOne(
