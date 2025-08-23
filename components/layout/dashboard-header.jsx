@@ -1,11 +1,13 @@
 'use client'
 
-import { Menu } from 'lucide-react'
+import { useState } from 'react'
+import { Menu, Brain } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ThemeSwitcher } from '@/components/theme-switcher'
 import { GlobalSearch } from '@/components/search/global-search'
 import { ClipboardWidget } from '@/components/clipboard/clipboard-widget'
+import { AIAssistantChat } from '@/components/ai/ai-assistant-chat'
 import { useSession } from 'next-auth/react'
 
 export function DashboardHeader({ 
@@ -14,6 +16,7 @@ export function DashboardHeader({
   showMobileMenu = false 
 }) {
   const { data: session } = useSession()
+  const [aiChatOpen, setAiChatOpen] = useState(false)
   
   const userInitials = session?.user?.email 
     ? session.user.email.substring(0, 2).toUpperCase()
@@ -58,6 +61,20 @@ export function DashboardHeader({
 
         {/* Right side actions */}
         <div className="flex items-center gap-2">
+          {/* AI Assistant button */}
+          <Button
+            variant={aiChatOpen ? "default" : "ghost"}
+            size="sm"
+            onClick={() => setAiChatOpen(!aiChatOpen)}
+            className="relative"
+          >
+            <Brain className="h-4 w-4 mr-1" />
+            AI
+            {aiChatOpen && (
+              <div className="absolute -top-1 -right-1 h-2 w-2 bg-primary rounded-full" />
+            )}
+          </Button>
+
           {/* Role badge */}
           <Badge 
             variant={userRole === 'admin' ? 'destructive' : 'secondary'}
@@ -80,6 +97,12 @@ export function DashboardHeader({
           </form>
         </div>
       </div>
+
+      {/* AI Assistant Chat */}
+      <AIAssistantChat 
+        isOpen={aiChatOpen} 
+        onClose={() => setAiChatOpen(false)} 
+      />
     </header>
   )
 }

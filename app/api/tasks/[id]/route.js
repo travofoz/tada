@@ -7,7 +7,8 @@ import { database } from '@/lib/database/db';
  * GET /api/tasks/[id]
  * Get a specific task
  */
-export async function GET(request, { params }) {
+export async function GET(request, context) {
+  const params = await context.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
@@ -39,14 +40,15 @@ export async function GET(request, { params }) {
  * PUT /api/tasks/[id]
  * Update a task
  */
-export async function PUT(request, { params }) {
+export async function PUT(request, context) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const { id } = await params;
+    const params = await context.params;
+    const { id } = params;
     const body = await request.json();
 
     // Check if task exists and user has access (either owns task or owns project)
@@ -157,7 +159,8 @@ export async function PUT(request, { params }) {
  * DELETE /api/tasks/[id]
  * Delete a task
  */
-export async function DELETE(request, { params }) {
+export async function DELETE(request, context) {
+  const params = await context.params;
   try {
     const session = await getServerSession(authOptions);
     if (!session) {
