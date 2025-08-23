@@ -624,28 +624,28 @@ export default function Home() {
                 <CardContent className="p-4">
                   <h3 className="font-bold text-primary mb-3 flex items-center gap-2">
                     <Zap className="h-4 w-4" />
-                    Why Our AI Rocks
+                    Why Our AI Rocks (Allegedly)
                   </h3>
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-start gap-2">
                       <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                      <span>Analyzes project complexity automatically</span>
+                      <span>Analyzes complexity like a caffeinated PM</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                      <span>Learns from 10,000+ completed projects</span>
+                      <span>Trained on 10,000+ abandoned side projects</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                      <span>Accounts for hidden technical debt</span>
+                      <span>Accounts for "quick refactor" that takes 3 months</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                      <span>Predicts common project risks</span>
+                      <span>Predicts scope creep and existential dread</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                      <span>85% accuracy on timeline estimates</span>
+                      <span>85% accurate at being wildly optimistic</span>
                     </li>
                   </ul>
                 </CardContent>
@@ -655,28 +655,28 @@ export default function Home() {
                 <CardContent className="p-4">
                   <h3 className="font-bold text-primary mb-3 flex items-center gap-2">
                     <Clock className="h-4 w-4" />
-                    Instant Benefits
+                    Instant Regrets
                   </h3>
                   <ul className="space-y-2 text-sm">
                     <li className="flex items-center gap-2">
                       <BarChart className="h-3 w-3 text-blue-500" />
-                      <span>Better client proposals</span>
+                      <span>Overconfident client proposals</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Users className="h-3 w-3 text-green-500" />
-                      <span>Improved team planning</span>
+                      <span>False sense of team security</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Shield className="h-3 w-3 text-purple-500" />
-                      <span>Risk mitigation</span>
+                      <span>Risk amplification through ignorance</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Smartphone className="h-3 w-3 text-orange-500" />
-                      <span>Resource allocation</span>
+                      <span>Aggressive deadline commitments</span>
                     </li>
                     <li className="flex items-center gap-2">
                       <Palette className="h-3 w-3 text-pink-500" />
-                      <span>Scope validation</span>
+                      <span>Scope explosion validation</span>
                     </li>
                   </ul>
                 </CardContent>
