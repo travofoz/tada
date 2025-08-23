@@ -84,14 +84,6 @@ export function ThemeSwitcher() {
             </DropdownMenuSubContent>
           </DropdownMenuSub>
         ))}
-        {session && (
-          <>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={() => signOut({ redirect: true, callbackUrl: '/auth/login' })}>
-              Sign Out
-            </DropdownMenuItem>
-          </>
-        )}
       </DropdownMenuContent>
     </DropdownMenu>
   );

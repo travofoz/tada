@@ -8,6 +8,8 @@ import { database } from '@/lib/database/db';
  * AI-powered task estimation using Cloudflare Workers AI
  */
 export async function POST(request) {
+  let projectDescription, projectName, taskType, complexity;
+  
   try {
     const session = await getServerSession(authOptions);
     
@@ -30,8 +32,8 @@ export async function POST(request) {
       name,
       description,
       taskDescription = description, 
-      taskType, 
-      complexity,
+      taskType: bodyTaskType, 
+      complexity: bodyComplexity,
       prompt,
       similarTasks = []
     } = body;
@@ -40,8 +42,10 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Project description is required' }, { status: 400 });
     }
     
-    const projectDescription = taskDescription || description;
-    const projectName = name || 'Untitled Project';
+    projectDescription = taskDescription || description;
+    projectName = name || 'Untitled Project';
+    taskType = bodyTaskType;
+    complexity = bodyComplexity;
 
     // Get historical tasks for this user/team for better estimates (if logged in)
     const userId = session?.user?.id;
@@ -66,11 +70,11 @@ export async function POST(request) {
           },
           {
             role: 'user',
-            content: `Break down this project into specific tasks with SWOT analysis and fancy project summary. Output ONLY this JSON structure:
+            content: `Break down this project into specific tasks with SWOT analysis and fancy project summary. Use REALISTIC development time estimates based on industry standards. A simple website takes 40-80 hours, complex apps take 200-500 hours, enterprise systems take 1000+ hours. Output ONLY this JSON structure:
 
-{"projectName":"string","projectSummary":"fancy AI-written description with emojis and markdown","totalHours":{"minimum":number,"likely":number,"maximum":number},"complexity":"low|medium|high|very-high","confidence":number,"tasks":[{"id":"T001","name":"string","description":"string","hours":{"minimum":number,"likely":number,"maximum":number},"priority":"high|medium|low","type":"planning|development|testing|deployment","dependencies":[],"skills":[]}],"phases":[{"name":"string","tasks":["T001"],"totalHours":number}],"risks":[],"assumptions":[],"swot":{"strengths":["string"],"weaknesses":["string"],"opportunities":["string"],"threats":["string"]}}
+{"projectName":"Generated Project Name","projectSummary":"fancy AI-written description with emojis and markdown","totalHours":{"minimum":40,"likely":120,"maximum":200},"complexity":"low|medium|high|very-high","confidence":8,"tasks":[{"id":"T001","name":"Task Name","description":"Task description","hours":{"minimum":10,"likely":20,"maximum":30},"priority":"high|medium|low","type":"planning|development|testing|deployment","dependencies":[],"skills":["JavaScript","React"]}],"phases":[{"name":"Phase 1","tasks":["T001"],"totalHours":20}],"risks":["Risk 1"],"assumptions":["Assumption 1"],"swot":{"strengths":["Modern tech stack"],"weaknesses":["Complex requirements"],"opportunities":["Market demand"],"threats":["Competition"]}}
 
-Project: ${projectDescription}`
+Estimate this project realistically: ${projectDescription}`
           }
         ],
         temperature: 0.7,
@@ -141,20 +145,30 @@ Project: ${projectDescription}`
       });
     }
 
-    return NextResponse.json({
+    // Normalize the response for frontend consumption - NO FALLBACKS
+    const normalizedResponse = {
       ...aiEstimation,
+      timeEstimate: {
+        hours: aiEstimation.totalHours?.likely || aiEstimation.totalHours?.mostLikely,
+        minimum: aiEstimation.totalHours?.minimum,
+        maximum: aiEstimation.totalHours?.maximum,
+        total: aiEstimation.totalHours?.likely || aiEstimation.totalHours?.mostLikely
+      },
+      confidence: aiEstimation.confidence,
       source: 'ai-worker',
       message: 'AI estimation with full analysis'
-    });
+    };
+
+    return NextResponse.json(normalizedResponse);
 
   } catch (error) {
     console.error('AI estimation error:', error);
 
     // Always provide a fallback using existing variables
     try {
-      const safeDescription = body?.description || body?.taskDescription || 'Project';
-      const safeTaskType = body?.taskType || 'project';
-      const safeComplexity = body?.complexity || 'medium';
+      const safeDescription = projectDescription || 'Project';
+      const safeTaskType = taskType || 'project';
+      const safeComplexity = complexity || 'medium';
       
       const fallbackEstimation = generateFallbackEstimation(
         safeDescription, 

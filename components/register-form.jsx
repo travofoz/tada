@@ -296,10 +296,11 @@ export function RegisterForm({
           })
           
           if (projectRes.ok) {
-            // Clear pending project and redirect to dashboard
+            const projectData = await projectRes.json()
+            // Clear pending project and redirect to specific project
             localStorage.removeItem('pendingProject')
             toast.success('Account created and project added!')
-            router.push('/dashboard')
+            router.push(`/projects/${projectData.project.id}`)
           } else {
             // If project creation fails, still redirect to dashboard
             toast.success('Account created successfully!')

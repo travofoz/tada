@@ -8,7 +8,7 @@ import { ThemeSwitcher } from '@/components/theme-switcher'
 import { GlobalSearch } from '@/components/search/global-search'
 import { ClipboardWidget } from '@/components/clipboard/clipboard-widget'
 import { AIAssistantChat } from '@/components/ai/ai-assistant-chat'
-import { useSession } from 'next-auth/react'
+import { useSession, signOut } from 'next-auth/react'
 
 export function DashboardHeader({ 
   title = "Dashboard", 
@@ -90,11 +90,17 @@ export function DashboardHeader({
           <ThemeSwitcher />
 
           {/* Sign out button */}
-          <form action="/api/auth/signout" method="post">
-            <Button variant="outline" size="sm" type="submit">
-              Sign Out
-            </Button>
-          </form>
+          <Button 
+            variant="outline" 
+            size="sm" 
+            onClick={async () => {
+              await signOut({ redirect: false })
+              window.location.href = '/'
+            }}
+          >
+            Sign Out
+          </Button>
+
         </div>
       </div>
 

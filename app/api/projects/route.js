@@ -61,6 +61,7 @@ export async function POST(request) {
       estimation
     } = body;
 
+
     // Validate required fields
     if (!name?.trim()) {
       return NextResponse.json({ error: 'Name is required' }, { status: 400 });
@@ -71,6 +72,14 @@ export async function POST(request) {
     // Debug session and user info
     console.log('Session user:', JSON.stringify(session.user, null, 2));
     console.log('Creating project for user ID:', session.user.id);
+    console.log('Estimation data received:', {
+      hasEstimation: !!estimation,
+      hasSwot: !!(estimation?.swot || estimation?.swotAnalysis),
+      hasPhases: !!(estimation?.phases),
+      hasTasks: !!(estimation?.tasks),
+      taskCount: estimation?.tasks?.length || 0,
+      swotKeys: estimation?.swot ? Object.keys(estimation.swot) : []
+    });
     
     // Create project
     projectDb.create({
@@ -106,38 +115,129 @@ export async function POST(request) {
     // Create tasks and SWOT if estimation data provided
     if (estimation && createdProject) {
       try {
-        // Create SWOT analysis
-        if (estimation.swotAnalysis) {
-          const swotId = uuidv7();
-          swotDb.create({
-            id: swotId,
-            projectId: projectId,
-            strengths: JSON.stringify(estimation.swotAnalysis.strengths || []),
-            weaknesses: JSON.stringify(estimation.swotAnalysis.weaknesses || []),
-            opportunities: JSON.stringify(estimation.swotAnalysis.opportunities || []),
-            threats: JSON.stringify(estimation.swotAnalysis.threats || [])
-          });
+        // Create SWOT analysis items
+        if (estimation.swot || estimation.swotAnalysis) {
+          const swotData = estimation.swot || estimation.swotAnalysis;
+          
+          // Create individual SWOT items for each category
+          if (swotData.strengths && Array.isArray(swotData.strengths)) {
+            for (const strength of swotData.strengths) {
+              const swotId = uuidv7();
+              swotDb.create({
+                id: swotId,
+                userId: session.user.id,
+                projectId: projectId,
+                category: 'strength',
+                title: strength,
+                description: strength,
+                aiGenerated: true,
+                source: 'ai-estimation'
+              });
+            }
+          }
+          
+          if (swotData.weaknesses && Array.isArray(swotData.weaknesses)) {
+            for (const weakness of swotData.weaknesses) {
+              const swotId = uuidv7();
+              swotDb.create({
+                id: swotId,
+                userId: session.user.id,
+                projectId: projectId,
+                category: 'weakness',
+                title: weakness,
+                description: weakness,
+                aiGenerated: true,
+                source: 'ai-estimation'
+              });
+            }
+          }
+          
+          if (swotData.opportunities && Array.isArray(swotData.opportunities)) {
+            for (const opportunity of swotData.opportunities) {
+              const swotId = uuidv7();
+              swotDb.create({
+                id: swotId,
+                userId: session.user.id,
+                projectId: projectId,
+                category: 'opportunity',
+                title: opportunity,
+                description: opportunity,
+                aiGenerated: true,
+                source: 'ai-estimation'
+              });
+            }
+          }
+          
+          if (swotData.threats && Array.isArray(swotData.threats)) {
+            for (const threat of swotData.threats) {
+              const swotId = uuidv7();
+              swotDb.create({
+                id: swotId,
+                userId: session.user.id,
+                projectId: projectId,
+                category: 'threat',
+                title: threat,
+                description: threat,
+                aiGenerated: true,
+                source: 'ai-estimation'
+              });
+            }
+          }
         }
         
-        // Create tasks from phases
+        // Create lists and tasks from phases
         if (estimation.phases && Array.isArray(estimation.phases)) {
-          for (const phase of estimation.phases) {
-            if (phase.tasks && Array.isArray(phase.tasks)) {
-              for (const task of phase.tasks) {
-                const taskId = uuidv7();
-                todoDb.create({
-                  id: taskId,
-                  projectId: projectId,
-                  assigneeUserId: session.user.id,
-                  title: task.name || task.title || task,
-                  description: task.description || phase.name,
-                  priority: task.priority || 'medium',
-                  status: 'todo',
-                  estimatedHours: task.estimatedTime || task.hours || 0,
-                  tags: JSON.stringify([phase.name])
-                });
+          for (const [index, phase] of estimation.phases.entries()) {
+            // Create a list for each phase
+            const listId = uuidv7();
+            database.insert(
+              'INSERT INTO lists (id, project_id, name, description, position) VALUES (?, ?, ?, ?, ?)',
+              [listId, projectId, phase.name || `Phase ${index + 1}`, phase.description || '', index]
+            );
+            
+            if (phase.tasks && Array.isArray(phase.tasks) && estimation.tasks) {
+              // phase.tasks contains task IDs, need to find actual task objects
+              for (const taskId of phase.tasks) {
+                const taskObj = estimation.tasks.find(t => t.id === taskId);
+                if (taskObj) {
+                  const newTaskId = uuidv7();
+                  todoDb.create({
+                    id: newTaskId,
+                    userId: session.user.id,
+                    projectId: projectId,
+                    listId: listId,
+                    title: taskObj.name || taskObj.title || taskId,
+                    description: taskObj.description || phase.name,
+                    priority: taskObj.priority || 'medium',
+                    status: 'pending'
+                  });
+                }
               }
             }
+          }
+        }
+        
+        // Also create tasks directly from estimation.tasks if no phases
+        if (estimation.tasks && Array.isArray(estimation.tasks) && (!estimation.phases || estimation.phases.length === 0)) {
+          // Create a default list for the tasks
+          const listId = uuidv7();
+          database.insert(
+            'INSERT INTO lists (id, project_id, name, description, position) VALUES (?, ?, ?, ?, ?)',
+            [listId, projectId, 'Project Tasks', 'Tasks generated from AI estimation', 0]
+          );
+          
+          for (const task of estimation.tasks) {
+            const taskId = uuidv7();
+            todoDb.create({
+              id: taskId,
+              userId: session.user.id,
+              projectId: projectId,
+              listId: listId,
+              title: task.name || task.title || task.id || 'Untitled Task',
+              description: task.description || 'No description provided',
+              priority: task.priority || 'medium',
+              status: 'pending'
+            });
           }
         }
       } catch (estimationError) {

@@ -43,7 +43,7 @@ export function DashboardLayout({
   const contentMargin = sidebarCollapsed ? 'md:pl-16' : 'md:pl-64'
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background overflow-x-hidden">
       {/* Desktop sidebar */}
       <aside className={`fixed left-0 top-0 z-30 hidden h-screen ${sidebarWidth} border-r bg-background md:block transition-all duration-200`}>
         <DashboardSidebar collapsed={sidebarCollapsed} onToggle={toggleSidebar} />
@@ -63,8 +63,10 @@ export function DashboardLayout({
           />
 
           {/* Main content */}
-          <main className={`flex-1 p-4 md:p-6 ${className}`}>
-            {children}
+          <main className={`flex-1 p-4 md:p-6 ${className} overflow-x-auto`}>
+            <div className="max-w-full">
+              {children}
+            </div>
           </main>
 
           {/* Footer */}

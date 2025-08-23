@@ -13,7 +13,7 @@ import { Brain, Zap, Users, Shield, Smartphone, Palette, Sparkles, Clock, BarCha
 
 // Suggestion buttons component
 function SuggestionButtons({ onSuggestionClick }) {
-  const [currentSuggestions, setCurrentSuggestions] = useState([])
+  const [currentSuggestionIndex, setCurrentSuggestionIndex] = useState(() => Math.floor(Math.random() * 123))
   const [fadeKey, setFadeKey] = useState(0)
 
   const suggestions = useMemo(() => [
@@ -36,34 +36,140 @@ function SuggestionButtons({ onSuggestionClick }) {
     'Build a weather app with hyper-local forecasting',
     'Create a music streaming service with social features',
     'Design a job board for remote workers',
-    'Develop a video conferencing platform for education'
+    'Develop a video conferencing platform for education',
+    // AI-Generated Suggestions - Batch 1
+    'A web-based collaborative storyboarding tool for indie filmmakers, allowing real-time sketching, scene notes, and export to PDF',
+    'A mobile app that uses AR to overlay plant care tips and watering schedules when you point your camera at houseplants',
+    'An API that aggregates global air quality data and provides customizable alerts for developers building health‑aware applications',
+    'A browser game where players program tiny robots in JavaScript to solve puzzle mazes and compete on leaderboards',
+    'A desktop utility that monitors clipboard activity and suggests context‑aware shortcuts or formatting templates',
+    'A progressive web app that lets users create and share personalized workout routines with video demonstrations and progress tracking',
+    'A Slack bot that analyzes channel sentiment in real time and offers morale‑boosting memes when negativity spikes',
+    'A web platform for crowdsourced translation of open‑source documentation, gamifying contributions with badges and points',
+    'A mobile mindfulness app that adapts breathing exercises based on the user\'s heart‑rate data from a wearable device',
+    'An API that provides real‑time cryptocurrency transaction graphs for developers building portfolio dashboards',
+    'A 2‑D side‑scrolling platformer where players control a time‑shifting character to solve environment puzzles',
+    'A SaaS tool that auto‑generates GDPR‑compliant privacy policies based on user input and continuously monitors compliance changes',
+    'A web app that visualizes personal finance data with interactive Sankey diagrams and predictive budgeting insights',
+    'A mobile game that turns daily commute routes into RPG quests, awarding virtual loot for distance traveled',
+    'A CI/CD pipeline plugin that automatically detects insecure dependencies and suggests secure alternatives',
+    'An API that returns culturally appropriate greeting messages based on locale, time zone, and user preferences',
+    'A Chrome extension that rewrites complex legal jargon on webpages into plain English while preserving legal meaning',
+    'A multiplayer trivia app that uses real‑time speech‑to‑text to let users answer questions verbally',
+    'A desktop app that syncs and visualizes Git commit histories across multiple repositories as a unified timeline',
+    'A web‑based recipe generator that creates meal plans from a user\'s dietary restrictions and pantry inventory',
+    'An IoT dashboard that lets homeowners control and schedule smart‑plug power usage with AI‑driven energy‑saving recommendations',
+    'A VR meditation experience that procedurally generates calming environments based on the user\'s mood inputs',
+    'A RESTful service that converts handwritten notes images into structured Markdown using OCR and AI',
+    'A gamified language learning app that uses a card‑matching mechanic to teach vocabulary in short daily sessions',
+    'A browser‑based code editor that supports live pair programming through WebRTC video and shared cursors',
+    'A mobile tool that scans receipts, extracts expense data, and auto‑categorizes them for personal budgeting',
+    'A web API that returns historical weather patterns for any location, ideal for agricultural planning apps',
+    'A turn‑based strategy game where players manage a colony on an alien planet, balancing resources and alien diplomacy',
+    'A command‑line utility that benchmarks internet speed across multiple servers and logs results for network diagnostics',
+    'A progressive web app that helps volunteers organize community clean‑up events with sign‑up sheets and map routes',
+    'An AI‑powered chatbot that assists users in drafting cover letters tailored to specific job postings',
+    'A desktop scheduler that visualizes and optimizes meeting times across global time zones using constraint solving',
+    'A social networking site for book lovers that matches readers based on genre preferences and reading speed',
+    'A mobile app that uses the phone\'s microphone to detect snoring patterns and suggests sleep improvement tips',
+    'An API that provides random, location‑based trivia questions for travel‑themed applications',
+    'A web app that lets musicians collaboratively compose sheet music in real time with version control',
+    'A puzzle game that challenges players to rearrange circuitry components to power a virtual robot',
+    'A SaaS platform that monitors website accessibility compliance and generates actionable remediation reports',
+    'A mobile health app that tracks daily water intake and sends smart reminders based on activity levels',
+    'A backend service that generates stylized QR codes that embed brand colors and logos while remaining scannable',
+    'An interactive map that visualizes global COVID‑19 vaccination rates with time‑slider heatmaps',
+    'A browser game where players debug malfunctioning code snippets to advance through levels and earn achievements',
+    'A tool that automatically converts CSV datasets into interactive dashboards using customizable widgets',
+    'A smartwatch app that alerts cyclists of upcoming traffic signals and suggests optimal speed adjustments',
+    'A web‑based mentorship matching platform that pairs junior developers with mentors based on skill gaps and goals',
+    'A mobile AR game that hides virtual treasures in real‑world landmarks, encouraging exploration and education',
+    'An API that predicts stock price volatility using machine learning models trained on news sentiment',
+    'A desktop note‑taking app that organizes thoughts using mind‑map visualizations and supports markdown export',
+    'A serverless function that validates and sanitizes user‑generated HTML to prevent XSS attacks in web apps',
+    'A multiplayer online board game that simulates planetary colonization, requiring negotiation and resource management',
+    // AI-Generated Suggestions - Batch 2 (Creative/Experimental)
+    'AI-powered scent composer that generates custom perfume recipes based on a user\'s mood diary',
+    'AR-enabled street art explorer that overlays historical anecdotes and artist interviews onto murals when viewed through a smartphone',
+    'Crowdsourced urban soundscape map where participants record ambient noises and the system visualizes city acoustics in real time',
+    'Interactive LED floor installation that reacts to footstep pressure patterns to create collaborative rhythm performances',
+    'Smart composting companion robot that monitors kitchen waste, suggests recipes to reduce waste, and tracks carbon offset contributions',
+    'VR empathy trainer that immerses users in daily challenges faced by people with invisible disabilities, adjusting difficulty based on biometric feedback',
+    'Procedural music generator that translates live weather data from any location into ambient soundtracks for meditation',
+    'DIY biofeedback wearable that captures heart rate variability and visualizes emotional states through kinetic sculpture movements',
+    'Community-run microgrid simulator where neighborhoods allocate renewable energy credits and negotiate power trades via a game interface',
+    'Algorithmic poetry printer that uses satellite imagery of users\' hometowns to inspire haikus printed on biodegradable paper',
+    'Haptic storytelling glove that renders tactile sensations corresponding to narrative events in an audiobook',
+    'Digital garden planner that uses computer vision to assess backyard sunlight patterns and recommends optimal plant pairings',
+    'Open-source drone swarm choreography platform for synchronized light shows at local festivals',
+    'Zero-waste recipe recommender that scans pantry items via OCR and suggests meals that utilize every ingredient before expiration',
+    'Interactive braille art gallery where visually impaired visitors experience 3D-printed tactile versions of classic paintings',
+    'AI mentor bot that learns a user\'s learning style and schedules microlearning flashcards delivered via smart mirror reflections',
+    'Mobile eldritch language decoder that translates ambient electromagnetic noise into cryptic, procedurally generated folklore',
+    'Smart bookshelf system that rearranges physical books using motorized shelves based on reading patterns and genre preferences',
+    'Collaborative storytelling platform where multiple AI characters co-author a novel in real time, guided by community prompts',
+    'Eco-quest AR app that turns local recycling centers into treasure hunts, rewarding participants with digital collectibles tied to real carbon credits',
+    'Neurofeedback gaming headset that adapts puzzle difficulty based on real-time focus metrics measured from EEG sensors',
+    '3D-printed fashion line that changes shape in response to ambient humidity, showcasing climate-responsive clothing',
+    'Public transit lullaby generator that composes short melodies from bus stop arrival times and passenger density data',
+    'Wearable translator for animal sounds that uses ML to map pet vocalizations to simple emotional descriptors displayed on a smartwatch',
+    'Interactive projection mapping kiosk that lets users design their own constellations, which are then uploaded to a global night-sky database',
+    'AI-driven genealogy explorer that visualizes ancestral migrations as animated, immersive timelines in a VR environment',
+    'Smart compost bin that uses ultrasonic sensors to detect decomposition stages and sends push notifications for turning or harvesting',
+    'Digital empathy mural that uses facial emotion detection to change its colors and patterns based on passerby sentiments',
+    'Gamified forest restoration app where volunteers log tree planting events and collectively unlock AR forest growth visualizations',
+    'AI-curated indie music radio that blends tracks based on users\' dream journals extracted via natural language processing',
+    'Kinetic poetry bench that lights up and vibrates in sync with verses recited by nearby visitors, captured via directional microphones',
+    'Robotic tea ceremony assistant that learns a user\'s tea preferences and performs a traditional ceremony with precise temperature control',
+    'Open-source planetary health dashboard that aggregates real-time data on air, water, and soil quality for local community action',
+    'Multisensory theater rehearsal tool that syncs lighting, scent, and sound cues with script reading to enhance actor immersion',
+    'Personalized myth generator that weaves a user\'s life milestones into modern folklore using generative storytelling AI',
+    'Virtual tide pool explorer that uses oceanographic data to simulate marine ecosystems for educational marine biology labs',
+    'AI-driven wardrobe stylist that reimagines old clothing items into new fashion sketches using generative design algorithms',
+    'Community-driven time capsule platform that records digital artifacts to be opened on a specific future date, with blockchain sealing',
+    'Microclimate monitor for rooftop gardens that automates irrigation based on sunlight exposure and wind patterns captured by tiny sensors',
+    'Smart knitting loom that translates ambient sound frequencies into stitch patterns, creating music-inspired textiles',
+    'Crowdsourced language preservation map where speakers upload audio samples of endangered dialects, visualized on an interactive globe',
+    'AR guided hiking companion that overlays geological formation info and wildlife identification directly onto the trail view',
+    'Digital graffiti wall that allows users to paint with motion capture gloves, saving each stroke as a reversible blockchain transaction',
+    'AI therapist chatbot that adapts its conversational tone based on user facial microexpressions captured via webcam',
+    'Real-time political sentiment visualizer that turns live Twitter feeds into animated cityscape silhouettes reflecting public mood',
+    'Interactive museum exhibit where visitors\' heart rate data influences the speed and tone of historical reenactment videos',
+    'Scented QR code system that releases faint aromas when scanned, creating multisensory marketing experiences',
+    'Personal climate compensation tracker that calculates individual carbon footprints and suggests offset activities gamified as quests',
+    'Smart prosthetic limb that learns user gait patterns and adjusts resistance to improve balance during varied terrain navigation',
+    'AI-powered dream journal analyzer that discovers recurring symbols and suggests creative writing prompts based on subconscious themes',
+    'Collaborative open-source map of quiet spots in cities, generated from crowd-sourced decibel measurements and visualized as calm zones'
   ], [])
 
   useEffect(() => {
-    const updateSuggestions = () => {
-      const shuffled = [...suggestions].sort(() => Math.random() - 0.5)
-      setCurrentSuggestions(shuffled.slice(0, 3))
+    const interval = setInterval(() => {
+      setCurrentSuggestionIndex(prev => {
+        // Get next random index (different from current)
+        let newIndex = Math.floor(Math.random() * suggestions.length)
+        while (newIndex === prev && suggestions.length > 1) {
+          newIndex = Math.floor(Math.random() * suggestions.length)
+        }
+        return newIndex
+      })
       setFadeKey(prev => prev + 1)
-    }
-
-    updateSuggestions()
-    const interval = setInterval(updateSuggestions, 8000)
+    }, 9000)
     
     return () => clearInterval(interval)
   }, [suggestions])
 
   return (
-    <div className="flex flex-wrap gap-2 mt-3 mb-2">
-      {currentSuggestions.map((suggestion, index) => (
-        <button
-          key={`${fadeKey}-${index}`}
-          onClick={() => onSuggestionClick(suggestion)}
-          className="text-xs px-3 py-1.5 bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/30 rounded-full text-primary hover:text-primary/90 transition-all duration-700 animate-fade-in-up hover:scale-105 cursor-pointer"
-          style={{ animationDelay: `${index * 300}ms` }}
-        >
-          {suggestion.length > 45 ? `${suggestion.slice(0, 45)}...` : suggestion}
-        </button>
-      ))}
+    <div className="flex justify-center mt-3 mb-2">
+      <button
+        key={fadeKey}
+        onClick={() => onSuggestionClick(suggestions[currentSuggestionIndex])}
+        className="text-xs px-3 py-1.5 bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/30 rounded-full text-primary hover:text-primary/90 transition-all duration-700 hover:scale-105 cursor-pointer"
+        style={{
+          animation: 'slideUpBounceSettle 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards'
+        }}
+      >
+        {suggestions[currentSuggestionIndex]}
+      </button>
     </div>
   )
 }
@@ -75,12 +181,6 @@ export default function Home() {
   const [estimation, setEstimation] = useState(null)
   const [estimating, setEstimating] = useState(false)
 
-  // Redirect authenticated users to dashboard
-  useEffect(() => {
-    if (session) {
-      window.location.href = '/dashboard'
-    }
-  }, [session])
 
   const handleEstimate = async () => {
     if (!projectDesc.trim()) return
@@ -159,15 +259,26 @@ export default function Home() {
           </div>
 
           <div className="flex flex-col sm:flex-row gap-4 justify-center mb-20 animate-fade-in-up delay-600">
-            <Button size="lg" asChild className="text-lg px-8 py-4 animate-pulse-glow">
-              <Link href="/auth/register">
-                <Sparkles className="mr-2 h-5 w-5" />
-                Join Open Beta
-              </Link>
-            </Button>
-            <Button size="lg" variant="outline" asChild className="text-lg px-8 py-4">
-              <Link href="/auth/login">Sign In</Link>
-            </Button>
+            {session ? (
+              <Button size="lg" asChild className="text-lg px-8 py-4 animate-pulse-glow">
+                <Link href="/dashboard">
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Go to Dashboard
+                </Link>
+              </Button>
+            ) : (
+              <>
+                <Button size="lg" asChild className="text-lg px-8 py-4 animate-pulse-glow">
+                  <Link href="/auth/register">
+                    <Sparkles className="mr-2 h-5 w-5" />
+                    Join Open Beta
+                  </Link>
+                </Button>
+                <Button size="lg" variant="outline" asChild className="text-lg px-8 py-4">
+                  <Link href="/auth/login">Sign In</Link>
+                </Button>
+              </>
+            )}
           </div>
 
           {/* Live AI Demo */}
@@ -274,15 +385,15 @@ export default function Home() {
                               <Brain className="h-4 w-4" />
                               AI Project Analysis
                             </h4>
-                            <div className="prose prose-sm dark:prose-invert max-w-none">
-                              <div className="text-xs leading-relaxed space-y-2" 
+                            <div className="prose prose-sm dark:prose-invert max-w-none text-left">
+                              <div className="text-xs leading-relaxed space-y-2 text-left" 
                                    dangerouslySetInnerHTML={{ 
                                      __html: estimation.projectSummary
                                        .replace(/\*\*(.*?)\*\*/g, '<strong class="font-semibold text-primary">$1</strong>')
                                        .replace(/• /g, '<span class="text-primary">•</span> ')
                                        .replace(/🚀|✨|🎯|💡/g, '<span class="text-lg">$&</span>')
                                        .split('\n\n')
-                                       .map(paragraph => `<p class="mb-2">${paragraph}</p>`)
+                                       .map(paragraph => `<p class="mb-2 text-left">${paragraph}</p>`)
                                        .join('')
                                    }}
                               />
@@ -301,19 +412,19 @@ export default function Home() {
                           <div className="grid grid-cols-3 gap-3">
                             <div className="text-center p-3 bg-card rounded-lg border">
                               <div className="text-xl font-bold text-green-700 dark:text-green-400">
-                                {estimation.timeEstimate?.hours ? Math.floor(estimation.timeEstimate.hours * 0.7) + 'h' : '60h'}
+                                {estimation.timeEstimate?.minimum ? estimation.timeEstimate.minimum + 'h' : '??'}
                               </div>
                               <div className="text-xs text-green-600 dark:text-green-400">Best Case</div>
                             </div>
                             <div className="text-center p-3 bg-card rounded-lg border">
                               <div className="text-xl font-bold text-primary">
-                                {estimation.timeEstimate?.hours || estimation.timeEstimate?.total || '120h'}
+                                {estimation.timeEstimate?.hours ? estimation.timeEstimate.hours + 'h' : estimation.timeEstimate?.total ? estimation.timeEstimate.total + 'h' : '??'}
                               </div>
                               <div className="text-xs text-primary/80">Most Likely</div>
                             </div>
                             <div className="text-center p-3 bg-card rounded-lg border">
                               <div className="text-xl font-bold text-orange-700 dark:text-orange-400">
-                                {estimation.timeEstimate?.hours ? Math.ceil(estimation.timeEstimate.hours * 1.5) + 'h' : '200h'}
+                                {estimation.timeEstimate?.maximum ? estimation.timeEstimate.maximum + 'h' : '??'}
                               </div>
                               <div className="text-xs text-orange-600 dark:text-orange-400">Worst Case</div>
                             </div>
@@ -321,7 +432,7 @@ export default function Home() {
                           <div className="flex items-center justify-between pt-2 mt-2 border-t">
                             <span className="text-xs text-muted-foreground">Confidence Level:</span>
                             <span className={`font-semibold text-xs ${estimation.confidence >= 8 ? 'text-green-600 dark:text-green-400' : estimation.confidence >= 6 ? 'text-yellow-600 dark:text-yellow-400' : 'text-red-600 dark:text-red-400'}`}>
-                              {estimation.confidence || 7}/10
+                              {estimation.confidence ? estimation.confidence + '/10' : '??/10'}
                             </span>
                           </div>
                         </CardContent>
@@ -334,9 +445,9 @@ export default function Home() {
                             <h4 className="font-semibold text-sm mb-3">Task Breakdown</h4>
                             <div className="space-y-3">
                               {estimation.tasks.map((task) => (
-                                <div key={task.id} className="border rounded-lg p-3 bg-card">
+                                <div key={task.id} className="border rounded-lg p-3 bg-card text-left">
                                   <div className="flex items-start justify-between mb-2">
-                                    <div className="flex-1">
+                                    <div className="flex-1 text-left">
                                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                                         <span className="font-medium text-sm">{task.name}</span>
                                         <span className={`px-2 py-0.5 text-xs rounded-full border ${
@@ -350,7 +461,7 @@ export default function Home() {
                                           {task.type}
                                         </span>
                                       </div>
-                                      <p className="text-xs text-muted-foreground">{task.description}</p>
+                                      <p className="text-xs text-muted-foreground text-left">{task.description}</p>
                                     </div>
                                     <div className="text-right ml-3">
                                       <div className="font-semibold text-primary text-sm">
@@ -415,54 +526,70 @@ export default function Home() {
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                               {/* Strengths */}
                               {estimation.swot.strengths && estimation.swot.strengths.length > 0 && (
-                                <div className="space-y-2">
-                                  <h5 className="font-medium text-green-600 dark:text-green-400 flex items-center gap-2 text-xs">
-                                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                                    Strengths
-                                  </h5>
-                                  {estimation.swot.strengths.map((strength, index) => (
-                                    <div key={index} className="text-xs pl-4">{strength}</div>
-                                  ))}
-                                </div>
+                                <Card className="border-green-200 dark:border-green-800 bg-green-50 dark:bg-green-950/20">
+                                  <CardContent className="p-4">
+                                    <h5 className="font-medium text-green-600 dark:text-green-400 flex items-center gap-2 text-sm mb-3">
+                                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                                      Strengths
+                                    </h5>
+                                    <div className="space-y-2">
+                                      {estimation.swot.strengths.map((strength, index) => (
+                                        <div key={index} className="text-xs text-left leading-relaxed">{strength}</div>
+                                      ))}
+                                    </div>
+                                  </CardContent>
+                                </Card>
                               )}
                               
                               {/* Weaknesses */}
                               {estimation.swot.weaknesses && estimation.swot.weaknesses.length > 0 && (
-                                <div className="space-y-2">
-                                  <h5 className="font-medium text-red-600 dark:text-red-400 flex items-center gap-2 text-xs">
-                                    <div className="w-2 h-2 bg-red-500 rounded-full"></div>
-                                    Weaknesses
-                                  </h5>
-                                  {estimation.swot.weaknesses.map((weakness, index) => (
-                                    <div key={index} className="text-xs pl-4">{weakness}</div>
-                                  ))}
-                                </div>
+                                <Card className="border-red-200 dark:border-red-800 bg-red-50 dark:bg-red-950/20">
+                                  <CardContent className="p-4">
+                                    <h5 className="font-medium text-red-600 dark:text-red-400 flex items-center gap-2 text-sm mb-3">
+                                      <div className="w-2 h-2 bg-red-500 rounded-full"></div>
+                                      Weaknesses
+                                    </h5>
+                                    <div className="space-y-2">
+                                      {estimation.swot.weaknesses.map((weakness, index) => (
+                                        <div key={index} className="text-xs text-left leading-relaxed">{weakness}</div>
+                                      ))}
+                                    </div>
+                                  </CardContent>
+                                </Card>
                               )}
                               
                               {/* Opportunities */}
                               {estimation.swot.opportunities && estimation.swot.opportunities.length > 0 && (
-                                <div className="space-y-2">
-                                  <h5 className="font-medium text-blue-600 dark:text-blue-400 flex items-center gap-2 text-xs">
-                                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
-                                    Opportunities
-                                  </h5>
-                                  {estimation.swot.opportunities.map((opportunity, index) => (
-                                    <div key={index} className="text-xs pl-4">{opportunity}</div>
-                                  ))}
-                                </div>
+                                <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/20">
+                                  <CardContent className="p-4">
+                                    <h5 className="font-medium text-blue-600 dark:text-blue-400 flex items-center gap-2 text-sm mb-3">
+                                      <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                                      Opportunities
+                                    </h5>
+                                    <div className="space-y-2">
+                                      {estimation.swot.opportunities.map((opportunity, index) => (
+                                        <div key={index} className="text-xs text-left leading-relaxed">{opportunity}</div>
+                                      ))}
+                                    </div>
+                                  </CardContent>
+                                </Card>
                               )}
                               
                               {/* Threats */}
                               {estimation.swot.threats && estimation.swot.threats.length > 0 && (
-                                <div className="space-y-2">
-                                  <h5 className="font-medium text-orange-600 dark:text-orange-400 flex items-center gap-2 text-xs">
-                                    <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
-                                    Threats
-                                  </h5>
-                                  {estimation.swot.threats.map((threat, index) => (
-                                    <div key={index} className="text-xs pl-4">{threat}</div>
-                                  ))}
-                                </div>
+                                <Card className="border-orange-200 dark:border-orange-800 bg-orange-50 dark:bg-orange-950/20">
+                                  <CardContent className="p-4">
+                                    <h5 className="font-medium text-orange-600 dark:text-orange-400 flex items-center gap-2 text-sm mb-3">
+                                      <div className="w-2 h-2 bg-orange-500 rounded-full"></div>
+                                      Threats
+                                    </h5>
+                                    <div className="space-y-2">
+                                      {estimation.swot.threats.map((threat, index) => (
+                                        <div key={index} className="text-xs text-left leading-relaxed">{threat}</div>
+                                      ))}
+                                    </div>
+                                  </CardContent>
+                                </Card>
                               )}
                             </div>
                           </CardContent>
@@ -721,12 +848,21 @@ export default function Home() {
             Join thousands of teams using TADA for complete project lifecycle management - from AI estimation to delivery.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up delay-400">
-            <Button size="lg" asChild className="text-lg px-12 py-6 animate-pulse-glow">
-              <Link href="/auth/register">
-                <Sparkles className="mr-2 h-5 w-5" />
-                Join Open Beta
-              </Link>
-            </Button>
+            {session ? (
+              <Button size="lg" asChild className="text-lg px-12 py-6 animate-pulse-glow">
+                <Link href="/dashboard">
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Go to Dashboard
+                </Link>
+              </Button>
+            ) : (
+              <Button size="lg" asChild className="text-lg px-12 py-6 animate-pulse-glow">
+                <Link href="/auth/register">
+                  <Sparkles className="mr-2 h-5 w-5" />
+                  Join Open Beta
+                </Link>
+              </Button>
+            )}
           </div>
         </div>
       </section>
@@ -762,6 +898,24 @@ export default function Home() {
         }
         .animate-gradient-x { animation: gradient-x 3s ease infinite; }
         .bg-size-200 { background-size: 200% 200%; }
+        
+        @keyframes slideUpBounceSettle {
+          0% { 
+            transform: translateY(50px); 
+            opacity: 0; 
+          }
+          60% { 
+            transform: translateY(-10px); 
+            opacity: 1; 
+          }
+          80% { 
+            transform: translateY(5px); 
+          }
+          100% { 
+            transform: translateY(0); 
+            opacity: 1; 
+          }
+        }
       `}</style>
     </div>
   )
