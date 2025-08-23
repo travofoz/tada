@@ -5,6 +5,7 @@ import { DashboardLayout } from '@/components/layout/dashboard-layout'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { CheckSquare, Calendar, Tag, Star, Plus, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Timer } from '@/components/tasks/timer-widget'
 
 export default async function DashboardPage() {
   const session = await getServerSession(authOptions)
@@ -80,7 +81,7 @@ export default async function DashboardPage() {
           </Card>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
+        <div className="grid gap-6 lg:grid-cols-3">
           {/* Recent tasks */}
           <Card>
             <CardHeader>
@@ -116,6 +117,9 @@ export default async function DashboardPage() {
               </Button>
             </CardContent>
           </Card>
+
+          {/* Timer Widget */}
+          <Timer />
 
           {/* Starred tasks */}
           <Card>
