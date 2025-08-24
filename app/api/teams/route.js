@@ -1,12 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { teamDb, activityDb } from '@/lib/database/db';
-import { uuidv7 } from 'uuidv7';
+import { teamService } from '@/lib/services/teams';
 
 /**
- * GET /api/teams
- * Get teams for authenticated user
+ * @tool getTeams
+ * @description Get teams for authenticated user (personal teams and memberships)
+ * @param {string} [type] - Filter by type ('personal' for owned teams, 'memberships' for joined teams)
+ * @param {string} [orderBy] - Sort by field (created_at, updated_at, name)
+ * @param {string} [direction] - Sort direction (asc, desc)
+ * @returns {Object} { teams: Array, total: number }
  */
 export async function GET(request) {
   try {
@@ -15,9 +18,29 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const teams = teamDb.getForUser(session.user.id);
+    const { searchParams } = new URL(request.url);
+    const type = searchParams.get('type');
+    const options = {
+      orderBy: searchParams.get('orderBy') || 'created_at',
+      direction: searchParams.get('direction') || 'desc'
+    };
 
-    return NextResponse.json({ teams });
+    let teams;
+    if (type === 'personal') {
+      teams = await teamService.getPersonalTeams(session.user.id, options);
+    } else if (type === 'memberships') {
+      teams = await teamService.getTeamMemberships(session.user.id, options);
+    } else {
+      // Get both personal teams and memberships
+      const [personalTeams, membershipTeams] = await Promise.all([
+        teamService.getPersonalTeams(session.user.id, options),
+        teamService.getTeamMemberships(session.user.id, options)
+      ]);
+      teams = [...personalTeams, ...membershipTeams];
+    }
+
+    return NextResponse.json({ teams, total: teams.length });
+    
   } catch (error) {
     console.error('Teams GET error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -25,8 +48,13 @@ export async function GET(request) {
 }
 
 /**
- * POST /api/teams
- * Create a new team
+ * @tool createTeam
+ * @description Create a new personal team
+ * @param {string} name - Team name (required)
+ * @param {string} [description] - Team description
+ * @param {string} slug - Team slug (required, must be unique)
+ * @param {boolean} [isPublic] - Whether team is public
+ * @returns {Object} { team: Object, message: string }
  */
 export async function POST(request) {
   try {
@@ -35,64 +63,21 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { name, description, slug } = body;
-
-    // Validate required fields
-    if (!name?.trim() || !slug?.trim()) {
-      return NextResponse.json({ error: 'Name and slug are required' }, { status: 400 });
-    }
-
-    // Check if slug is taken
-    const existingTeam = teamDb.getBySlug(slug);
-    if (existingTeam) {
-      return NextResponse.json({ error: 'Slug already taken' }, { status: 409 });
-    }
-
-    const teamId = uuidv7();
-    
-    // Create team
-    teamDb.create({
-      id: teamId,
-      name: name.trim(),
-      description: description || null,
-      slug: slug.trim().toLowerCase(),
-      ownerUserId: session.user.id
-    });
-
-    // Add owner as team member
-    const membershipId = uuidv7();
-    teamDb.addMember({
-      id: membershipId,
-      teamId,
-      userId: session.user.id,
-      role: 'owner',
-      invitedBy: session.user.id
-    });
-
-    // Log activity
-    const activityId = uuidv7();
-    activityDb.create({
-      id: activityId,
-      actorUserId: session.user.id,
-      actionType: 'created',
-      resourceType: 'team',
-      resourceId: teamId,
-      teamId,
-      metadata: { name }
-    });
-
-    // Get created team with membership info
-    const teams = teamDb.getForUser(session.user.id);
-    const createdTeam = teams.find(t => t.id === teamId);
+    const teamData = await request.json();
+    const team = await teamService.createTeam(session.user.id, teamData);
 
     return NextResponse.json({
-      team: createdTeam,
+      team,
       message: 'Team created successfully'
     }, { status: 201 });
 
   } catch (error) {
     console.error('Teams POST error:', error);
+    
+    if (error.message.includes('required') || error.message.includes('already exists')) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

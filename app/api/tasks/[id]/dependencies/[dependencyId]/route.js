@@ -4,8 +4,13 @@ import { authOptions } from '@/lib/auth';
 import { database } from '@/lib/database/db';
 
 /**
- * DELETE /api/tasks/[id]/dependencies/[dependencyId]
- * Remove a task dependency
+ * @tool removeTaskDependency
+ * @description Remove a task dependency (unblock a task)
+ * @param {string} taskId - Task ID (from URL path)
+ * @param {string} dependencyId - Dependency ID to remove (from URL path)
+ * @param {string} [teamId] - Team ID for team tasks
+ * @param {string} [orgId] - Organization ID for org tasks
+ * @returns {Object} { message: string }
  */
 export async function DELETE(request, { params }) {
   try {

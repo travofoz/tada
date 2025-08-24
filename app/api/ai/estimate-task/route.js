@@ -1,11 +1,18 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { database } from '@/lib/database/db';
+import { tadaDb } from '@/lib/database/tada-db';
 
 /**
- * POST /api/ai/estimate-task
- * AI-powered task estimation using Cloudflare Workers AI
+ * @tool estimateTaskWithAI
+ * @description AI-powered task estimation using Cloudflare Workers AI
+ * @param {string} name - Project name
+ * @param {string} description - Project/task description (required)
+ * @param {string} [taskType] - Type of task (feature, bug-fix, project, etc)
+ * @param {string} [complexity] - Complexity level (low, medium, high, very-high)
+ * @param {string} [prompt] - Custom AI prompt
+ * @param {string[]} [similarTasks] - Array of similar task descriptions
+ * @returns {Object} { projectName: string, totalHours: Object, tasks: Array, swot: Object }
  */
 export async function POST(request) {
   let projectDescription, projectName, taskType, complexity;
@@ -223,7 +230,7 @@ async function getHistoricalTasks(userId, taskType = null) {
     
     query += ' ORDER BY completed_at DESC LIMIT 20';
     
-    const tasks = database.select(query, params);
+    const tasks = tadaDb.system.select('task_completions', query, params);
     
     return tasks.map(task => ({
       ...task,
@@ -247,26 +254,21 @@ async function storeEstimation(userId, estimationData) {
   try {
     const estimationId = `est_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
     
-    database.insert(`
-      INSERT INTO ai_estimations (
-        id, user_id, task_description, task_type, complexity,
-        estimated_hours_min, estimated_hours_likely, estimated_hours_max,
-        confidence, factors, risks, source, created_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
-    `, [
-      estimationId,
-      userId,
-      estimationData.taskDescription,
-      estimationData.taskType,
-      estimationData.complexity,
-      estimationData.estimation.hours.minimum,
-      estimationData.estimation.hours.mostLikely,
-      estimationData.estimation.hours.maximum,
-      estimationData.estimation.confidence || 5,
-      JSON.stringify(estimationData.estimation.factors || []),
-      JSON.stringify(estimationData.estimation.risks || []),
-      estimationData.source || 'unknown'
-    ]);
+    tadaDb.system.insert('ai_estimations', {
+      id: estimationId,
+      user_id: userId,
+      task_description: estimationData.taskDescription,
+      task_type: estimationData.taskType,
+      complexity: estimationData.complexity,
+      estimated_hours_min: estimationData.estimation.hours.minimum,
+      estimated_hours_likely: estimationData.estimation.hours.mostLikely,
+      estimated_hours_max: estimationData.estimation.hours.maximum,
+      confidence: estimationData.estimation.confidence || 5,
+      factors: JSON.stringify(estimationData.estimation.factors || []),
+      risks: JSON.stringify(estimationData.estimation.risks || []),
+      source: estimationData.source || 'unknown',
+      created_at: new Date().toISOString()
+    });
     
     console.log('Stored estimation for learning:', estimationId);
   } catch (error) {

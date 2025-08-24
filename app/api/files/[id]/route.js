@@ -1,12 +1,17 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { fileDb } from '@/lib/database/db';
+import { fileService } from '@/lib/services/files';
 import { unlink, readFile } from 'fs/promises';
+import path from 'path';
 
 /**
- * GET /api/files/[id]
- * Download/serve a file
+ * @tool downloadFile
+ * @description Download/serve a file by ID
+ * @param {string} id - File ID
+ * @param {string} [teamId] - Team ID for team files
+ * @param {string} [orgId] - Organization ID for org files
+ * @returns {File} File content with appropriate headers
  */
 export async function GET(request, { params }) {
   try {
@@ -16,14 +21,24 @@ export async function GET(request, { params }) {
     }
 
     const { id } = params;
-    const file = fileDb.getById(id);
+    const { searchParams } = new URL(request.url);
+    const options = {
+      teamId: searchParams.get('teamId'),
+      orgId: searchParams.get('orgId')
+    };
+
+    const file = await fileService.getFile(session.user.id, id, options);
 
     if (!file) {
       return NextResponse.json({ error: 'File not found' }, { status: 404 });
     }
 
+    // Construct file path (files are stored with their ID as filename)
+    const uploadsDir = path.join(process.cwd(), 'uploads');
+    const filePath = path.join(uploadsDir, `${id}${path.extname(file.original_filename)}`);
+
     // Read file from disk
-    const fileBuffer = await readFile(file.file_path);
+    const fileBuffer = await readFile(filePath);
 
     return new NextResponse(fileBuffer, {
       headers: {
@@ -34,13 +49,26 @@ export async function GET(request, { params }) {
 
   } catch (error) {
     console.error('File download error:', error);
+    
+    if (error.code === 'ENOENT') {
+      return NextResponse.json({ error: 'File not found on disk' }, { status: 404 });
+    }
+    
+    if (error.message.includes('not found')) {
+      return NextResponse.json({ error: 'File not found' }, { status: 404 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
 /**
- * DELETE /api/files/[id]
- * Delete a file
+ * @tool deleteFile
+ * @description Delete a file by ID
+ * @param {string} id - File ID
+ * @param {string} [teamId] - Team ID for team files
+ * @param {string} [orgId] - Organization ID for org files
+ * @returns {Object} { message: string }
  */
 export async function DELETE(request, { params }) {
   try {
@@ -50,27 +78,27 @@ export async function DELETE(request, { params }) {
     }
 
     const { id } = params;
-    const file = fileDb.getById(id);
+    const { searchParams } = new URL(request.url);
+    const options = {
+      teamId: searchParams.get('teamId'),
+      orgId: searchParams.get('orgId')
+    };
 
-    if (!file) {
+    const result = await fileService.deleteFile(session.user.id, id, options);
+
+    if (!result.deleted) {
       return NextResponse.json({ error: 'File not found' }, { status: 404 });
     }
 
-    // Check if user owns the file (uploaded it)
-    if (file.uploaded_by !== session.user.id) {
-      return NextResponse.json({ error: 'Forbidden' }, { status: 403 });
-    }
-
-    // Delete file from disk
+    // Delete file from disk using the returned file path
     try {
-      await unlink(file.file_path);
+      const uploadsDir = path.join(process.cwd(), 'uploads');
+      const filePath = path.join(uploadsDir, `${result.filePath}${path.extname(result.original_filename)}`);
+      await unlink(filePath);
     } catch (fsError) {
       console.warn('File system delete failed:', fsError);
-      // Continue with database deletion even if file delete fails
+      // Continue - database record is already deleted
     }
-
-    // Delete file record from database
-    fileDb.delete(id);
 
     return NextResponse.json({
       message: 'File deleted successfully'
@@ -78,6 +106,15 @@ export async function DELETE(request, { params }) {
 
   } catch (error) {
     console.error('File delete error:', error);
+    
+    if (error.message.includes('not found')) {
+      return NextResponse.json({ error: 'File not found' }, { status: 404 });
+    }
+    
+    if (error.message.includes('Access denied')) {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

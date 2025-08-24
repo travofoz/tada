@@ -157,6 +157,23 @@ CREATE TABLE user_notifications (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- SWOT analysis (Strengths, Weaknesses, Opportunities, Threats) - 4-square strategic analysis
+CREATE TABLE swot_analysis (
+  id TEXT PRIMARY KEY,
+  resource_type TEXT CHECK (resource_type IN ('project', 'task')) NOT NULL,
+  resource_id TEXT NOT NULL, -- Can be any project or any task (parent or leaf)
+  category TEXT NOT NULL, -- Values defined in system/org settings: strength, weakness, opportunity, threat
+  title TEXT NOT NULL,
+  description TEXT NOT NULL,
+  details TEXT, -- Additional details/context
+  impact_level TEXT DEFAULT 'medium' NOT NULL, -- Values defined in system/org settings
+  status TEXT DEFAULT 'active' NOT NULL, -- Values defined in system/org settings
+  ai_generated BOOLEAN DEFAULT FALSE,
+  source TEXT DEFAULT 'manual', -- manual, ai-estimation, import
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- User audit log (for personal rollback)
 CREATE TABLE user_audit_log (
   id TEXT PRIMARY KEY,
@@ -191,5 +208,9 @@ CREATE INDEX idx_user_notifications_type ON user_notifications(notification_type
 CREATE INDEX idx_user_notifications_read ON user_notifications(is_read);
 CREATE INDEX idx_user_notifications_resource ON user_notifications(resource_type, resource_id);
 CREATE INDEX idx_user_notifications_created ON user_notifications(created_at);
+CREATE INDEX idx_swot_resource ON swot_analysis(resource_type, resource_id);
+CREATE INDEX idx_swot_category ON swot_analysis(category);
+CREATE INDEX idx_swot_impact ON swot_analysis(impact_level);
+CREATE INDEX idx_swot_status ON swot_analysis(status);
 CREATE INDEX idx_audit_resource ON user_audit_log(resource_type, resource_id);
 CREATE INDEX idx_audit_created ON user_audit_log(created_at);

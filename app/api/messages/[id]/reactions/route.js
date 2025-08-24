@@ -6,7 +6,10 @@ import { uuidv7 } from 'uuidv7';
 import { broadcast } from '@/lib/websocket/server';
 
 /**
- * POST /api/messages/[id]/reactions
+ * @tool addMessageReaction
+ * @description Add a reaction to a chat message
+ * @param {string} messageId - Message ID (from URL path)
+ * @param {string} emoji - Reaction emoji (required)
  * Add reaction to message
  */
 export async function POST(request, { params }) {
@@ -77,7 +80,9 @@ export async function POST(request, { params }) {
 }
 
 /**
- * GET /api/messages/[id]/reactions
+ * @tool getMessageReactions
+ * @description Get reactions for a chat message
+ * @param {string} messageId - Message ID (from URL path)
  * Get reactions for message
  */
 export async function GET(request, { params }) {

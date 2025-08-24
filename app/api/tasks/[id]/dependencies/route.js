@@ -4,8 +4,12 @@ import { authOptions } from '@/lib/auth';
 import { database } from '@/lib/database/db';
 
 /**
- * GET /api/tasks/[id]/dependencies
- * Get task dependencies and blocking relationships
+ * @tool getTaskDependencies
+ * @description Get task dependencies and blocking relationships
+ * @param {string} taskId - Task ID (from URL path)
+ * @param {string} [teamId] - Team ID for team tasks
+ * @param {string} [orgId] - Organization ID for org tasks
+ * @returns {Object} { dependencies: Array, blockedBy: Array, canStart: boolean }
  */
 export async function GET(request, { params }) {
   try {
@@ -62,8 +66,14 @@ export async function GET(request, { params }) {
 }
 
 /**
- * POST /api/tasks/[id]/dependencies
- * Add a new task dependency
+ * @tool createTaskDependency
+ * @description Add a new task dependency (blocking relationship)
+ * @param {string} taskId - Blocking task ID (from URL path)
+ * @param {string} dependsOnTaskId - Task ID that will be blocked
+ * @param {string} [type] - Dependency type (default: 'blocks')
+ * @param {string} [teamId] - Team ID for team tasks
+ * @param {string} [orgId] - Organization ID for org tasks
+ * @returns {Object} { id: string, message: string }
  */
 export async function POST(request, { params }) {
   try {

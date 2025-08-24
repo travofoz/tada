@@ -1,13 +1,17 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { database } from '@/lib/database/db';
+import { notificationService } from '@/lib/services/notifications';
 import { broadcast } from '@/lib/websocket/server';
-import { uuidv7 } from 'uuidv7';
 
 /**
- * GET /api/notifications
- * Get notifications for user
+ * @tool getUserNotifications
+ * @description Get notifications for authenticated user
+ * @param {boolean} [unread] - Filter to unread notifications only
+ * @param {string} [type] - Filter by notification type
+ * @param {number} [limit] - Max results to return (default: 50)
+ * @param {string} [orgId] - Organization ID for org notifications
+ * @returns {Object} { notifications: Array, unreadCount: number }
  */
 export async function GET(request) {
   try {
@@ -18,49 +22,24 @@ export async function GET(request) {
 
     const { searchParams } = new URL(request.url);
     const unreadOnly = searchParams.get('unread') === 'true';
+    const type = searchParams.get('type');
     const limit = parseInt(searchParams.get('limit')) || 50;
+    const orgId = searchParams.get('orgId');
 
-    let query = `
-      SELECT n.*, a.action_type, a.resource_type, a.metadata,
-             u.name as actor_name
-      FROM notifications n
-      LEFT JOIN activities a ON n.activity_id = a.id
-      LEFT JOIN users u ON a.actor_user_id = u.id
-      WHERE n.user_id = @userId
-    `;
+    const options = {
+      isRead: unreadOnly ? false : undefined,
+      type,
+      limit
+    };
 
-    if (unreadOnly) {
-      query += ' AND n.read_at IS NULL';
-    }
-
-    query += ' ORDER BY n.created_at DESC LIMIT @limit';
-
-    const notifications = database.select(query, { 
-      userId: session.user.id, 
-      limit 
-    });
-
-    // Parse JSON metadata
-    notifications.forEach(notification => {
-      if (notification.metadata) {
-        try {
-          notification.metadata = JSON.parse(notification.metadata);
-        } catch {
-          notification.metadata = {};
-        }
-      }
-    });
-
-    // Get unread count
-    const unreadCount = database.selectOne(
-      'SELECT COUNT(*) as count FROM notifications WHERE user_id = @userId AND read_at IS NULL',
-      { userId: session.user.id }
-    ).count;
+    const notifications = await notificationService.getUserNotifications(session.user.id, options);
+    const unreadCounts = await notificationService.getUnreadCounts(session.user.id, { orgId });
 
     return NextResponse.json({ 
       notifications,
-      unreadCount
+      unreadCount: unreadCounts.user + (unreadCounts.org || 0)
     });
+    
   } catch (error) {
     console.error('Notifications GET error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -68,54 +47,64 @@ export async function GET(request) {
 }
 
 /**
- * POST /api/notifications
- * Create notification (internal API)
+ * @tool createUserNotification
+ * @description Create notification for user (internal API)
+ * @param {string} userId - Target user ID (required)
+ * @param {string} title - Notification title (required)
+ * @param {string} content - Notification content (required)
+ * @param {string} [notification_type] - Notification type (info, warning, error, success)
+ * @param {string} [sender_user_id] - Sender user ID
+ * @param {string} [resource_type] - Related resource type
+ * @param {string} [resource_id] - Related resource ID
+ * @param {string} [action_url] - Action URL for notification
+ * @param {string} [orgId] - Organization ID for org notifications
+ * @returns {Object} { notification: Object }
  */
 export async function POST(request) {
   try {
     const body = await request.json();
     const {
       userId,
-      type,
+      orgId,
       title,
-      message,
-      actionUrl,
-      activityId
+      content,
+      notification_type,
+      sender_user_id,
+      resource_type,
+      resource_id,
+      action_url
     } = body;
 
-    if (!userId || !type || !title) {
-      return NextResponse.json({ error: 'Missing required fields' }, { status: 400 });
+    if (!userId || !title || !content) {
+      return NextResponse.json({ error: 'userId, title, and content are required' }, { status: 400 });
     }
 
-    const notificationId = uuidv7();
+    const notificationData = {
+      title,
+      content,
+      notification_type,
+      sender_user_id,
+      resource_type,
+      resource_id,
+      action_url
+    };
 
-    // Create notification
-    database.insert(
-      `INSERT INTO notifications (id, user_id, activity_id, type, title, message, action_url)
-       VALUES (@id, @userId, @activityId, @type, @title, @message, @actionUrl)`,
-      {
-        id: notificationId,
-        userId,
-        activityId: activityId || null,
-        type,
-        title,
-        message: message || null,
-        actionUrl: actionUrl || null
-      }
-    );
-
-    // Get created notification
-    const notification = database.selectOne(
-      'SELECT * FROM notifications WHERE id = @id',
-      { id: notificationId }
-    );
+    const notification = await notificationService.createUserNotification(userId, notificationData);
 
     // Broadcast to user via WebSocket
-    broadcast.notification(userId, notification);
+    if (broadcast?.notification) {
+      broadcast.notification(userId, notification);
+    }
 
     return NextResponse.json({ notification }, { status: 201 });
+    
   } catch (error) {
     console.error('Notification creation error:', error);
+    
+    if (error.message.includes('required')) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

@@ -216,6 +216,24 @@ CREATE TABLE running_timers (
 );
 ```
 
+### Audit Logging
+
+#### `user_audit_log`
+Automatic change tracking for all user operations.
+```sql
+CREATE TABLE user_audit_log (
+  id TEXT PRIMARY KEY,
+  user_id TEXT NOT NULL,            -- Owner of this database
+  action_type TEXT NOT NULL,        -- created, updated, deleted, rollback
+  resource_type TEXT NOT NULL,
+  resource_id TEXT NOT NULL,
+  old_data TEXT,                    -- JSON of previous state
+  new_data TEXT,                    -- JSON of new state
+  change_group_id TEXT,             -- Group related changes
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
+
 ## Organization Database (`orgs/{orgId}.db`)
 
 Organization databases mirror the user database structure but with team assignment capabilities:
@@ -225,8 +243,24 @@ Organization databases mirror the user database structure but with team assignme
 - `org_team_members` - Team membership within organization
 - `org_projects` - Projects assigned to teams
 - `org_tasks` - Tasks with user assignment across teams
+- `org_audit_log` - Automatic change tracking for all org operations
 - Cross-user collaboration features
 - Organization-wide notifications
+
+### Audit Logging
+Organization databases include automatic change tracking:
+```sql
+CREATE TABLE org_audit_log (
+  id TEXT PRIMARY KEY,
+  action_type TEXT NOT NULL,        -- created, updated, deleted, rollback
+  resource_type TEXT NOT NULL,
+  resource_id TEXT NOT NULL,
+  old_data TEXT,                    -- JSON of previous state
+  new_data TEXT,                    -- JSON of new state
+  change_group_id TEXT,             -- Group related changes
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+```
 
 ### Example: Org Teams
 ```sql
@@ -253,38 +287,27 @@ Personal team collaboration for free tier users.
 - `chat_messages` - Team messages
 - `team_webhooks` - Team integration webhooks
 
-## Audit Database (`teams-audit.db`)
+## Audit System Architecture
 
-Cross-database change tracking and rollback system.
+**Distributed Audit Logging**: Each database (user/org) maintains its own audit trail for optimal performance and data locality.
 
-### Audit Tracking
-```sql
-CREATE TABLE audit_logs (
-  id TEXT PRIMARY KEY,
-  database_name TEXT NOT NULL,      -- Which database was changed
-  table_name TEXT NOT NULL,
-  record_id TEXT NOT NULL,
-  user_id TEXT NOT NULL,
-  action TEXT NOT NULL,             -- INSERT, UPDATE, DELETE
-  old_values TEXT,                  -- JSON snapshot
-  new_values TEXT,                  -- JSON snapshot
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
-);
-```
+### Automatic Change Tracking
+- All CRUD operations automatically logged at database layer
+- No manual audit logging required in service layer
+- Change groups track related operations
+- Complete before/after state capture for rollback capability
 
-### Rollback Operations
-```sql
-CREATE TABLE rollback_operations (
-  id TEXT PRIMARY KEY,
-  initiated_by_user_id TEXT NOT NULL,
-  target_database TEXT NOT NULL,
-  rollback_to_timestamp DATETIME NOT NULL,
-  affected_records INTEGER,
-  status TEXT DEFAULT 'pending',    -- pending, completed, failed
-  error_message TEXT,
-  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
-  completed_at DATETIME
-);
+### Rollback Capabilities
+- Single change rollback to any historical point
+- Change group rollback for complex operations
+- Service-specific rollback logic for relationship handling
+- Audit trail of rollback operations
+
+### Cross-Database User Resolution
+User information resolved via `userResolver` service since user data is in `system.db`:
+```javascript
+// Services use userResolver to enrich records with user names/emails
+const enrichedRecords = await userResolver.enrichWithUserInfo(records);
 ```
 
 ## Schema Relationships

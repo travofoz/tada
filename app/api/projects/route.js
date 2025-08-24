@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
-import { authOptions } from '@/lib/auth';
-import { projectService } from '@/lib/services/projects';
+import { authOptions } from '../../../lib/auth.js';
+import { projectService } from '../../../lib/services/projects.js';
 
 /**
  * @tool getProjects
@@ -10,6 +10,8 @@ import { projectService } from '@/lib/services/projects';
  * @param {string} [orderBy] - Sort by field (created_at, updated_at, name)
  * @param {string} [direction] - Sort direction (asc, desc)
  * @param {number} [limit] - Max results to return
+ * @param {string} [teamId] - Team ID for team projects
+ * @param {string} [orgId] - Organization ID for org projects
  * @returns {Object} { projects: Array, total: number }
  */
 export async function GET(request) {

@@ -6,7 +6,9 @@ import { uuidv7 } from 'uuidv7';
 import crypto from 'crypto';
 
 /**
- * GET /api/teams/[slug]/invitations
+ * @tool getTeamInvitations
+ * @description Get pending invitations for a team (admin/owner only)
+ * @param {string} slug - Team slug (from URL path)
  * Get team invitations (pending)
  */
 export async function GET(request, { params }) {
@@ -51,7 +53,11 @@ export async function GET(request, { params }) {
 }
 
 /**
- * POST /api/teams/[slug]/invitations
+ * @tool sendTeamInvitation
+ * @description Send invitation to join a team
+ * @param {string} slug - Team slug (from URL path)
+ * @param {string} email - Email address to invite (required)
+ * @param {string} [role] - Member role (member, admin) - default: member
  * Invite user to team
  */
 export async function POST(request, { params }) {

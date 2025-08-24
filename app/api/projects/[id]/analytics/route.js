@@ -1,11 +1,18 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { database } from '@/lib/database/db';
+import { projectService } from '@/lib/services/projects';
+import { taskService } from '@/lib/services/tasks';
+import { timeTrackingService } from '@/lib/services/timetracking';
 
 /**
- * GET /api/projects/[id]/analytics
- * Get comprehensive analytics for a project
+ * @tool getProjectAnalytics
+ * @description Get comprehensive analytics for a project
+ * @param {string} id - Project ID
+ * @param {string} [teamId] - Team ID for team project
+ * @param {string} [orgId] - Organization ID for org project
+ * @param {string} [period] - Time period for analytics (week, month, quarter, year)
+ * @returns {Object} { metrics: Array, burndown: Array, team: Array, insights: Object }
  */
 export async function GET(request, { params }) {
   try {
@@ -15,25 +22,35 @@ export async function GET(request, { params }) {
     }
 
     const { id: projectId } = await params;
-    
-    // Check if user has access to this project
-    const project = database.selectOne(
-      'SELECT * FROM projects WHERE id = ? AND (owner_user_id = ? OR team_id IN (SELECT team_id FROM team_memberships WHERE user_id = ?))',
-      [projectId, session.user.id, session.user.id]
-    );
+    const { searchParams } = new URL(request.url);
+    const teamId = searchParams.get('teamId');
+    const orgId = searchParams.get('orgId');
+    const period = searchParams.get('period') || 'month';
 
+    const options = { teamId, orgId };
+
+    // Get project with access check
+    const project = await projectService.getProject(session.user.id, projectId, options);
+    
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
 
     // Get all tasks for this project
-    const tasks = database.select(
-      'SELECT * FROM todos WHERE project_id = ? ORDER BY created_at',
-      [projectId]
-    );
+    const tasks = await taskService.getProjectTasks(session.user.id, projectId, {
+      ...options,
+      includeCompleted: true,
+      includeArchived: true
+    });
+
+    // Get time tracking data
+    const timeStats = await timeTrackingService.getTimeStats(session.user.id, {
+      ...options,
+      projectId
+    });
 
     // Calculate comprehensive analytics
-    const analytics = calculateProjectAnalytics(tasks, project);
+    const analytics = calculateProjectAnalytics(tasks, project, timeStats, period);
 
     return NextResponse.json(analytics);
 
@@ -43,23 +60,24 @@ export async function GET(request, { params }) {
   }
 }
 
-function calculateProjectAnalytics(tasks, project) {
+function calculateProjectAnalytics(tasks, project, timeStats = {}, period = 'month') {
   const now = new Date();
   const projectStart = new Date(project.created_at);
   const daysActive = Math.ceil((now - projectStart) / (1000 * 60 * 60 * 24));
 
   // Basic metrics
   const totalTasks = tasks.length;
-  const completedTasks = tasks.filter(t => t.status === 'completed').length;
+  const completedTasks = tasks.filter(t => t.status === 'completed' || t.status === 'done').length;
   const inProgressTasks = tasks.filter(t => t.status === 'in_progress').length;
-  const pendingTasks = tasks.filter(t => t.status === 'pending').length;
+  const pendingTasks = tasks.filter(t => ['pending', 'to_do', 'backlog'].includes(t.status)).length;
   const blockedTasks = tasks.filter(t => t.status === 'blocked').length;
 
-  // Time metrics
-  const totalEstimatedHours = tasks.reduce((sum, t) => sum + (t.estimated_hours || 0), 0);
+  // Time metrics from time tracking service and task estimates
+  const totalEstimatedHours = tasks.reduce((sum, t) => sum + (parseFloat(t.estimated_hours) || 0), 0);
+  const actualHours = parseFloat(timeStats.total_hours) || 0;
   const completedHours = tasks
-    .filter(t => t.status === 'completed')
-    .reduce((sum, t) => sum + (t.estimated_hours || 0), 0);
+    .filter(t => t.status === 'completed' || t.status === 'done')
+    .reduce((sum, t) => sum + (parseFloat(t.estimated_hours) || 0), 0);
   const remainingHours = totalEstimatedHours - completedHours;
 
   // Velocity calculations (tasks per week)
@@ -74,13 +92,13 @@ function calculateProjectAnalytics(tasks, project) {
     
     const tasksCreatedByWeek = tasks
       .filter(t => new Date(t.created_at) <= weekEnd)
-      .reduce((sum, t) => sum + (t.estimated_hours || 1), 0);
+      .reduce((sum, t) => sum + (parseFloat(t.estimated_hours) || 1), 0);
     
     const tasksCompletedByWeek = tasks
-      .filter(t => t.status === 'completed' && 
-                   t.completed_at && 
-                   new Date(t.completed_at) <= weekEnd)
-      .reduce((sum, t) => sum + (t.estimated_hours || 1), 0);
+      .filter(t => (t.status === 'completed' || t.status === 'done') && 
+                   t.updated_at && 
+                   new Date(t.updated_at) <= weekEnd)
+      .reduce((sum, t) => sum + (parseFloat(t.estimated_hours) || 1), 0);
     
     burndownData.push({
       week: 5 - i,
@@ -99,8 +117,8 @@ function calculateProjectAnalytics(tasks, project) {
       const dayEnd = new Date(targetDate.setHours(23, 59, 59, 999));
       
       const tasksCompleted = tasks.filter(t => {
-        if (t.status !== 'completed' || !t.completed_at) return false;
-        const completedDate = new Date(t.completed_at);
+        if (!(t.status === 'completed' || t.status === 'done') || !t.updated_at) return false;
+        const completedDate = new Date(t.updated_at);
         return completedDate >= dayStart && completedDate <= dayEnd;
       }).length;
       
@@ -119,10 +137,10 @@ function calculateProjectAnalytics(tasks, project) {
 
   // Time distribution by task type (inferred from titles)
   const timeDistribution = {
-    development: tasks.filter(t => t.title?.toLowerCase().match(/develop|code|implement|build|create/)).reduce((sum, t) => sum + (t.estimated_hours || 0), 0),
-    design: tasks.filter(t => t.title?.toLowerCase().match(/design|ui|ux|layout|style|theme/)).reduce((sum, t) => sum + (t.estimated_hours || 0), 0),
-    testing: tasks.filter(t => t.title?.toLowerCase().match(/test|qa|bug|fix|debug/)).reduce((sum, t) => sum + (t.estimated_hours || 0), 0),
-    documentation: tasks.filter(t => t.title?.toLowerCase().match(/doc|readme|comment|guide/)).reduce((sum, t) => sum + (t.estimated_hours || 0), 0),
+    development: tasks.filter(t => t.title?.toLowerCase().match(/develop|code|implement|build|create/)).reduce((sum, t) => sum + (parseFloat(t.estimated_hours) || 0), 0),
+    design: tasks.filter(t => t.title?.toLowerCase().match(/design|ui|ux|layout|style|theme/)).reduce((sum, t) => sum + (parseFloat(t.estimated_hours) || 0), 0),
+    testing: tasks.filter(t => t.title?.toLowerCase().match(/test|qa|bug|fix|debug/)).reduce((sum, t) => sum + (parseFloat(t.estimated_hours) || 0), 0),
+    documentation: tasks.filter(t => t.title?.toLowerCase().match(/doc|readme|comment|guide/)).reduce((sum, t) => sum + (parseFloat(t.estimated_hours) || 0), 0),
     meetings: Math.round(totalEstimatedHours * 0.1), // Assume 10% for meetings
   };
 
@@ -140,9 +158,11 @@ function calculateProjectAnalytics(tasks, project) {
   );
   healthScore = Math.max(0, Math.min(100, healthScore));
 
-  // Efficiency calculation
-  const avgTaskTime = completedTasks > 0 ? (completedHours / completedTasks) : 0;
-  const efficiency = avgTaskTime > 0 ? Math.round((avgTaskTime / (avgTaskTime + 1)) * 100) : 95;
+  // Efficiency calculation (estimated vs actual)
+  const estimationAccuracy = totalEstimatedHours > 0 && actualHours > 0 ? 
+    Math.round((1 - Math.abs(totalEstimatedHours - actualHours) / totalEstimatedHours) * 100) : 95;
+  const avgTaskTime = completedTasks > 0 ? (actualHours / completedTasks) : 0;
+  const efficiency = estimationAccuracy;
 
   // Risk assessment
   let riskLevel = 'Low';
@@ -206,6 +226,9 @@ function calculateProjectAnalytics(tasks, project) {
       blockedTasks,
       totalEstimatedHours,
       completedHours,
+      actualHours: parseFloat(actualHours),
+      totalSessions: timeStats.total_sessions || 0,
+      totalEarnings: timeStats.total_earnings || 0,
       remainingHours,
       velocity,
       completionRate: Math.round(completionRate),

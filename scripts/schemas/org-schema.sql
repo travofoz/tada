@@ -220,6 +220,18 @@ CREATE TABLE org_notification_reads (
   UNIQUE(notification_id, user_id)
 );
 
+-- Organization audit log (automatic change tracking)
+CREATE TABLE org_audit_log (
+  id TEXT PRIMARY KEY,
+  action_type TEXT NOT NULL, -- created, updated, deleted, rollback
+  resource_type TEXT NOT NULL,
+  resource_id TEXT NOT NULL,
+  old_data TEXT, -- JSON of previous state
+  new_data TEXT, -- JSON of new state
+  change_group_id TEXT, -- Group related changes
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Organization settings
 CREATE TABLE org_settings (
   key TEXT PRIMARY KEY,
@@ -255,3 +267,7 @@ CREATE INDEX idx_org_notification_reads_notification ON org_notification_reads(n
 CREATE INDEX idx_org_notification_reads_user ON org_notification_reads(user_id);
 CREATE INDEX idx_org_chat_channels_team ON org_chat_channels(team_id);
 CREATE INDEX idx_org_chat_messages_channel ON org_chat_messages(channel_id);
+CREATE INDEX idx_org_audit_resource ON org_audit_log(resource_type, resource_id);
+CREATE INDEX idx_org_audit_created ON org_audit_log(created_at);
+CREATE INDEX idx_org_audit_action ON org_audit_log(action_type);
+CREATE INDEX idx_org_audit_group ON org_audit_log(change_group_id);

@@ -1,12 +1,18 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { clipboardDb } from '@/lib/database/db';
-import { uuidv7 } from 'uuidv7';
+import { clipboardService } from '@/lib/services/clipboard';
 
 /**
- * GET /api/clipboard
- * Get all clipboard items for user
+ * @tool getClipboardItems
+ * @description Get all clipboard items for user with filtering options
+ * @param {string} [q] - Search query to filter items
+ * @param {string} [type] - Filter by content type (text, url, code, etc)
+ * @param {string} [favorites] - Set to 'true' to get only favorite items
+ * @param {number} [limit] - Max results to return (default: 50)
+ * @param {string} [teamId] - Team ID for team clipboard
+ * @param {string} [orgId] - Organization ID for org clipboard
+ * @returns {Object} { items: Array }
  */
 export async function GET(request) {
   try {
@@ -20,17 +26,20 @@ export async function GET(request) {
     const type = searchParams.get('type');
     const favorites = searchParams.get('favorites');
     const limit = parseInt(searchParams.get('limit')) || 50;
-
+    const teamId = searchParams.get('teamId');
+    const orgId = searchParams.get('orgId');
+    
+    const options = { limit, teamId, orgId };
     let items;
 
     if (query) {
-      items = clipboardDb.search(session.user.id, query, limit);
+      items = await clipboardService.searchItems(session.user.id, query, options);
     } else if (type) {
-      items = clipboardDb.getByType(session.user.id, type);
+      items = await clipboardService.getItemsByType(session.user.id, type, options);
     } else if (favorites === 'true') {
-      items = clipboardDb.getFavorites(session.user.id);
+      items = await clipboardService.getFavorites(session.user.id, options);
     } else {
-      items = clipboardDb.getUserItems(session.user.id, limit);
+      items = await clipboardService.getUserItems(session.user.id, options);
     }
 
     // Parse JSON fields
@@ -49,8 +58,15 @@ export async function GET(request) {
 }
 
 /**
- * POST /api/clipboard
- * Create new clipboard item
+ * @tool createClipboardItem
+ * @description Create new clipboard item
+ * @param {string} title - Title for the clipboard item (auto-generated if not provided)
+ * @param {string} content - Content to store (required)
+ * @param {string} [contentType] - Content type (text, url, code) - auto-detected if not provided
+ * @param {string[]} [tags] - Array of tags for organization
+ * @param {string} [teamId] - Team ID for team clipboard
+ * @param {string} [orgId] - Organization ID for org clipboard
+ * @returns {Object} { item: Object }
  */
 export async function POST(request) {
   try {
@@ -60,43 +76,14 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const { title, content, contentType = 'text', tags = [] } = body;
+    const { title, content, contentType = 'text', tags = [], teamId, orgId } = body;
 
-    if (!content?.trim()) {
-      return NextResponse.json({ error: 'Content is required' }, { status: 400 });
-    }
-
-    const id = uuidv7();
-
-    // Auto-detect content type if not specified
-    let finalContentType = contentType;
-    if (contentType === 'text' && content.includes('://')) {
-      finalContentType = 'url';
-    }
-
-    // Auto-generate title if not provided
-    let finalTitle = title;
-    if (!title && finalContentType === 'url') {
-      try {
-        const url = new URL(content);
-        finalTitle = url.hostname;
-      } catch {
-        finalTitle = content.substring(0, 50) + (content.length > 50 ? '...' : '');
-      }
-    } else if (!title) {
-      finalTitle = content.substring(0, 50) + (content.length > 50 ? '...' : '');
-    }
-
-    clipboardDb.create({
-      id,
-      userId: session.user.id,
-      title: finalTitle,
-      content: content.trim(),
-      contentType: finalContentType,
+    const item = await clipboardService.createItem(session.user.id, {
+      title,
+      content,
+      contentType,
       tags
-    });
-
-    const item = clipboardDb.getById(id, session.user.id);
+    }, { teamId, orgId });
     
     return NextResponse.json({
       item: {

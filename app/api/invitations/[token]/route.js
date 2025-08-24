@@ -5,8 +5,10 @@ import { database, teamDb, activityDb } from '@/lib/database/db';
 import { uuidv7 } from 'uuidv7';
 
 /**
- * GET /api/invitations/[token]
- * Get invitation details by token
+ * @tool getInvitationDetails
+ * @description Get invitation details by token (for invitation acceptance page)
+ * @param {string} token - Invitation token (from URL path)
+ * @returns {Object} { invitation: Object }
  */
 export async function GET(request, { params }) {
   try {
@@ -50,8 +52,10 @@ export async function GET(request, { params }) {
 }
 
 /**
- * POST /api/invitations/[token]
- * Accept invitation
+ * @tool acceptInvitation
+ * @description Accept a team invitation and join the team
+ * @param {string} token - Invitation token (from URL path)
+ * @returns {Object} { message: string, teamSlug: string }
  */
 export async function POST(request, { params }) {
   try {
@@ -145,8 +149,10 @@ export async function POST(request, { params }) {
 }
 
 /**
- * DELETE /api/invitations/[token] 
- * Reject invitation
+ * @tool rejectInvitation
+ * @description Reject a team invitation
+ * @param {string} token - Invitation token (from URL path)
+ * @returns {Object} { message: string }
  */
 export async function DELETE(request, { params }) {
   try {

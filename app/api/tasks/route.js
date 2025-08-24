@@ -1,12 +1,20 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { todoDb, activityDb } from '@/lib/database/db';
-import { uuidv7 } from 'uuidv7';
+import { taskService } from '@/lib/services/tasks';
 
 /**
- * GET /api/tasks
- * Get tasks for the authenticated user
+ * @tool getTasks
+ * @description Get tasks for the authenticated user
+ * @param {string} [projectId] - Filter by project ID
+ * @param {string} [status] - Filter by status (pending, active, completed, archived)
+ * @param {string} [priority] - Filter by priority (low, medium, high, urgent)
+ * @param {string} [orderBy] - Sort by field (created_at, updated_at, title, due_date)
+ * @param {string} [direction] - Sort direction (asc, desc)
+ * @param {number} [limit] - Max results to return
+ * @param {string} [teamId] - Team ID for team tasks
+ * @param {string} [orgId] - Organization ID for org tasks
+ * @returns {Object} { tasks: Array, total: number }
  */
 export async function GET(request) {
   try {
@@ -16,25 +24,48 @@ export async function GET(request) {
     }
 
     const { searchParams } = new URL(request.url);
-    const projectId = searchParams.get('projectId');
-    const status = searchParams.get('status');
+    const options = {
+      teamId: searchParams.get('teamId'),
+      orgId: searchParams.get('orgId'),
+      projectId: searchParams.get('projectId'),
+      status: searchParams.get('status'),
+      priority: searchParams.get('priority'),
+      orderBy: searchParams.get('orderBy') || 'created_at',
+      direction: searchParams.get('direction') || 'desc',
+      limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')) : null
+    };
 
-    const filters = {};
-    if (projectId) filters.projectId = projectId;
-    if (status) filters.status = status;
+    const tasks = await taskService.getTasks(session.user.id, options);
+    return NextResponse.json({ tasks, total: tasks.length });
 
-    const tasks = todoDb.getByUser(session.user.id, filters);
-
-    return NextResponse.json({ tasks });
   } catch (error) {
     console.error('Tasks GET error:', error);
+    
+    if (error.message.includes('Access denied')) {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
 /**
- * POST /api/tasks
- * Create a new task
+ * @tool createTask
+ * @description Create a new task
+ * @param {string} title - Task title (required)
+ * @param {string} [description] - Task description
+ * @param {string} [projectId] - Project ID to assign task to
+ * @param {string} [parentId] - Parent task ID for subtasks
+ * @param {string} [status] - Task status (pending, active, completed, archived)
+ * @param {string} [priority] - Task priority (low, medium, high, urgent)
+ * @param {string} [dueDate] - Task due date (ISO string)
+ * @param {number} [estimatedHours] - Estimated hours to complete
+ * @param {number} [hourlyRate] - Hourly rate for billing
+ * @param {boolean} [trackTime] - Whether to track time for this task
+ * @param {string[]} [tags] - Task tags
+ * @param {string} [teamId] - Team ID for team tasks
+ * @param {string} [orgId] - Organization ID for org tasks
+ * @returns {Object} { task: Object, message: string }
  */
 export async function POST(request) {
   try {
@@ -44,65 +75,27 @@ export async function POST(request) {
     }
 
     const body = await request.json();
-    const {
-      title,
-      description,
-      projectId,
-      categoryId,
-      parentId,
-      status = 'pending',
-      priority = 'medium',
-      dueDate,
-      estimatedHours,
-      hourlyRate,
-      trackTime = false,
-      tags = []
-    } = body;
+    const { teamId, orgId, ...taskData } = body;
+    const options = { teamId, orgId };
 
-    // Validate required fields
-    if (!title?.trim()) {
-      return NextResponse.json({ error: 'Title is required' }, { status: 400 });
-    }
+    const task = await taskService.createTask(session.user.id, taskData, options);
 
-    const taskId = uuidv7();
-    
-    // Create task
-    todoDb.create({
-      id: taskId,
-      userId: session.user.id,
-      projectId: projectId || null,
-      categoryId: categoryId || null,
-      parentId: parentId || null,
-      title: title.trim(),
-      description: description || null,
-      content: null, // For rich content later
-      status,
-      priority,
-      dueDate: dueDate ? new Date(dueDate).toISOString() : null
-    });
-
-    // Log activity
-    const activityId = uuidv7();
-    activityDb.create({
-      id: activityId,
-      actorUserId: session.user.id,
-      actionType: 'created',
-      resourceType: 'todo',
-      resourceId: taskId,
-      teamId: null, // Will add team context later
-      metadata: { title: title.trim(), status, priority }
-    });
-
-    // Get the created task
-    const task = todoDb.getByUser(session.user.id, {}).find(t => t.id === taskId);
-
-    return NextResponse.json({ 
+    return NextResponse.json({
       task,
       message: 'Task created successfully'
     }, { status: 201 });
 
   } catch (error) {
     console.error('Tasks POST error:', error);
+    
+    if (error.message.includes('required')) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    
+    if (error.message.includes('Access denied')) {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

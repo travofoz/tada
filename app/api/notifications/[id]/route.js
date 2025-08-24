@@ -1,11 +1,18 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { database } from '@/lib/database/db';
+import { notificationService } from '@/lib/services/notifications';
 
 /**
  * PUT /api/notifications/[id]
  * Mark notification as read/unread
+ */
+/**
+ * @tool markNotificationRead
+ * @description Mark user notification as read
+ * @param {string} id - Notification ID
+ * @param {boolean} [read] - Whether to mark as read (default: true)
+ * @returns {Object} { success: boolean, read: boolean }
  */
 export async function PUT(request, { params }) {
   try {
@@ -18,24 +25,13 @@ export async function PUT(request, { params }) {
     const body = await request.json();
     const { read = true } = body;
 
-    // Verify notification belongs to user
-    const notification = database.selectOne(
-      'SELECT * FROM notifications WHERE id = @id AND user_id = @userId',
-      { id, userId: session.user.id }
-    );
-
-    if (!notification) {
-      return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
-    }
-
-    // Update read status
-    database.update(
-      'UPDATE notifications SET read_at = @readAt WHERE id = @id',
-      { 
-        id, 
-        readAt: read ? new Date().toISOString() : null 
+    if (read) {
+      const result = await notificationService.markUserNotificationRead(session.user.id, id);
+      
+      if (!result.marked) {
+        return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
       }
-    );
+    }
 
     return NextResponse.json({ 
       success: true,
@@ -43,6 +39,11 @@ export async function PUT(request, { params }) {
     });
   } catch (error) {
     console.error('Notification update error:', error);
+    
+    if (error.message.includes('not found')) {
+      return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
@@ -50,6 +51,12 @@ export async function PUT(request, { params }) {
 /**
  * DELETE /api/notifications/[id]
  * Delete notification
+ */
+/**
+ * @tool deleteNotification
+ * @description Delete user notification
+ * @param {string} id - Notification ID
+ * @returns {Object} { success: boolean }
  */
 export async function DELETE(request, { params }) {
   try {
@@ -60,21 +67,11 @@ export async function DELETE(request, { params }) {
 
     const { id } = params;
 
-    // Verify notification belongs to user
-    const notification = database.selectOne(
-      'SELECT * FROM notifications WHERE id = @id AND user_id = @userId',
-      { id, userId: session.user.id }
-    );
-
-    if (!notification) {
+    const result = await notificationService.deleteUserNotification(session.user.id, id);
+    
+    if (!result.deleted) {
       return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
     }
-
-    // Delete notification
-    database.delete(
-      'DELETE FROM notifications WHERE id = @id',
-      { id }
-    );
 
     return NextResponse.json({ success: true });
   } catch (error) {

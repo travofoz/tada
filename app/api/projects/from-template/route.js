@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { database } from '@/lib/database/db';
+import { projectService } from '@/lib/services/projects';
+import { taskService } from '@/lib/services/tasks';
 
 // Template definitions with detailed task structures
 const TEMPLATE_DEFINITIONS = {
@@ -128,8 +129,18 @@ const TEMPLATE_DEFINITIONS = {
 };
 
 /**
- * POST /api/projects/from-template
- * Create a new project from a template
+ * @tool createProjectFromTemplate
+ * @description Create a new project from a predefined template with tasks and dependencies
+ * @param {string} templateId - Template identifier (web-app, mobile-app, ecommerce, marketing-campaign, etc.)
+ * @param {Object} customizations - Template customizations
+ * @param {string} customizations.projectName - Custom project name
+ * @param {string} [customizations.description] - Custom project description
+ * @param {string} [customizations.startDate] - Project start date (ISO string)
+ * @param {boolean} [customizations.includeDependencies] - Whether to create task dependencies
+ * @param {boolean} [customizations.includePhases] - Whether to create project phases
+ * @param {string} [teamId] - Team ID for team projects
+ * @param {string} [orgId] - Organization ID for org projects
+ * @returns {Object} { project: Object, tasksCreated: number, phasesCreated: number }
  */
 export async function POST(request) {
   try {

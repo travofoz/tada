@@ -6,8 +6,10 @@ import { uuidv7 } from 'uuidv7';
 import { broadcast } from '@/lib/websocket/server';
 
 /**
- * GET /api/teams/[slug]/channels
- * Get channels for team
+ * @tool getTeamChannels
+ * @description Get chat channels for a team
+ * @param {string} slug - Team slug (from URL path)
+ * @returns {Object} { channels: Array }
  */
 export async function GET(request, { params }) {
   try {
@@ -42,8 +44,13 @@ export async function GET(request, { params }) {
 }
 
 /**
- * POST /api/teams/[slug]/channels  
- * Create new channel
+ * @tool createTeamChannel
+ * @description Create a new chat channel for a team
+ * @param {string} slug - Team slug (from URL path)
+ * @param {string} name - Channel name (required)
+ * @param {string} [description] - Channel description
+ * @param {boolean} [isPrivate] - Whether channel is private (default: false)
+ * @returns {Object} { channel: Object, message: string }
  */
 export async function POST(request, { params }) {
   try {

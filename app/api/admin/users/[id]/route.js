@@ -1,11 +1,18 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { userDb, database } from '@/lib/database/db';
+import { userService } from '@/lib/services/users';
 
 /**
- * PUT /api/admin/users/[id]
- * Update a user (admin only)
+ * @tool updateUserAdmin
+ * @description Update a user (admin only)
+ * @param {string} id - User ID to update
+ * @param {string} [name] - Updated name
+ * @param {string} [email] - Updated email
+ * @param {string} [role] - Updated role (user, admin)
+ * @param {number} [hourlyRate] - Updated hourly rate
+ * @param {string} [timezone] - Updated timezone
+ * @returns {Object} { user: Object, message: string }
  */
 export async function PUT(request, { params }) {
   try {
@@ -15,66 +22,26 @@ export async function PUT(request, { params }) {
     }
 
     // Check if user is admin
-    const currentUser = userDb.findById(session.user.id);
+    const currentUser = await userService.getUserById(session.user.id);
     if (!currentUser || currentUser.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
     const { id } = params;
     const body = await request.json();
-
-    // Check if target user exists
-    const existingUser = userDb.findById(id);
-    if (!existingUser) {
-      return NextResponse.json({ error: 'User not found' }, { status: 404 });
-    }
-
+    
     const { name, email, role, hourlyRate, timezone } = body;
-
-    // Build update query dynamically
-    const updates = [];
-    const updateParams = { id };
-
-    if (name !== undefined) {
-      updates.push('name = @name');
-      updateParams.name = name.trim();
-    }
-    if (email !== undefined) {
-      // Check if email is taken by another user
-      const emailUser = userDb.findByEmail(email);
-      if (emailUser && emailUser.id !== id) {
-        return NextResponse.json({ error: 'Email already exists' }, { status: 409 });
-      }
-      updates.push('email = @email');
-      updateParams.email = email.toLowerCase().trim();
-    }
-    if (role !== undefined) {
-      updates.push('role = @role');
-      updateParams.role = role;
-    }
-    if (hourlyRate !== undefined) {
-      updates.push('hourly_rate = @hourlyRate');
-      updateParams.hourlyRate = hourlyRate;
-    }
-    if (timezone !== undefined) {
-      updates.push('timezone = @timezone');
-      updateParams.timezone = timezone;
-    }
-
-    if (updates.length === 0) {
-      return NextResponse.json({ error: 'No fields to update' }, { status: 400 });
-    }
-
-    updates.push('updated_at = CURRENT_TIMESTAMP');
-
-    const query = `UPDATE users SET ${updates.join(', ')} WHERE id = @id`;
-    database.update(query, updateParams);
-
-    // Get updated user (without password hash)
-    const updatedUser = database.selectOne(
-      'SELECT id, name, email, role, hourly_rate, timezone, created_at, updated_at FROM users WHERE id = @id',
-      { id }
-    );
+    
+    // Build updates object with only provided fields
+    const updates = {};
+    if (name !== undefined) updates.name = name;
+    if (email !== undefined) updates.email = email; 
+    if (role !== undefined) updates.role = role;
+    if (hourlyRate !== undefined) updates.hourlyRate = hourlyRate;
+    if (timezone !== undefined) updates.timezone = timezone;
+    
+    // Use userService to update with validation and conflict checking
+    const updatedUser = await userService.updateUserAdmin(session.user.id, id, updates);
 
     return NextResponse.json({
       user: updatedUser,
@@ -88,8 +55,10 @@ export async function PUT(request, { params }) {
 }
 
 /**
- * DELETE /api/admin/users/[id]
- * Delete a user (admin only)
+ * @tool deleteUserAdmin
+ * @description Delete a user (admin only)
+ * @param {string} id - User ID to delete
+ * @returns {Object} { message: string }
  */
 export async function DELETE(request, { params }) {
   try {
@@ -99,7 +68,7 @@ export async function DELETE(request, { params }) {
     }
 
     // Check if user is admin
-    const currentUser = userDb.findById(session.user.id);
+    const currentUser = await userService.getUserById(session.user.id);
     if (!currentUser || currentUser.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
@@ -111,14 +80,12 @@ export async function DELETE(request, { params }) {
       return NextResponse.json({ error: 'Cannot delete your own account' }, { status: 400 });
     }
 
-    // Check if target user exists
-    const existingUser = userDb.findById(id);
-    if (!existingUser) {
+    // Use userService to delete user with proper validation
+    const result = await userService.deleteUser(id);
+    
+    if (!result.deleted) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });
     }
-
-    // Delete user (cascading will handle dependencies)
-    database.delete('DELETE FROM users WHERE id = @id', { id });
 
     return NextResponse.json({
       message: 'User deleted successfully'

@@ -1,11 +1,22 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { database } from '@/lib/database/db';
+import { searchService } from '@/lib/services/search';
 
 /**
- * GET /api/search
- * Universal search across tasks, projects, teams
+ * @tool universalSearch
+ * @description Search across tasks, projects, and teams
+ * @param {string} q - Search query (required)
+ * @param {string} [type] - Resource type to search ('tasks', 'projects', 'teams', or null for all)
+ * @param {number} [limit] - Max results to return (default: 20)
+ * @param {string} [teamId] - Team ID for team-scoped search
+ * @param {string} [orgId] - Organization ID for org-scoped search
+ * @param {boolean} [advanced] - Whether to use advanced search with filters
+ * @param {string} [status] - Filter by status (for advanced search)
+ * @param {string} [priority] - Filter by priority (for advanced search)
+ * @param {string} [dateFrom] - Filter by date from (ISO string)
+ * @param {string} [dateTo] - Filter by date to (ISO string)
+ * @returns {Object} { query: string, totalResults: number, results: Object }
  */
 export async function GET(request) {
   try {
@@ -16,91 +27,50 @@ export async function GET(request) {
 
     const { searchParams } = new URL(request.url);
     const query = searchParams.get('q')?.trim();
-    const type = searchParams.get('type'); // 'tasks', 'projects', 'teams', or null for all
+    const type = searchParams.get('type');
     const limit = parseInt(searchParams.get('limit')) || 20;
+    const teamId = searchParams.get('teamId');
+    const orgId = searchParams.get('orgId');
+    const advanced = searchParams.get('advanced') === 'true';
 
     if (!query) {
       return NextResponse.json({ error: 'Search query required' }, { status: 400 });
     }
 
-    const results = { tasks: [], projects: [], teams: [] };
+    const options = { type, limit, teamId, orgId };
+    let results;
 
-    // Search tasks
-    if (!type || type === 'tasks') {
-      const tasks = database.select(
-        `SELECT id, title, description, status, priority, due_date, created_at, 'task' as result_type
-         FROM todos 
-         WHERE user_id = @userId 
-         AND (title LIKE @query OR description LIKE @query OR tags LIKE @query)
-         ORDER BY 
-           CASE WHEN title LIKE @exactQuery THEN 1 ELSE 2 END,
-           created_at DESC
-         LIMIT @limit`,
-        { 
-          userId: session.user.id, 
-          query: `%${query}%`,
-          exactQuery: `%${query}%`,
-          limit: Math.min(limit, 10)
-        }
-      );
-      results.tasks = tasks;
+    if (advanced) {
+      // Advanced search with filters
+      const filters = {
+        status: searchParams.get('status'),
+        priority: searchParams.get('priority'),
+        dateFrom: searchParams.get('dateFrom'),
+        dateTo: searchParams.get('dateTo')
+      };
+      
+      results = await searchService.advancedSearch(session.user.id, query, filters, options);
+    } else {
+      // Regular universal search
+      results = await searchService.universalSearch(session.user.id, query, options);
     }
 
-    // Search projects  
-    if (!type || type === 'projects') {
-      const projects = database.select(
-        `SELECT id, name as title, description, status, priority, due_date, created_at, 'project' as result_type
-         FROM projects
-         WHERE owner_user_id = @userId
-         AND (name LIKE @query OR description LIKE @query)
-         ORDER BY 
-           CASE WHEN name LIKE @exactQuery THEN 1 ELSE 2 END,
-           created_at DESC
-         LIMIT @limit`,
-        { 
-          userId: session.user.id,
-          query: `%${query}%`,
-          exactQuery: `%${query}%`,
-          limit: Math.min(limit, 10)
-        }
-      );
-      results.projects = projects;
-    }
+    // Save to search history (async, don't wait)
+    searchService.saveSearchHistory(session.user.id, query).catch(console.error);
 
-    // Search teams (that user belongs to)
-    if (!type || type === 'teams') {
-      const teams = database.select(
-        `SELECT DISTINCT t.id, t.name as title, t.description, 'active' as status, 'medium' as priority, 
-                t.created_at, 'team' as result_type, tm.role
-         FROM teams t
-         JOIN team_memberships tm ON t.id = tm.team_id
-         WHERE tm.user_id = @userId AND tm.status = 'active'
-         AND (t.name LIKE @query OR t.description LIKE @query)
-         ORDER BY 
-           CASE WHEN t.name LIKE @exactQuery THEN 1 ELSE 2 END,
-           t.created_at DESC
-         LIMIT @limit`,
-        { 
-          userId: session.user.id,
-          query: `%${query}%`,
-          exactQuery: `%${query}%`,
-          limit: Math.min(limit, 10)
-        }
-      );
-      results.teams = teams;
-    }
-
-    // Calculate total count
-    const totalResults = results.tasks.length + results.projects.length + results.teams.length;
-
-    return NextResponse.json({
-      query,
-      totalResults,
-      results
-    });
+    return NextResponse.json(results);
 
   } catch (error) {
     console.error('Search error:', error);
+    
+    if (error.message.includes('required')) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    
+    if (error.message.includes('Invalid search type')) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

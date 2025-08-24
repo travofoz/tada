@@ -1,13 +1,16 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { userDb } from '@/lib/database/db';
-import { uuidv7 } from 'uuidv7';
-import bcrypt from 'bcryptjs';
+import { userService } from '@/lib/services/users';
 
 /**
- * GET /api/admin/users
- * Get all users (admin only)
+ * @tool getAllUsers
+ * @description Get all users in the system (admin only)
+ * @param {number} [limit] - Max results to return
+ * @param {string} [role] - Filter by user role
+ * @param {string} [orderBy] - Sort by field (created_at, name, email)
+ * @param {string} [direction] - Sort direction (asc, desc)
+ * @returns {Object} { users: Array, total: number }
  */
 export async function GET(request) {
   try {
@@ -17,23 +20,41 @@ export async function GET(request) {
     }
 
     // Check if user is admin
-    const user = userDb.findById(session.user.id);
-    if (!user || user.role !== 'admin') {
+    const currentUser = await userService.getUserById(session.user.id);
+    if (!currentUser || currentUser.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
-    const users = userDb.getAll();
+    const { searchParams } = new URL(request.url);
+    const options = {
+      limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')) : null,
+      role: searchParams.get('role'),
+      orderBy: searchParams.get('orderBy') || 'created_at',
+      direction: searchParams.get('direction') || 'desc'
+    };
 
-    return NextResponse.json({ users });
+    const users = await userService.getAllUsers(options);
+
+    return NextResponse.json({ users, total: users.length });
   } catch (error) {
     console.error('Admin users GET error:', error);
+    
+    if (error.message.includes('Access denied')) {
+      return NextResponse.json({ error: 'Access denied' }, { status: 403 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
 /**
- * POST /api/admin/users
- * Create a new user (admin only)
+ * @tool createUser
+ * @description Create a new user in the system (admin only)
+ * @param {string} name - User name (required)
+ * @param {string} email - User email (required)
+ * @param {string} [role] - User role (user, admin) - default: user
+ * @param {string} [password] - User password (if not provided, temporary password generated)
+ * @returns {Object} { user: Object, tempPassword?: string, message: string }
  */
 export async function POST(request) {
   try {
@@ -43,61 +64,41 @@ export async function POST(request) {
     }
 
     // Check if user is admin
-    const user = userDb.findById(session.user.id);
-    if (!user || user.role !== 'admin') {
+    const currentUser = await userService.getUserById(session.user.id);
+    if (!currentUser || currentUser.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
 
-    const body = await request.json();
-    const { name, email, role = 'user', hourlyRate = 0, timezone = 'UTC' } = body;
-
-    // Validate required fields
-    if (!name?.trim() || !email?.trim()) {
-      return NextResponse.json({ error: 'Name and email are required' }, { status: 400 });
-    }
-
-    // Check if email already exists
-    const existingUser = userDb.findByEmail(email);
-    if (existingUser) {
-      return NextResponse.json({ error: 'Email already exists' }, { status: 409 });
-    }
-
-    const userId = uuidv7();
+    const userData = await request.json();
+    let tempPassword = null;
     
-    // Generate temporary password
-    const tempPassword = Math.random().toString(36).slice(-8);
-    const passwordHash = await bcrypt.hash(tempPassword, 12);
+    // Generate temporary password if none provided
+    if (!userData.password) {
+      tempPassword = Math.random().toString(36).slice(-8);
+      userData.password = tempPassword;
+    }
 
-    // Create user
-    userDb.create({
-      id: userId,
-      name: name.trim(),
-      email: email.toLowerCase().trim(),
-      passwordHash,
-      role
-    });
+    const user = await userService.createUser(userData);
 
-    // Update additional fields
-    const { database } = await import('@/lib/database/db');
-    database.update(
-      'UPDATE users SET hourly_rate = @hourlyRate, timezone = @timezone WHERE id = @id',
-      { hourlyRate, timezone, id: userId }
-    );
-
-    // Get created user (without password hash)
-    const createdUser = database.selectOne(
-      'SELECT id, name, email, role, hourly_rate, timezone, created_at FROM users WHERE id = @id',
-      { id: userId }
-    );
-
-    return NextResponse.json({
-      user: createdUser,
-      tempPassword,
+    const response = {
+      user,
       message: 'User created successfully'
-    }, { status: 201 });
+    };
+
+    // Include temp password if one was generated
+    if (tempPassword) {
+      response.tempPassword = tempPassword;
+    }
+
+    return NextResponse.json(response, { status: 201 });
 
   } catch (error) {
     console.error('Admin user creation error:', error);
+    
+    if (error.message.includes('already exists') || error.message.includes('required')) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

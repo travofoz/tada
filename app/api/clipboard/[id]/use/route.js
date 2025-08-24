@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { clipboardDb } from '@/lib/database/db';
+import { clipboardService } from '@/lib/services/clipboard';
 
 /**
- * POST /api/clipboard/[id]/use
- * Record usage of clipboard item (increments counter and updates last used)
+ * @tool useClipboardItem
+ * @description Record usage of clipboard item (increments counter and updates last used)
+ * @param {string} id - Clipboard item ID
+ * @param {string} [teamId] - Team ID for team clipboard
+ * @param {string} [orgId] - Organization ID for org clipboard
+ * @returns {Object} { item: Object }
  */
 export async function POST(request, { params }) {
   try {
@@ -15,15 +19,11 @@ export async function POST(request, { params }) {
     }
 
     const { id } = await params;
+    const { searchParams } = new URL(request.url);
+    const teamId = searchParams.get('teamId');
+    const orgId = searchParams.get('orgId');
 
-    const existingItem = clipboardDb.getById(id, session.user.id);
-    if (!existingItem) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
-
-    clipboardDb.recordUsage(id, session.user.id);
-
-    const updatedItem = clipboardDb.getById(id, session.user.id);
+    const updatedItem = await clipboardService.incrementUseCount(session.user.id, id, { teamId, orgId });
 
     return NextResponse.json({
       item: {

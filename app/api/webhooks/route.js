@@ -1,9 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { database } from '@/lib/database/db';
-import { uuidv7 } from 'uuidv7';
+import { webhookService } from '@/lib/services/webhooks';
 
+/**
+ * @tool getWebhooks
+ * @description Get webhooks for authenticated user
+ * @param {string} [type] - Filter by type (incoming, outgoing)
+ * @param {boolean} [isActive] - Filter by active status
+ * @returns {Object} { webhooks: Array, total: number }
+ */
 export async function GET(request) {
   try {
     const session = await getServerSession(authOptions);
@@ -11,24 +17,32 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const webhooks = database.select(`
-      SELECT 
-        w.*,
-        (SELECT COUNT(*) FROM webhook_logs wl WHERE wl.webhook_id = w.id AND wl.status = 'success') as success_count,
-        (SELECT COUNT(*) FROM webhook_logs wl WHERE wl.webhook_id = w.id AND wl.status = 'failed') as failure_count,
-        (SELECT AVG(wl.response_time) FROM webhook_logs wl WHERE wl.webhook_id = w.id AND wl.status = 'success') as avg_response_time
-      FROM webhooks w 
-      WHERE w.user_id = ? 
-      ORDER BY w.created_at DESC
-    `, [session.user.id]);
+    const { searchParams } = new URL(request.url);
+    const options = {
+      type: searchParams.get('type'),
+      isActive: searchParams.get('isActive') ? searchParams.get('isActive') === 'true' : undefined
+    };
 
-    return NextResponse.json({ webhooks });
+    const webhooks = await webhookService.getUserWebhooks(session.user.id, options);
+    return NextResponse.json({ webhooks, total: webhooks.length });
+    
   } catch (error) {
     console.error('Get webhooks error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
 
+/**
+ * @tool createWebhook
+ * @description Create a new webhook
+ * @param {string} name - Webhook name (required)
+ * @param {string} webhook_type - Webhook type: 'incoming' or 'outgoing' (required)
+ * @param {string} [url] - Webhook URL (required for outgoing webhooks)
+ * @param {Array} [events] - Events to listen for (array of strings)
+ * @param {Object} [config] - Webhook configuration (headers, etc.)
+ * @param {boolean} [is_active] - Whether webhook is active (default: true)
+ * @returns {Object} { webhook: Object, message: string }
+ */
 export async function POST(request) {
   try {
     const session = await getServerSession(authOptions);
@@ -36,61 +50,21 @@ export async function POST(request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const body = await request.json();
-    const { 
-      name, 
-      url, 
-      method = 'POST', 
-      headers = {}, 
-      body: webhookBody = {}, 
-      events = [], 
-      active = true,
-      retry_count = 3,
-      timeout = 30
-    } = body;
-
-    if (!name?.trim()) {
-      return NextResponse.json({ error: 'Name is required' }, { status: 400 });
-    }
-
-    if (!url?.trim()) {
-      return NextResponse.json({ error: 'URL is required' }, { status: 400 });
-    }
-
-    if (!events.length) {
-      return NextResponse.json({ error: 'At least one event is required' }, { status: 400 });
-    }
-
-    const webhookId = uuidv7();
-
-    database.insert(`
-      INSERT INTO webhooks (
-        id, user_id, name, url, method, headers, body, 
-        events, active, retry_count, timeout_seconds
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `, [
-      webhookId,
-      session.user.id,
-      name.trim(),
-      url.trim(),
-      method,
-      JSON.stringify(headers),
-      JSON.stringify(webhookBody),
-      JSON.stringify(events),
-      active ? 1 : 0,
-      retry_count,
-      timeout
-    ]);
-
-    const webhook = database.selectOne('SELECT * FROM webhooks WHERE id = ?', [webhookId]);
+    const webhookData = await request.json();
+    const webhook = await webhookService.createWebhook(session.user.id, webhookData);
     
-    return NextResponse.json({ 
+    return NextResponse.json({
       webhook,
       message: 'Webhook created successfully'
     }, { status: 201 });
 
   } catch (error) {
     console.error('Create webhook error:', error);
+    
+    if (error.message.includes('required')) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }

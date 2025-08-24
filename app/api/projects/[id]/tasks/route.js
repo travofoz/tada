@@ -1,11 +1,21 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { database } from '@/lib/database/db';
+import { taskService } from '@/lib/services/tasks';
+import { projectService } from '@/lib/services/projects';
 
 /**
- * GET /api/projects/[id]/tasks
- * Get all tasks for a project
+ * @tool getProjectTasks
+ * @description Get all tasks for a specific project
+ * @param {string} projectId - Project ID (from URL path)
+ * @param {string} [status] - Filter by task status (pending, active, completed, archived)
+ * @param {string} [priority] - Filter by task priority (low, medium, high, urgent)
+ * @param {string} [orderBy] - Sort by field (created_at, updated_at, title, due_date, priority)
+ * @param {string} [direction] - Sort direction (asc, desc)
+ * @param {number} [limit] - Max results to return
+ * @param {string} [teamId] - Team ID for team projects
+ * @param {string} [orgId] - Organization ID for org projects
+ * @returns {Object} { tasks: Array }
  */
 export async function GET(request, { params }) {
   try {
@@ -15,30 +25,32 @@ export async function GET(request, { params }) {
     }
 
     const { id: projectId } = await params;
+    const { searchParams } = new URL(request.url);
     
-    // Check if user has access to this project
-    const project = database.selectOne(
-      'SELECT * FROM projects WHERE id = ? AND (owner_user_id = ? OR team_id IN (SELECT team_id FROM team_memberships WHERE user_id = ?))',
-      [projectId, session.user.id, session.user.id]
-    );
+    const options = {
+      teamId: searchParams.get('teamId'),
+      orgId: searchParams.get('orgId'),
+      status: searchParams.get('status'),
+      priority: searchParams.get('priority'),
+      orderBy: searchParams.get('orderBy') || 'created_at',
+      direction: searchParams.get('direction') || 'desc',
+      limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')) : null
+    };
 
+    // Verify project access
+    const project = await projectService.getProject(session.user.id, projectId, {
+      teamId: options.teamId,
+      orgId: options.orgId
+    });
+    
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
 
     // Get all tasks for this project
-    const tasks = database.select(
-      'SELECT * FROM todos WHERE project_id = ? ORDER BY status, priority DESC, created_at',
-      [projectId]
-    );
+    const tasks = await taskService.getProjectTasks(session.user.id, projectId, options);
 
-    // Parse JSON fields for each task
-    const parsedTasks = tasks.map(task => ({
-      ...task,
-      tags: task.tags ? JSON.parse(task.tags) : []
-    }));
-
-    return NextResponse.json({ tasks: parsedTasks });
+    return NextResponse.json({ tasks });
 
   } catch (error) {
     console.error('Project tasks GET error:', error);

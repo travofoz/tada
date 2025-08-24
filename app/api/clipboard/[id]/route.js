@@ -1,11 +1,15 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { clipboardDb } from '@/lib/database/db';
+import { clipboardService } from '@/lib/services/clipboard';
 
 /**
- * GET /api/clipboard/[id]
- * Get single clipboard item
+ * @tool getClipboardItem
+ * @description Get single clipboard item by ID
+ * @param {string} id - Clipboard item ID
+ * @param {string} [teamId] - Team ID for team clipboard
+ * @param {string} [orgId] - Organization ID for org clipboard
+ * @returns {Object} { item: Object }
  */
 export async function GET(request, { params }) {
   try {
@@ -15,11 +19,11 @@ export async function GET(request, { params }) {
     }
 
     const { id } = await params;
-    const item = clipboardDb.getById(id, session.user.id);
+    const { searchParams } = new URL(request.url);
+    const teamId = searchParams.get('teamId');
+    const orgId = searchParams.get('orgId');
 
-    if (!item) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
+    const item = await clipboardService.getItem(session.user.id, id, { teamId, orgId });
 
     return NextResponse.json({
       item: {
@@ -36,8 +40,17 @@ export async function GET(request, { params }) {
 }
 
 /**
- * PATCH /api/clipboard/[id]
- * Update clipboard item
+ * @tool updateClipboardItem
+ * @description Update clipboard item
+ * @param {string} id - Clipboard item ID
+ * @param {string} [title] - Updated title
+ * @param {string} [content] - Updated content
+ * @param {string} [contentType] - Updated content type
+ * @param {string[]} [tags] - Updated tags array
+ * @param {boolean} [isFavorite] - Updated favorite status
+ * @param {string} [teamId] - Team ID for team clipboard
+ * @param {string} [orgId] - Organization ID for org clipboard
+ * @returns {Object} { item: Object }
  */
 export async function PATCH(request, { params }) {
   try {
@@ -47,23 +60,20 @@ export async function PATCH(request, { params }) {
     }
 
     const { id } = await params;
+    const { searchParams } = new URL(request.url);
+    const teamId = searchParams.get('teamId');
+    const orgId = searchParams.get('orgId');
+    
     const body = await request.json();
     const { title, content, contentType, tags, isFavorite } = body;
 
-    const existingItem = clipboardDb.getById(id, session.user.id);
-    if (!existingItem) {
-      return NextResponse.json({ error: 'Item not found' }, { status: 404 });
-    }
-
-    clipboardDb.update(id, session.user.id, {
+    const updatedItem = await clipboardService.updateItem(session.user.id, id, {
       title,
       content,
-      contentType,
+      content_type: contentType,
       tags,
-      isFavorite
-    });
-
-    const updatedItem = clipboardDb.getById(id, session.user.id);
+      is_favorite: isFavorite
+    }, { teamId, orgId });
 
     return NextResponse.json({
       item: {
@@ -80,8 +90,12 @@ export async function PATCH(request, { params }) {
 }
 
 /**
- * DELETE /api/clipboard/[id]
- * Delete clipboard item
+ * @tool deleteClipboardItem
+ * @description Delete clipboard item
+ * @param {string} id - Clipboard item ID
+ * @param {string} [teamId] - Team ID for team clipboard
+ * @param {string} [orgId] - Organization ID for org clipboard
+ * @returns {Object} { success: boolean }
  */
 export async function DELETE(request, { params }) {
   try {
@@ -91,13 +105,15 @@ export async function DELETE(request, { params }) {
     }
 
     const { id } = await params;
+    const { searchParams } = new URL(request.url);
+    const teamId = searchParams.get('teamId');
+    const orgId = searchParams.get('orgId');
 
-    const existingItem = clipboardDb.getById(id, session.user.id);
-    if (!existingItem) {
+    const result = await clipboardService.deleteItem(session.user.id, id, { teamId, orgId });
+
+    if (!result.deleted) {
       return NextResponse.json({ error: 'Item not found' }, { status: 404 });
     }
-
-    clipboardDb.delete(id, session.user.id);
 
     return NextResponse.json({ success: true });
 

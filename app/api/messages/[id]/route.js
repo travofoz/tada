@@ -6,7 +6,10 @@ import { uuidv7 } from 'uuidv7';
 import { broadcast } from '@/lib/websocket/server';
 
 /**
- * PATCH /api/messages/[id]
+ * @tool editMessage
+ * @description Edit a chat message
+ * @param {string} messageId - Message ID (from URL path)
+ * @param {string} content - Updated message content (required)
  * Edit message content
  */
 export async function PATCH(request, { params }) {
@@ -77,7 +80,9 @@ export async function PATCH(request, { params }) {
 }
 
 /**
- * DELETE /api/messages/[id]
+ * @tool deleteMessage
+ * @description Delete a chat message
+ * @param {string} messageId - Message ID (from URL path)
  * Delete message
  */
 export async function DELETE(request, { params }) {
@@ -136,7 +141,9 @@ export async function DELETE(request, { params }) {
 }
 
 /**
- * GET /api/messages/[id]
+ * @tool getMessage
+ * @description Get a specific chat message by ID
+ * @param {string} messageId - Message ID (from URL path)
  * Get single message with reactions
  */
 export async function GET(request, { params }) {

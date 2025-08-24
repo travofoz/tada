@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { timeDb } from '@/lib/database/db';
-import { uuidv7 } from 'uuidv7';
+import { timeTrackingService } from '@/lib/services/timetracking';
 
 /**
- * GET /api/time/timer
- * Get running timer for user
+ * @tool getRunningTimer
+ * @description Get running timer for user
+ * @param {string} [teamId] - Team ID for team timer
+ * @param {string} [orgId] - Organization ID for org timer
+ * @returns {Object} { timer: Object }
  */
 export async function GET(request) {
   try {
@@ -15,9 +17,19 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    const timer = timeDb.getRunningTimer(session.user.id);
+    const { searchParams } = new URL(request.url);
+    const teamId = searchParams.get('teamId');
+    const orgId = searchParams.get('orgId');
 
-    return NextResponse.json({ timer });
+    const timers = await timeTrackingService.getRunningTimers(session.user.id, {
+      teamId,
+      orgId
+    });
+
+    // Return first timer (most recent) for backward compatibility
+    const timer = timers.length > 0 ? timers[0] : null;
+
+    return NextResponse.json({ timer, timers });
   } catch (error) {
     console.error('Timer GET error:', error);
     return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
@@ -25,8 +37,15 @@ export async function GET(request) {
 }
 
 /**
- * POST /api/time/timer
- * Start a new timer
+ * @tool startTimer
+ * @description Start a new timer for a task
+ * @param {string} todoId - Task ID to start timer for (required)
+ * @param {string} [projectId] - Project ID for context
+ * @param {string} [description] - Description of work
+ * @param {number} [hourlyRate] - Hourly rate for billing
+ * @param {string} [teamId] - Team ID for team timer
+ * @param {string} [orgId] - Organization ID for org timer
+ * @returns {Object} { timer: Object, message: string }
  */
 export async function POST(request) {
   try {
@@ -40,31 +59,21 @@ export async function POST(request) {
       todoId,
       projectId,
       description,
-      hourlyRate
+      hourlyRate,
+      teamId,
+      orgId
     } = body;
 
-    // Check if user already has a running timer
-    const existingTimer = timeDb.getRunningTimer(session.user.id);
-    if (existingTimer) {
-      return NextResponse.json({ 
-        error: 'Timer already running',
-        existingTimer 
-      }, { status: 409 });
+    if (!todoId) {
+      return NextResponse.json({ error: 'Task ID is required to start timer' }, { status: 400 });
     }
 
-    const timerId = uuidv7();
-
-    // Start new timer
-    timeDb.startTimer({
-      id: timerId,
-      userId: session.user.id,
-      todoId: todoId || null,
-      projectId: projectId || null,
-      description: description || null,
-      hourlyRate: hourlyRate || 0
+    const timer = await timeTrackingService.startTimer(session.user.id, todoId, {
+      teamId,
+      orgId,
+      description,
+      hourlyRate
     });
-
-    const timer = timeDb.getRunningTimer(session.user.id);
 
     return NextResponse.json({ 
       timer,
@@ -78,8 +87,14 @@ export async function POST(request) {
 }
 
 /**
- * DELETE /api/time/timer
- * Stop running timer
+ * @tool stopTimer
+ * @description Stop running timer for a task
+ * @param {string} todoId - Task ID to stop timer for (required via query param)
+ * @param {string} [description] - Final description for the session
+ * @param {number} [hourlyRate] - Final hourly rate for the session
+ * @param {string} [teamId] - Team ID for team timer
+ * @param {string} [orgId] - Organization ID for org timer
+ * @returns {Object} { session: Object, message: string }
  */
 export async function DELETE(request) {
   try {
@@ -88,21 +103,36 @@ export async function DELETE(request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Check if user has a running timer
-    const existingTimer = timeDb.getRunningTimer(session.user.id);
-    if (!existingTimer) {
-      return NextResponse.json({ 
-        error: 'No running timer found' 
-      }, { status: 404 });
+    const { searchParams } = new URL(request.url);
+    const todoId = searchParams.get('todoId');
+    const teamId = searchParams.get('teamId');
+    const orgId = searchParams.get('orgId');
+    
+    let body = {};
+    try {
+      const text = await request.text();
+      if (text) {
+        body = JSON.parse(text);
+      }
+    } catch (err) {
+      // No body provided, use query params only
+    }
+    
+    const { description, hourlyRate } = body;
+
+    if (!todoId) {
+      return NextResponse.json({ error: 'Task ID is required to stop timer' }, { status: 400 });
     }
 
-    const sessionId = uuidv7();
-    
-    // Stop timer and create session
-    const sessionData = timeDb.stopTimer(session.user.id, sessionId);
+    const timeSession = await timeTrackingService.stopTimer(session.user.id, todoId, {
+      teamId,
+      orgId,
+      description,
+      hourlyRate
+    });
 
     return NextResponse.json({ 
-      session: sessionData,
+      session: timeSession,
       message: 'Timer stopped successfully'
     });
 
