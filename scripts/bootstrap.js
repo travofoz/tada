@@ -192,15 +192,107 @@ async function bootstrap() {
       ['task_priorities', JSON.stringify(['low', 'medium', 'high', 'urgent']), 'Default task priority values'],
       ['task_statuses_board', JSON.stringify(['backlog', 'to_do', 'in_progress', 'review', 'done', 'blocked']), 'Default task statuses for board methodology'],
       ['task_statuses_waterfall', JSON.stringify(['not_started', 'in_progress', 'completed', 'cancelled']), 'Default task statuses for waterfall methodology'],
-      ['board_config_defaults', JSON.stringify({
-        task_statuses: ['backlog', 'to_do', 'in_progress', 'review', 'done'],
-        default_status: 'to_do',
-        wip_limits: { in_progress: 3, review: 2 },
-        allow_multiple_active: true,
-        show_assignee: true,
-        show_due_dates: true,
-        show_estimates: true
-      }), 'Default board view configuration settings'],
+      ['board_templates', JSON.stringify({
+        kanban: {
+          name: 'Kanban (Continuous Flow)',
+          task_statuses: ['backlog', 'ready', 'in_progress', 'review', 'done'],
+          default_status: 'backlog',
+          wip_limits: { ready: 5, in_progress: 3, review: 2 },
+          workflow_type: 'pull',
+          time_boxing: false,
+          allow_multiple_active: true,
+          show_cycle_time: true,
+          show_lead_time: true,
+          enforce_wip_limits: true
+        },
+        scrum: {
+          name: 'Scrum (Sprint-Based)',
+          task_statuses: ['product_backlog', 'sprint_backlog', 'in_progress', 'review', 'done'],
+          default_status: 'product_backlog', 
+          wip_limits: {},
+          workflow_type: 'sprint',
+          sprint_length: 14,
+          time_boxing: true,
+          allow_multiple_active: false,
+          show_story_points: true,
+          show_burndown: true,
+          enforce_sprint_capacity: true
+        },
+        simple: {
+          name: 'Simple (To Do → Done)',
+          task_statuses: ['to_do', 'in_progress', 'done'],
+          default_status: 'to_do',
+          wip_limits: { in_progress: 5 },
+          workflow_type: 'simple',
+          time_boxing: false,
+          allow_multiple_active: true,
+          show_assignee: true,
+          show_due_dates: true
+        },
+        hybrid: {
+          name: 'Hybrid (Flexible Default)',
+          task_statuses: ['backlog', 'ready', 'in_progress', 'review', 'done'],
+          default_status: 'backlog',
+          wip_limits: { 
+            ready: 10,      // Allow good queue of ready work
+            in_progress: 5, // More permissive than strict Kanban
+            review: 3       // Allow reasonable review queue
+          },
+          workflow_type: 'hybrid',
+          time_boxing: false,
+          allow_multiple_active: true,
+          enforce_wip_limits: false,    // Warn but don't block
+          show_cycle_time: true,
+          show_assignee: true,
+          show_due_dates: true,
+          show_estimates: true,
+          stage_time_limits: {
+            ready: 7,       // Max 7 days in ready
+            in_progress: 14, // Max 2 weeks in progress
+            review: 3       // Max 3 days in review
+          },
+          auto_alerts: true,
+          skip_allowed: ['review'],     // Allow skipping review for simple tasks
+          progression_rules: 'flexible'
+        },
+        custom: {
+          name: 'Custom (Fully Configurable)',
+          task_statuses: ['backlog', 'to_do', 'in_progress', 'review', 'done'],
+          default_status: 'to_do',
+          wip_limits: {},
+          workflow_type: 'custom',
+          time_boxing: false,
+          allow_multiple_active: true,
+          configurable: true
+        }
+      }), 'Board methodology templates with different workflow rules'],
+      ['workflow_rules', JSON.stringify({
+        kanban_rules: {
+          wip_limits_enforced: true,
+          pull_system: true,
+          continuous_delivery: true,
+          limit_multitasking: true,
+          measure_cycle_time: true
+        },
+        scrum_rules: {
+          sprint_based: true,
+          sprint_planning: true,
+          daily_standups: true,
+          sprint_review: true,
+          retrospectives: true,
+          story_point_estimation: true,
+          velocity_tracking: true,
+          no_mid_sprint_changes: true
+        },
+        hybrid_options: {
+          custom_wip_limits: true,
+          flexible_columns: true,
+          optional_sprints: true,
+          configurable_metrics: true,
+          mixed_estimation_methods: true,
+          adaptive_workflow: true
+        }
+      }), 'Workflow rule definitions for different board methodologies'],
       ['waterfall_config_defaults', JSON.stringify({
         task_statuses: ['not_started', 'in_progress', 'completed'],
         default_status: 'not_started',
@@ -227,7 +319,148 @@ async function bootstrap() {
       }
     });
     
-    console.log('✅ System configuration created\n');
+    console.log('✅ System configuration created');
+    
+    // Insert system templates into config_templates table
+    console.log('📋 Creating system templates...');
+    const insertTemplate = systemDb.prepare(`
+      INSERT INTO config_templates (id, name, type, config_json, description, category, is_system_default, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    
+    const systemTemplates = [
+      {
+        id: uuidv7(),
+        name: 'TADA Hybrid (Default)',
+        type: 'board_config',
+        config_json: JSON.stringify({
+          name: 'TADA Hybrid',
+          task_statuses: ['backlog', 'ready', 'in_progress', 'review', 'done'],
+          default_status: 'backlog',
+          wip_limits: { ready: 10, in_progress: 5, review: 3 },
+          enforce_wip_limits: false,
+          allow_multiple_active: true,
+          stage_time_limits: { ready: 7, in_progress: 14, review: 3 },
+          auto_alerts: true,
+          skip_allowed: ['review'],
+          show_cycle_time: true,
+          show_assignee: true,
+          show_due_dates: true,
+          show_estimates: true,
+          workflow_type: 'hybrid',
+          progression_rules: 'flexible'
+        }),
+        description: 'Flexible hybrid methodology combining Kanban flow with optional structure. More permissive WIP limits and allows skipping review for simple tasks.',
+        category: 'system'
+      },
+      {
+        id: uuidv7(),
+        name: 'Strict Kanban',
+        type: 'board_config', 
+        config_json: JSON.stringify({
+          name: 'Strict Kanban',
+          task_statuses: ['backlog', 'ready', 'in_progress', 'review', 'done'],
+          default_status: 'backlog',
+          wip_limits: { ready: 5, in_progress: 3, review: 2 },
+          enforce_wip_limits: true,
+          allow_multiple_active: false,
+          pull_system: true,
+          continuous_delivery: true,
+          show_cycle_time: true,
+          show_lead_time: true,
+          auto_alerts: true,
+          workflow_type: 'kanban',
+          limit_multitasking: true,
+          measure_cycle_time: true
+        }),
+        description: 'Pure Kanban methodology with strict WIP limits, pull system, and continuous delivery focus.',
+        category: 'system'
+      },
+      {
+        id: uuidv7(),
+        name: 'Strict Scrum',
+        type: 'board_config',
+        config_json: JSON.stringify({
+          name: 'Strict Scrum',
+          task_statuses: ['product_backlog', 'sprint_backlog', 'in_progress', 'review', 'done'],
+          default_status: 'product_backlog',
+          sprint_length: 14,
+          time_boxing: true,
+          allow_multiple_active: false,
+          story_point_estimation: true,
+          velocity_tracking: true,
+          no_mid_sprint_changes: true,
+          show_burndown: true,
+          workflow_type: 'scrum',
+          sprint_planning: true,
+          daily_standups: true,
+          sprint_review: true,
+          retrospectives: true
+        }),
+        description: 'Traditional Scrum methodology with sprint-based workflow, story points, and velocity tracking.',
+        category: 'system'
+      },
+      {
+        id: uuidv7(),
+        name: 'Simple Board',
+        type: 'board_config',
+        config_json: JSON.stringify({
+          name: 'Simple Board',
+          task_statuses: ['to_do', 'in_progress', 'done'],
+          default_status: 'to_do',
+          wip_limits: { in_progress: 5 },
+          enforce_wip_limits: false,
+          allow_multiple_active: true,
+          show_assignee: true,
+          show_due_dates: true,
+          workflow_type: 'simple',
+          time_boxing: false
+        }),
+        description: 'Minimal three-column board for simple task management. Perfect for small projects or teams new to structured workflows.',
+        category: 'system'
+      },
+      {
+        id: uuidv7(),
+        name: 'Waterfall Default',
+        type: 'waterfall_config',
+        config_json: JSON.stringify({
+          name: 'Waterfall Default',
+          task_statuses: ['not_started', 'in_progress', 'completed'],
+          default_status: 'not_started',
+          show_phases: true,
+          show_dependencies: true,
+          show_timeline: true,
+          enforce_sequential: false,
+          phase_gates: false,
+          milestone_tracking: true,
+          gantt_view: true
+        }),
+        description: 'Traditional waterfall methodology for projects with clear phases and dependencies. Suitable for projects with defined completion.',
+        category: 'system'
+      }
+    ];
+    
+    systemTemplates.forEach(template => {
+      try {
+        insertTemplate.run(
+          template.id,
+          template.name,
+          template.type,
+          template.config_json,
+          template.description,
+          template.category,
+          true, // is_system_default
+          new Date().toISOString(),
+          new Date().toISOString()
+        );
+      } catch (error) {
+        if (!error.message.includes('UNIQUE constraint failed')) {
+          throw error;
+        }
+      }
+    });
+    
+    console.log('✅ System templates created\n');
     
     // Update .env file
     console.log('⚙️  Updating .env file...');

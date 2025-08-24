@@ -50,6 +50,21 @@ CREATE TABLE system_config (
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- Configuration templates (workflow templates, notification templates, etc.)
+CREATE TABLE config_templates (
+  id TEXT PRIMARY KEY,
+  name TEXT NOT NULL,
+  type TEXT NOT NULL, -- 'board_config', 'waterfall_config', 'notification_config', etc.
+  config_json TEXT NOT NULL, -- JSON configuration object
+  description TEXT,
+  category TEXT DEFAULT 'system' CHECK (category IN ('system', 'user', 'ai_generated', 'shared')) NOT NULL,
+  created_by_user_id TEXT REFERENCES users(id) ON DELETE SET NULL,
+  is_system_default BOOLEAN DEFAULT false,
+  usage_count INTEGER DEFAULT 0,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Support tickets (admin support system)
 CREATE TABLE support_tickets (
   id TEXT PRIMARY KEY,
@@ -129,3 +144,7 @@ CREATE INDEX idx_system_notifications_type ON system_notifications(notification_
 CREATE INDEX idx_system_notifications_expires ON system_notifications(expires_at);
 CREATE INDEX idx_notification_reads_notification ON system_notification_reads(notification_id);
 CREATE INDEX idx_notification_reads_user ON system_notification_reads(user_id);
+CREATE INDEX idx_config_templates_type ON config_templates(type);
+CREATE INDEX idx_config_templates_category ON config_templates(category);
+CREATE INDEX idx_config_templates_created_by ON config_templates(created_by_user_id);
+CREATE INDEX idx_config_templates_system_default ON config_templates(is_system_default);
