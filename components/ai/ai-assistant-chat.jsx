@@ -14,6 +14,7 @@ export function AIAssistantChat({ isOpen, onClose }) {
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(false)
   const [availableTools, setAvailableTools] = useState([])
+  const toolsRef = useRef([])
   const router = useRouter()
   const { data: session } = useSession()
   const messagesEndRef = useRef(null)
@@ -66,11 +67,13 @@ export function AIAssistantChat({ isOpen, onClose }) {
                 }
               }))
               
-              // Add new tools to state
+              // Add new tools to state and ref
               setAvailableTools(prev => {
                 const existingNames = prev.map(t => t.name)
                 const uniqueNewTools = newTools.filter(t => !existingNames.includes(t.name))
-                return [...prev, ...uniqueNewTools]
+                const updatedTools = [...prev, ...uniqueNewTools]
+                toolsRef.current = updatedTools
+                return updatedTools
               })
               
               console.log(`🔧 Added ${result.tools.length} new tools: ${result.tools.map(t => t.name).join(', ')}`)
@@ -134,20 +137,26 @@ export function AIAssistantChat({ isOpen, onClose }) {
 
   const callCloudflareWorker = async (userMessage, previousMessages = []) => {
     // Load discovery tools if we don't have any tools yet
-    let currentTools = availableTools.length > 0 ? availableTools : await loadTools();
+    let currentTools = toolsRef.current.length > 0 ? toolsRef.current : await loadTools();
+    toolsRef.current = currentTools;
+    
+    console.log(`🔧 toolsRef has ${toolsRef.current.length} tools, using ${currentTools.length} tools:`, currentTools.map(t => t.name));
+    
     setAvailableTools(currentTools);
     
     // Build conversation with system prompt for tools
     const systemPrompt = `You are a helpful AI assistant for TADA project management. You MUST use the provided tools to answer questions. Do NOT make up or simulate tool results.
 
-To answer questions about tasks, projects, etc:
-1) Call get_available_tool_categories to see available categories
-2) Call get_tools_for_category with the relevant category (like "tasks")
-3) Use the actual API tools you discover to get data
-4) Continue calling tools until you have all the information needed
-5) Call end when finished with your final answer
+MANDATORY WORKFLOW:
+1) ALWAYS call get_available_tool_categories first
+2) Call get_tools_for_category with the relevant category for the user's question
+3) Use the newly discovered API tools to get actual data
+4) Call end when finished
 
-CRITICAL: You MUST call the 'end' tool with your final answer when done. Do not stop without calling 'end'.
+CRITICAL RULES:
+- NEVER make up or guess IDs, names, or data - ONLY use actual data from API responses
+- Use EXACT values returned from API calls, don't invent new ones
+- You MUST call the 'end' tool with your final answer when done
 
 Available discovery tools:
 ${currentTools.map(tool => `- ${tool.name}: ${tool.description}`).join('\n')}
@@ -167,7 +176,7 @@ You must actually call these tools - do not simulate results. Continue calling t
     ];
 
     try {
-      console.log('Calling worker with:', { messages, tools: availableTools.length });
+      console.log('Calling worker with:', { messages, tools: currentTools.length });
 
       const response = await fetch('https://simple-ai-assistant.travis-522.workers.dev', {
         method: 'POST',
@@ -182,8 +191,13 @@ You must actually call these tools - do not simulate results. Continue calling t
             reasoning: { effort: "medium", summary: "auto" }
           } : {
             messages,
-            tools: currentTools,
-            model: '@cf/mistralai/mistral-small-3.1-24b-instruct'
+            tools: currentTools.map(tool => ({
+              name: tool.name,
+              description: tool.description,
+              parameters: tool.parameters || {}
+            })),
+            model: '@cf/mistralai/mistral-small-3.1-24b-instruct',
+            temperature: 0.1
           }
         )
       });
@@ -201,16 +215,19 @@ You must actually call these tools - do not simulate results. Continue calling t
         
         for (const toolCall of result.tool_calls) {
           if (toolCall.name) {
-            const tool = currentTools.find(t => t.name === toolCall.name);
+            let tool = currentTools.find(t => t.name === toolCall.name);
             if (tool) {
               console.log(`🔧 Executing tool: ${toolCall.name}`, toolCall.arguments);
               
               const toolResult = await tool.implementation(toolCall.arguments || {});
               console.log('✅ Tool result:', typeof toolResult === 'object' ? JSON.stringify(toolResult, null, 2) : toolResult);
               
-              // Handle navigation tools
-              if (['navigateToProject', 'navigateToTasks', 'navigateToCalendar', 'navigateToTemplates'].includes(toolCall.name)) {
-                return `🔗 ${toolResult.message}`;
+              // Update currentTools with newly discovered tools from ref
+              currentTools = [...toolsRef.current];
+              
+              // Handle navigation tools (if any exist)
+              if (toolCall.name.startsWith('navigate')) {
+                return `🔗 ${toolResult.message || 'Navigation completed'}`;
               }
 
               // Format results for display
