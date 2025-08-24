@@ -23,7 +23,7 @@ CREATE TABLE organizations (
   email TEXT UNIQUE NOT NULL,
   slug TEXT UNIQUE NOT NULL,
   logo_url TEXT,
-  tier TEXT DEFAULT 'free' CHECK (tier IN ('free', 'pro', 'enterprise')) NOT NULL,
+  tier TEXT DEFAULT 'free' CHECK (tier IN ('free', 'pro', 'enterprise')) NOT NULL, -- Keep constrained for billing logic
   max_teams INTEGER DEFAULT 3,
   max_users_per_team INTEGER DEFAULT 10,
   is_active BOOLEAN DEFAULT TRUE,
@@ -36,7 +36,7 @@ CREATE TABLE organization_members (
   id TEXT PRIMARY KEY,
   org_id TEXT REFERENCES organizations(id) ON DELETE CASCADE,
   user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
-  role TEXT DEFAULT 'member' CHECK (role IN ('owner', 'admin', 'member')) NOT NULL,
+  role TEXT DEFAULT 'member' NOT NULL, -- Values configurable per organization
   permissions TEXT DEFAULT '{}', -- JSON
   joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(org_id, user_id)
@@ -56,9 +56,9 @@ CREATE TABLE support_tickets (
   user_id TEXT REFERENCES users(id) ON DELETE CASCADE,
   subject TEXT NOT NULL,
   description TEXT NOT NULL,
-  status TEXT DEFAULT 'open' CHECK (status IN ('open', 'in_progress', 'resolved', 'closed')) NOT NULL,
-  priority TEXT DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'urgent')) NOT NULL,
-  category TEXT DEFAULT 'general' CHECK (category IN ('general', 'billing', 'technical', 'feature_request', 'bug_report')) NOT NULL,
+  status TEXT DEFAULT 'open' NOT NULL, -- Values defined in system config (open, in_progress, resolved, closed)
+  priority TEXT DEFAULT 'medium' NOT NULL, -- Values defined in system config  
+  category TEXT DEFAULT 'general' NOT NULL, -- Values defined in system config
   assigned_admin_id TEXT REFERENCES users(id),
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   updated_at DATETIME DEFAULT CURRENT_TIMESTAMP,
@@ -94,7 +94,7 @@ CREATE TABLE system_notifications (
   user_id TEXT REFERENCES users(id) ON DELETE CASCADE, -- NULL for all users
   title TEXT NOT NULL,
   content TEXT NOT NULL,
-  notification_type TEXT DEFAULT 'info' CHECK (notification_type IN ('info', 'warning', 'success', 'error')) NOT NULL,
+  notification_type TEXT DEFAULT 'info' NOT NULL, -- Values defined in system config
   action_url TEXT, -- Optional action link
   is_dismissible BOOLEAN DEFAULT TRUE,
   expires_at DATETIME,

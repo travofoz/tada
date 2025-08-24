@@ -20,7 +20,7 @@ CREATE TABLE org_team_members (
   id TEXT PRIMARY KEY,
   team_id TEXT REFERENCES org_teams(id) ON DELETE CASCADE,
   user_id TEXT NOT NULL, -- references system.db users(id)
-  role TEXT DEFAULT 'member' CHECK (role IN ('admin', 'member', 'viewer')) NOT NULL,
+  role TEXT DEFAULT 'member' NOT NULL, -- Values defined in org settings (admin, member, viewer, etc)
   permissions TEXT DEFAULT '{}', -- JSON
   joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(team_id, user_id)
@@ -33,9 +33,9 @@ CREATE TABLE org_projects (
   description TEXT,
   slug TEXT,
   color TEXT DEFAULT '#3b82f6',
-  status TEXT DEFAULT 'active' CHECK (status IN ('active', 'completed', 'archived', 'cancelled')) NOT NULL,
-  priority TEXT DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'urgent')) NOT NULL,
-  methodology TEXT DEFAULT 'kanban' CHECK (methodology IN ('kanban', 'waterfall')) NOT NULL,
+  status TEXT DEFAULT 'active' NOT NULL, -- Values defined in org settings
+  priority TEXT DEFAULT 'medium' NOT NULL, -- Values defined in org settings
+  methodology TEXT DEFAULT 'kanban' NOT NULL, -- Values defined in org settings
   assigned_team_id TEXT REFERENCES org_teams(id),
   due_date DATETIME,
   completed_at DATETIME,
@@ -53,8 +53,8 @@ CREATE TABLE org_tasks (
   title TEXT NOT NULL,
   description TEXT,
   checklist TEXT DEFAULT '[]', -- JSON
-  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'in_progress', 'completed', 'cancelled')) NOT NULL,
-  priority TEXT DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'urgent')) NOT NULL,
+  status TEXT DEFAULT 'pending' NOT NULL, -- Status values defined in project.settings
+  priority TEXT DEFAULT 'medium' NOT NULL, -- Values defined in org settings
   due_date DATETIME,
   completed_at DATETIME,
   estimated_hours DECIMAL(10,2),
@@ -124,7 +124,7 @@ CREATE TABLE org_notes (
   resource_id TEXT NOT NULL,
   user_id TEXT NOT NULL, -- references system.db users(id)
   content TEXT NOT NULL,
-  note_type TEXT DEFAULT 'update' CHECK (note_type IN ('update', 'status_change', 'assignment', 'due_date', 'general')) NOT NULL,
+  note_type TEXT DEFAULT 'update' NOT NULL, -- Values defined in org settings
   metadata TEXT DEFAULT '{}', -- JSON: old_value, new_value for changes
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -168,7 +168,7 @@ CREATE TABLE org_webhooks (
   id TEXT PRIMARY KEY,
   team_id TEXT REFERENCES org_teams(id) ON DELETE CASCADE,
   name TEXT NOT NULL,
-  webhook_type TEXT DEFAULT 'outgoing' CHECK (webhook_type IN ('incoming', 'outgoing')) NOT NULL,
+  webhook_type TEXT DEFAULT 'outgoing' CHECK (webhook_type IN ('incoming', 'outgoing')) NOT NULL, -- Keep constrained for system logic
   url TEXT, -- NULL for incoming webhooks
   events TEXT DEFAULT '[]', -- JSON array of events to trigger/accept
   config TEXT DEFAULT '{}', -- JSON: headers, auth, filters, etc
@@ -202,7 +202,7 @@ CREATE TABLE org_notifications (
   id TEXT PRIMARY KEY,
   sender_user_id TEXT, -- references system.db users(id), NULL for system notifications
   team_id TEXT REFERENCES org_teams(id) ON DELETE CASCADE, -- NULL for org-wide notifications
-  notification_type TEXT DEFAULT 'info' CHECK (notification_type IN ('mention', 'task_assigned', 'task_completed', 'comment_added', 'project_shared', 'deadline_reminder', 'team_announcement', 'info', 'warning', 'success', 'error')) NOT NULL,
+  notification_type TEXT DEFAULT 'info' NOT NULL, -- Values defined in org settings
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   resource_type TEXT CHECK (resource_type IN ('project', 'task', 'comment')),

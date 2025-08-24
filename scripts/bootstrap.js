@@ -102,7 +102,29 @@ async function bootstrap() {
   
   insertOrgMember.run(uuidv7(), orgId, orgUserId, 'owner');
   
-  console.log('✅ System users created\n');
+  // Insert system configuration defaults
+  const insertConfig = systemDb.prepare(`
+    INSERT INTO system_config (key, value, description) VALUES (?, ?, ?)
+  `);
+  
+  const systemConfigs = [
+    ['project_statuses', JSON.stringify(['active', 'on_hold', 'completed', 'archived', 'cancelled']), 'Default project status values'],
+    ['project_priorities', JSON.stringify(['low', 'medium', 'high', 'urgent', 'critical']), 'Default project priority values'],
+    ['methodologies', JSON.stringify(['kanban', 'waterfall', 'custom']), 'Available project methodologies'],
+    ['task_priorities', JSON.stringify(['low', 'medium', 'high', 'urgent']), 'Default task priority values'],
+    ['notification_types', JSON.stringify(['info', 'warning', 'success', 'error', 'announcement']), 'System notification types'],
+    ['note_types', JSON.stringify(['update', 'status_change', 'assignment', 'due_date', 'milestone', 'general']), 'Available note types'],
+    ['support_categories', JSON.stringify(['general', 'billing', 'technical', 'feature_request', 'bug_report', 'account']), 'Support ticket categories'],
+    ['support_statuses', JSON.stringify(['open', 'in_progress', 'waiting_response', 'resolved', 'closed']), 'Support ticket statuses'],
+    ['user_roles', JSON.stringify(['admin', 'user']), 'System user roles - DO NOT MODIFY'],
+    ['org_tiers', JSON.stringify(['free', 'pro', 'enterprise']), 'Organization billing tiers - DO NOT MODIFY']
+  ];
+  
+  systemConfigs.forEach(([key, value, description]) => {
+    insertConfig.run(key, value, description);
+  });
+  
+  console.log('✅ System users and configuration created\n');
   
   // Create demo projects and tasks
   console.log('📋 Creating demo projects...');
@@ -154,6 +176,12 @@ async function createDemoUserData(db) {
     VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
   
+  const kanbanSettings = JSON.stringify({
+    task_statuses: ['backlog', 'to_do', 'in_progress', 'review', 'done', 'blocked'],
+    default_status: 'to_do',
+    max_task_depth: 3
+  });
+
   insertProject.run(
     kanbanProjectId,
     'Mobile App MVP',
@@ -164,21 +192,24 @@ async function createDemoUserData(db) {
     'high'
   );
   
-  // Kanban tasks (hierarchical)
+  // Update project settings
+  db.prepare('UPDATE projects SET settings = ? WHERE id = ?').run(kanbanSettings, kanbanProjectId);
+  
+  // Kanban tasks (hierarchical) - using kanban statuses
   const taskData = [
     { title: 'Frontend Development', parent: null, status: 'in_progress' },
-    { title: 'User Authentication', parent: 'Frontend Development', status: 'completed' },
+    { title: 'User Authentication', parent: 'Frontend Development', status: 'done' },
     { title: 'Dashboard UI', parent: 'Frontend Development', status: 'in_progress' },
-    { title: 'Profile Management', parent: 'Frontend Development', status: 'pending' },
+    { title: 'Profile Management', parent: 'Frontend Development', status: 'to_do' },
     
     { title: 'Backend API', parent: null, status: 'in_progress' },
-    { title: 'User Endpoints', parent: 'Backend API', status: 'completed' },
-    { title: 'Data Validation', parent: 'Backend API', status: 'in_progress' },
-    { title: 'Error Handling', parent: 'Backend API', status: 'pending' },
+    { title: 'User Endpoints', parent: 'Backend API', status: 'done' },
+    { title: 'Data Validation', parent: 'Backend API', status: 'review' },
+    { title: 'Error Handling', parent: 'Backend API', status: 'to_do' },
     
-    { title: 'Testing & QA', parent: null, status: 'pending' },
-    { title: 'Unit Tests', parent: 'Testing & QA', status: 'pending' },
-    { title: 'Integration Tests', parent: 'Testing & QA', status: 'pending' },
+    { title: 'Testing & QA', parent: null, status: 'backlog' },
+    { title: 'Unit Tests', parent: 'Testing & QA', status: 'to_do' },
+    { title: 'Integration Tests', parent: 'Testing & QA', status: 'backlog' },
   ];
   
   const insertTask = db.prepare(`
@@ -213,6 +244,13 @@ async function createDemoUserData(db) {
   
   // Waterfall project
   const waterfallProjectId = uuidv7();
+  const waterfallSettings = JSON.stringify({
+    task_statuses: ['not_started', 'in_progress', 'completed', 'blocked', 'cancelled'],
+    default_status: 'not_started',
+    max_task_depth: 5,
+    enforce_sequential: true
+  });
+
   insertProject.run(
     waterfallProjectId,
     'Company Website Redesign', 
@@ -223,11 +261,14 @@ async function createDemoUserData(db) {
     'medium'
   );
   
+  // Update waterfall project settings
+  db.prepare('UPDATE projects SET settings = ? WHERE id = ?').run(waterfallSettings, waterfallProjectId);
+  
   const waterfallTasks = [
     { title: 'Discovery & Planning', status: 'completed' },
     { title: 'Design Phase', status: 'in_progress' },
-    { title: 'Development Phase', status: 'pending' },
-    { title: 'Testing & Launch', status: 'pending' }
+    { title: 'Development Phase', status: 'not_started' },
+    { title: 'Testing & Launch', status: 'not_started' }
   ];
   
   waterfallTasks.forEach((task, index) => {
@@ -242,11 +283,13 @@ async function createDemoUserData(db) {
       JSON.stringify([
         { text: 'Stakeholder meetings', completed: task.status === 'completed' },
         { text: 'Documentation', completed: task.status === 'completed' },
-        { text: 'Review and approval', completed: false }
+        { text: 'Review and approval', completed: task.status === 'completed' }
       ]),
       index
     );
   });
+  
+  
 }
 
 async function createAdminDemoData(db) {
@@ -256,6 +299,12 @@ async function createAdminDemoData(db) {
     VALUES (?, ?, ?, ?, ?, ?)
   `);
   
+  const adminSettings = JSON.stringify({
+    task_statuses: ['pending', 'in_progress', 'review_required', 'completed', 'deferred'],
+    default_status: 'pending',
+    max_task_depth: 2
+  });
+  
   insertProject.run(
     projectId,
     'System Administration',
@@ -264,6 +313,9 @@ async function createAdminDemoData(db) {
     'kanban',
     'active'
   );
+  
+  // Update admin project settings
+  db.prepare('UPDATE projects SET settings = ? WHERE id = ?').run(adminSettings, projectId);
   
   const tasks = [
     'Monitor system performance',

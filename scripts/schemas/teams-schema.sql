@@ -21,7 +21,7 @@ CREATE TABLE team_members (
   id TEXT PRIMARY KEY,
   team_id TEXT REFERENCES teams(id) ON DELETE CASCADE,
   user_id TEXT NOT NULL, -- references system.db users(id)
-  role TEXT DEFAULT 'member' CHECK (role IN ('owner', 'admin', 'member', 'viewer')) NOT NULL,
+  role TEXT DEFAULT 'member' NOT NULL, -- Values configurable per team
   permissions TEXT DEFAULT '{}', -- JSON
   joined_at DATETIME DEFAULT CURRENT_TIMESTAMP,
   UNIQUE(team_id, user_id)
@@ -44,7 +44,7 @@ CREATE TABLE chat_messages (
   channel_id TEXT REFERENCES chat_channels(id) ON DELETE CASCADE,
   user_id TEXT NOT NULL, -- references system.db users(id)
   content TEXT NOT NULL,
-  message_type TEXT DEFAULT 'text' CHECK (message_type IN ('text', 'file', 'system')) NOT NULL,
+  message_type TEXT DEFAULT 'text' NOT NULL, -- Values configurable per team (text, file, system, etc)
   reply_to_message_id TEXT REFERENCES chat_messages(id),
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );

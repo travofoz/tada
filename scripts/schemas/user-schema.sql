@@ -10,9 +10,9 @@ CREATE TABLE projects (
   description TEXT,
   slug TEXT,
   color TEXT DEFAULT '#3b82f6',
-  status TEXT DEFAULT 'active' CHECK (status IN ('active', 'completed', 'archived', 'cancelled')) NOT NULL,
-  priority TEXT DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'urgent')) NOT NULL,
-  methodology TEXT DEFAULT 'kanban' CHECK (methodology IN ('kanban', 'waterfall')) NOT NULL,
+  status TEXT DEFAULT 'active' NOT NULL, -- Values defined in system/org settings
+  priority TEXT DEFAULT 'medium' NOT NULL, -- Values defined in project.settings
+  methodology TEXT DEFAULT 'kanban' NOT NULL, -- Values defined in system/org settings
   due_date DATETIME,
   completed_at DATETIME,
   settings TEXT DEFAULT '{}', -- JSON: max_task_depth, team sharing, etc
@@ -28,8 +28,8 @@ CREATE TABLE tasks (
   title TEXT NOT NULL,
   description TEXT,
   checklist TEXT DEFAULT '[]', -- JSON: [{text: "item", completed: false}, ...]
-  status TEXT DEFAULT 'pending' CHECK (status IN ('pending', 'in_progress', 'completed', 'cancelled')) NOT NULL,
-  priority TEXT DEFAULT 'medium' CHECK (priority IN ('low', 'medium', 'high', 'urgent')) NOT NULL,
+  status TEXT DEFAULT 'pending' NOT NULL, -- Status values defined in project.settings
+  priority TEXT DEFAULT 'medium' NOT NULL, -- Values defined in project.settings
   due_date DATETIME,
   completed_at DATETIME,
   estimated_hours DECIMAL(10,2),
@@ -75,7 +75,7 @@ CREATE TABLE notes (
   resource_type TEXT CHECK (resource_type IN ('project', 'task')) NOT NULL,
   resource_id TEXT NOT NULL,
   content TEXT NOT NULL,
-  note_type TEXT DEFAULT 'update' CHECK (note_type IN ('update', 'status_change', 'assignment', 'due_date', 'general')) NOT NULL,
+  note_type TEXT DEFAULT 'update' NOT NULL, -- Values defined in system/org settings
   metadata TEXT DEFAULT '{}', -- JSON: old_value, new_value for changes
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
@@ -115,7 +115,7 @@ CREATE TABLE running_timers (
 CREATE TABLE user_webhooks (
   id TEXT PRIMARY KEY,
   name TEXT NOT NULL,
-  webhook_type TEXT DEFAULT 'outgoing' CHECK (webhook_type IN ('incoming', 'outgoing')) NOT NULL,
+  webhook_type TEXT DEFAULT 'outgoing' CHECK (webhook_type IN ('incoming', 'outgoing')) NOT NULL, -- Keep constrained for system logic
   url TEXT, -- NULL for incoming webhooks
   events TEXT DEFAULT '[]', -- JSON array of events to trigger/accept
   config TEXT DEFAULT '{}', -- JSON: headers, auth, filters, etc
@@ -129,7 +129,7 @@ CREATE TABLE user_webhooks (
 CREATE TABLE user_webhook_logs (
   id TEXT PRIMARY KEY,
   webhook_id TEXT REFERENCES user_webhooks(id) ON DELETE CASCADE,
-  direction TEXT CHECK (direction IN ('incoming', 'outgoing')) NOT NULL,
+  direction TEXT CHECK (direction IN ('incoming', 'outgoing')) NOT NULL, -- Keep constrained for system logic
   event_type TEXT NOT NULL,
   request_method TEXT,
   request_url TEXT,
@@ -147,7 +147,7 @@ CREATE TABLE user_webhook_logs (
 CREATE TABLE user_notifications (
   id TEXT PRIMARY KEY,
   sender_user_id TEXT, -- references system.db users(id), NULL for system notifications
-  notification_type TEXT DEFAULT 'info' CHECK (notification_type IN ('mention', 'task_assigned', 'task_completed', 'comment_added', 'project_shared', 'deadline_reminder', 'info', 'warning', 'success', 'error')) NOT NULL,
+  notification_type TEXT DEFAULT 'info' NOT NULL, -- Values defined in system/org settings
   title TEXT NOT NULL,
   content TEXT NOT NULL,
   resource_type TEXT CHECK (resource_type IN ('project', 'task', 'comment')),
