@@ -1,5 +1,5 @@
 {
-  "generated": "2025-08-24T17:59:28.857Z",
+  "generated": "2025-08-24T21:09:30.991Z",
   "total_tools": 1,
   "routes": [
     "/"
@@ -49,17 +49,17 @@
       "Smartphone",
       "Palette"
     ],
-    "/webhooks": [
-      "dashboard-layout",
-      "webhook-list",
-      "DashboardLayout",
-      "WebhookList"
-    ],
     "/time": [
       "dashboard-layout",
       "time-tracker",
       "DashboardLayout",
       "TimeTracker"
+    ],
+    "/webhooks": [
+      "dashboard-layout",
+      "webhook-list",
+      "DashboardLayout",
+      "WebhookList"
     ],
     "/templates": [
       "dashboard-layout",
@@ -78,6 +78,12 @@
       "project-dashboard",
       "DashboardLayout",
       "ProjectDashboard"
+    ],
+    "/clipboard": [
+      "dashboard-layout",
+      "clipboard-panel",
+      "DashboardLayout",
+      "ClipboardPanel"
     ],
     "/dashboard": [
       "dashboard-layout",
@@ -103,50 +109,27 @@
       "Star",
       "ActivityFeed"
     ],
-    "/clipboard": [
-      "dashboard-layout",
-      "clipboard-panel",
-      "DashboardLayout",
-      "ClipboardPanel"
-    ],
     "/admin": [
       "dashboard-layout",
       "user-management",
       "DashboardLayout",
       "UserManagement"
     ],
+    "/legal/terms": [
+      "card",
+      "button",
+      "Link",
+      "Button",
+      "Card",
+      "CardHeader",
+      "CardTitle",
+      "CardContent"
+    ],
     "/projects/tasks": [
       "dashboard-layout",
       "task-tree",
       "DashboardLayout",
       "TaskTree"
-    ],
-    "/projects/gantt": [
-      "dashboard-layout",
-      "card",
-      "badge",
-      "button",
-      "select",
-      "gantt-chart",
-      "DashboardLayout",
-      "FolderOpen",
-      "Button",
-      "Link",
-      "BarChart3",
-      "Select",
-      "SelectTrigger",
-      "SelectValue",
-      "SelectContent",
-      "SelectItem",
-      "Card",
-      "CardHeader",
-      "CardTitle",
-      "CardDescription",
-      "Badge",
-      "CardContent",
-      "Clock",
-      "Calendar",
-      "GanttChart"
     ],
     "/projects/[id]": [
       "dashboard-layout",
@@ -186,18 +169,32 @@
       "ProjectAnalytics",
       "AdvancedMetrics"
     ],
-    "/invitations/[token]": [
-      "InvitationAcceptPage"
-    ],
-    "/legal/terms": [
+    "/projects/gantt": [
+      "dashboard-layout",
       "card",
+      "badge",
       "button",
-      "Link",
+      "select",
+      "gantt-chart",
+      "DashboardLayout",
+      "FolderOpen",
       "Button",
+      "Link",
+      "BarChart3",
+      "Select",
+      "SelectTrigger",
+      "SelectValue",
+      "SelectContent",
+      "SelectItem",
       "Card",
       "CardHeader",
       "CardTitle",
-      "CardContent"
+      "CardDescription",
+      "Badge",
+      "CardContent",
+      "Clock",
+      "Calendar",
+      "GanttChart"
     ],
     "/legal/privacy": [
       "card",
@@ -208,6 +205,19 @@
       "CardHeader",
       "CardTitle",
       "CardContent"
+    ],
+    "/invitations/[token]": [
+      "InvitationAcceptPage"
+    ],
+    "/ai/estimation": [
+      "dashboard-layout",
+      "task-estimation-page",
+      "DashboardLayout",
+      "TaskEstimationPage"
+    ],
+    "/admin/dashboard": [
+      "admin-dashboard",
+      "AdminDashboard"
     ],
     "/auth/register": [
       "register-form",
@@ -237,16 +247,6 @@
       "Link",
       "Button",
       "ArrowLeft"
-    ],
-    "/ai/estimation": [
-      "dashboard-layout",
-      "task-estimation-page",
-      "DashboardLayout",
-      "TaskEstimationPage"
-    ],
-    "/admin/dashboard": [
-      "admin-dashboard",
-      "AdminDashboard"
     ]
   }
 }

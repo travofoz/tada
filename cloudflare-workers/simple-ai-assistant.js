@@ -81,11 +81,15 @@ export default {
         };
       }) : [];
 
-      // Use Mistral with proper tool format
+      // Use Mistral with proper tool format - dynamic max_tokens
+      const inputSize = JSON.stringify(messages).length;
+      const estimatedInputTokens = Math.floor(inputSize / 4);
+      const maxOutputTokens = Math.max(256, 128000 - estimatedInputTokens - 1000); // Leave buffer
+      
       const requestPayload = {
         messages: messages,
         temperature: 0.3,
-        max_tokens: 1000
+        max_tokens: maxOutputTokens
       };
 
       // Only add tools if they exist and are properly formatted
@@ -95,6 +99,15 @@ export default {
 
       // Choose model - default to Mistral for tool calling, allow override
       const selectedModel = model || '@cf/mistralai/mistral-small-3.1-24b-instruct';
+      
+      // Debug payload size and log complete request
+      const payloadSize = JSON.stringify(requestPayload).length;
+      console.log(`🔍 Input tokens: ${estimatedInputTokens}, Max output: ${maxOutputTokens}`);
+      console.log(`🔍 Payload size: ${payloadSize} chars, ~${Math.floor(payloadSize / 4)} tokens`);
+      console.log(`🔍 Messages count: ${requestPayload.messages.length}`);
+      console.log(`🔍 Tools count: ${requestPayload.tools?.length || 0}`);
+      console.log(`🔍 COMPLETE REQUEST:`, JSON.stringify(requestPayload, null, 2));
+      
       const aiResponse = await env.AI.run(selectedModel, requestPayload);
 
       return Response.json({

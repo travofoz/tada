@@ -1,5 +1,5 @@
 {
-  "generated": "2025-08-24T17:59:28.852Z",
+  "generated": "2025-08-24T21:09:30.982Z",
   "total_routes": 20,
   "router_type": "app_router",
   "routes": [
@@ -40,14 +40,14 @@
       "params": []
     },
     {
-      "path": "/clipboard",
-      "file": "app/clipboard/page.js",
+      "path": "/dashboard",
+      "file": "app/dashboard/page.js",
       "dynamic": false,
       "params": []
     },
     {
-      "path": "/dashboard",
-      "file": "app/dashboard/page.js",
+      "path": "/clipboard",
+      "file": "app/clipboard/page.js",
       "dynamic": false,
       "params": []
     },
@@ -64,18 +64,18 @@
       "params": []
     },
     {
+      "path": "/projects/gantt",
+      "file": "app/projects/gantt/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
       "path": "/projects/[id]",
       "file": "app/projects/[id]/page.js",
       "dynamic": true,
       "params": [
         "id"
       ]
-    },
-    {
-      "path": "/projects/gantt",
-      "file": "app/projects/gantt/page.js",
-      "dynamic": false,
-      "params": []
     },
     {
       "path": "/legal/terms",

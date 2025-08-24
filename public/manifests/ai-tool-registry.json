@@ -1,11 +1,22 @@
 {
-  "generated": "2025-08-24T17:59:28.859Z",
+  "generated": "2025-08-24T21:09:56.735Z",
   "categories": {
     "webhooks": [
       {
         "name": "getWebhooks",
         "description": "Get webhooks for authenticated user",
-        "parameters": {},
+        "parameters": {
+          "type": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by type (incoming, outgoing)"
+          },
+          "isActive": {
+            "type": "boolean",
+            "required": false,
+            "description": "Filter by active status"
+          }
+        },
         "type": "api",
         "endpoint": "/api/webhooks",
         "method": "GET"
@@ -23,86 +34,31 @@
             "type": "string",
             "required": true,
             "description": "Webhook type: 'incoming' or 'outgoing' (required)"
+          },
+          "url": {
+            "type": "string",
+            "required": false,
+            "description": "Webhook URL (required for outgoing webhooks)"
+          },
+          "events": {
+            "type": "Array",
+            "required": false,
+            "description": "Events to listen for (array of strings)"
+          },
+          "config": {
+            "type": "Object",
+            "required": false,
+            "description": "Webhook configuration (headers, etc.)"
+          },
+          "is_active": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether webhook is active (default: true)"
           }
         },
         "type": "api",
         "endpoint": "/api/webhooks",
         "method": "POST"
-      }
-    ],
-    "time": [
-      {
-        "name": "getTimeSessions",
-        "description": "Get time sessions for user with filtering options",
-        "parameters": {},
-        "type": "api",
-        "endpoint": "/api/time",
-        "method": "GET"
-      },
-      {
-        "name": "createTimeSession",
-        "description": "Create a new time session (manual entry)",
-        "parameters": {
-          "todoId": {
-            "type": "string",
-            "required": true,
-            "description": "Task ID for the time session (required if no projectId)"
-          },
-          "description": {
-            "type": "string",
-            "required": true,
-            "description": "Description of work performed"
-          },
-          "startTime": {
-            "type": "string",
-            "required": true,
-            "description": "ISO start time (required)"
-          },
-          "endTime": {
-            "type": "string",
-            "required": true,
-            "description": "ISO end time (required)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/time",
-        "method": "POST"
-      },
-      {
-        "name": "getRunningTimer",
-        "description": "Get running timer for user",
-        "parameters": {},
-        "type": "api",
-        "endpoint": "/api/time/timer",
-        "method": "GET"
-      },
-      {
-        "name": "startTimer",
-        "description": "Start a new timer for a task",
-        "parameters": {
-          "todoId": {
-            "type": "string",
-            "required": true,
-            "description": "Task ID to start timer for (required)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/time/timer",
-        "method": "GET"
-      },
-      {
-        "name": "stopTimer",
-        "description": "Stop running timer for a task",
-        "parameters": {
-          "todoId": {
-            "type": "string",
-            "required": true,
-            "description": "Task ID to stop timer for (required via query param)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/time/timer",
-        "method": "GET"
       }
     ],
     "tools": [
@@ -143,170 +99,195 @@
         "method": "GET"
       }
     ],
-    "templates": [
+    "time": [
       {
-        "name": "browse_configuration_templates",
-        "description": "Browse available configuration templates by type with filtering options",
+        "name": "getTimeSessions",
+        "description": "Get time sessions for user with filtering options",
         "parameters": {
-          "type": {
+          "todoId": {
             "type": "string",
-            "required": true,
-            "description": "Template type (board_config, waterfall_config, notification_config, etc.)"
+            "required": false,
+            "description": "Filter by task ID"
+          },
+          "projectId": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by project ID"
+          },
+          "startDate": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by start date"
+          },
+          "endDate": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by end date"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team time tracking"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org time tracking"
           }
         },
         "type": "api",
-        "endpoint": "/api/templates",
+        "endpoint": "/api/time",
         "method": "GET"
       },
       {
-        "name": "create_configuration_template",
-        "description": "Create a new configuration template from current project settings",
+        "name": "createTimeSession",
+        "description": "Create a new time session (manual entry)",
         "parameters": {
-          "name": {
+          "todoId": {
             "type": "string",
             "required": true,
-            "description": "Template name (e.g., \"Marketing Kanban\", \"Dev Team Scrum\")"
+            "description": "Task ID for the time session (required if no projectId)"
           },
-          "type": {
+          "projectId": {
+            "type": "string",
+            "required": false,
+            "description": "Project ID for general time tracking"
+          },
+          "description": {
             "type": "string",
             "required": true,
-            "description": "Template type (board_config, waterfall_config, notification_config, etc.)"
+            "description": "Description of work performed"
           },
-          "config_json": {
-            "type": "Object",
+          "startTime": {
+            "type": "string",
             "required": true,
-            "description": "JSON configuration object containing workflow settings"
+            "description": "ISO start time (required)"
+          },
+          "endTime": {
+            "type": "string",
+            "required": true,
+            "description": "ISO end time (required)"
+          },
+          "hourlyRate": {
+            "type": "number",
+            "required": false,
+            "description": "Hourly rate for billing"
+          },
+          "billable": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether session is billable (default: true)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team time tracking"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org time tracking"
           }
         },
         "type": "api",
-        "endpoint": "/api/templates",
+        "endpoint": "/api/time",
         "method": "POST"
       },
       {
-        "name": "get_popular_templates",
-        "description": "Get most-used configuration templates by type for template discovery",
+        "name": "getRunningTimer",
+        "description": "Get running timer for user",
         "parameters": {
-          "type": {
+          "teamId": {
             "type": "string",
-            "required": true,
-            "description": "Template type (board_config, waterfall_config, etc.)"
+            "required": false,
+            "description": "Team ID for team timer"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org timer"
           }
         },
         "type": "api",
-        "endpoint": "/api/templates/popular",
+        "endpoint": "/api/time/timer",
         "method": "GET"
       },
       {
-        "name": "preview_template_impact",
-        "description": "Preview the impact of applying a template to a project before confirmation",
+        "name": "startTimer",
+        "description": "Start a new timer for a task",
         "parameters": {
-          "templateId": {
+          "todoId": {
             "type": "string",
             "required": true,
-            "description": "Template ID (UUID) to preview"
+            "description": "Task ID to start timer for (required)"
           },
           "projectId": {
             "type": "string",
-            "required": true,
-            "description": "Target project ID (UUID)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/templates/preview-impact",
-        "method": "GET"
-      },
-      {
-        "name": "apply_template_to_project",
-        "description": "Apply a configuration template to a project with safety controls",
-        "parameters": {
-          "templateId": {
-            "type": "string",
-            "required": true,
-            "description": "Template ID (UUID) to apply"
+            "required": false,
+            "description": "Project ID for context"
           },
-          "projectId": {
+          "description": {
             "type": "string",
-            "required": true,
-            "description": "Target project ID (UUID)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/templates/apply",
-        "method": "GET"
-      },
-      {
-        "name": "get_configuration_template",
-        "description": "Get detailed information about a specific configuration template",
-        "parameters": {
-          "id": {
-            "type": "string",
-            "required": true,
-            "description": "Template ID (UUID)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/templates/[id]",
-        "method": "GET"
-      },
-      {
-        "name": "update_configuration_template",
-        "description": "Update an existing configuration template (creator only)",
-        "parameters": {
-          "id": {
-            "type": "string",
-            "required": true,
-            "description": "Template ID (UUID)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/templates/[id]",
-        "method": "PUT"
-      },
-      {
-        "name": "delete_configuration_template",
-        "description": "Delete a configuration template (creator only)",
-        "parameters": {
-          "id": {
-            "type": "string",
-            "required": true,
-            "description": "Template ID (UUID)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/templates/[id]",
-        "method": "DELETE"
-      },
-      {
-        "name": "clone_configuration_template",
-        "description": "Create a copy of an existing template with optional modifications",
-        "parameters": {
-          "id": {
-            "type": "string",
-            "required": true,
-            "description": "Source template ID (UUID)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/templates/[id]",
-        "method": "GET"
-      },
-      {
-        "name": "reset_project_to_template",
-        "description": "Reset project configuration to a system template (tada-hybrid, kanban, scrum)",
-        "parameters": {
-          "templateName": {
-            "type": "string",
-            "required": true,
-            "description": "System template name (tada-hybrid, kanban, scrum, simple)"
+            "required": false,
+            "description": "Description of work"
           },
-          "projectId": {
+          "hourlyRate": {
+            "type": "number",
+            "required": false,
+            "description": "Hourly rate for billing"
+          },
+          "teamId": {
             "type": "string",
-            "required": true,
-            "description": "Target project ID (UUID)"
+            "required": false,
+            "description": "Team ID for team timer"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org timer"
           }
         },
         "type": "api",
-        "endpoint": "/api/templates/reset/[templateName]",
+        "endpoint": "/api/time/timer",
+        "method": "GET"
+      },
+      {
+        "name": "stopTimer",
+        "description": "Stop running timer for a task",
+        "parameters": {
+          "todoId": {
+            "type": "string",
+            "required": true,
+            "description": "Task ID to stop timer for (required via query param)"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Final description for the session"
+          },
+          "hourlyRate": {
+            "type": "number",
+            "required": false,
+            "description": "Final hourly rate for the session"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team timer"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org timer"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/time/timer",
         "method": "GET"
       }
     ],
@@ -314,7 +295,23 @@
       {
         "name": "getTeams",
         "description": "Get teams for authenticated user (personal teams and memberships)",
-        "parameters": {},
+        "parameters": {
+          "type": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by type ('personal' for owned teams, 'memberships' for joined teams)"
+          },
+          "orderBy": {
+            "type": "string",
+            "required": false,
+            "description": "Sort by field (created_at, updated_at, name)"
+          },
+          "direction": {
+            "type": "string",
+            "required": false,
+            "description": "Sort direction (asc, desc)"
+          }
+        },
         "type": "api",
         "endpoint": "/api/teams",
         "method": "GET"
@@ -328,10 +325,20 @@
             "required": true,
             "description": "Team name (required)"
           },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Team description"
+          },
           "slug": {
             "type": "string",
             "required": true,
             "description": "Team slug (required, must be unique)"
+          },
+          "isPublic": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether team is public"
           }
         },
         "type": "api",
@@ -365,6 +372,11 @@
             "type": "string",
             "required": true,
             "description": "Email address to invite (required)"
+          },
+          "role": {
+            "type": "string",
+            "required": false,
+            "description": "Member role (member, admin) - default: member"
           }
         },
         "type": "api",
@@ -398,6 +410,16 @@
             "type": "string",
             "required": true,
             "description": "Channel name (required)"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Channel description"
+          },
+          "isPrivate": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether channel is private (default: false)"
           }
         },
         "type": "api",
@@ -409,7 +431,48 @@
       {
         "name": "getTasks",
         "description": "Get tasks for the authenticated user",
-        "parameters": {},
+        "parameters": {
+          "projectId": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by project ID"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by status (pending, active, completed, archived)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by priority (low, medium, high, urgent)"
+          },
+          "orderBy": {
+            "type": "string",
+            "required": false,
+            "description": "Sort by field (created_at, updated_at, title, due_date)"
+          },
+          "direction": {
+            "type": "string",
+            "required": false,
+            "description": "Sort direction (asc, desc)"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
+          }
+        },
         "type": "api",
         "endpoint": "/api/tasks",
         "method": "GET"
@@ -422,6 +485,66 @@
             "type": "string",
             "required": true,
             "description": "Task title (required)"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Task description"
+          },
+          "projectId": {
+            "type": "string",
+            "required": false,
+            "description": "Project ID to assign task to"
+          },
+          "parentId": {
+            "type": "string",
+            "required": false,
+            "description": "Parent task ID for subtasks"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Task status (pending, active, completed, archived)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Task priority (low, medium, high, urgent)"
+          },
+          "dueDate": {
+            "type": "string",
+            "required": false,
+            "description": "Task due date (ISO string)"
+          },
+          "estimatedHours": {
+            "type": "number",
+            "required": false,
+            "description": "Estimated hours to complete"
+          },
+          "hourlyRate": {
+            "type": "number",
+            "required": false,
+            "description": "Hourly rate for billing"
+          },
+          "trackTime": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether to track time for this task"
+          },
+          "tags": {
+            "type": "string[]",
+            "required": false,
+            "description": "Task tags"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
           }
         },
         "type": "api",
@@ -436,6 +559,16 @@
             "type": "string",
             "required": true,
             "description": "Task ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
           }
         },
         "type": "api",
@@ -450,6 +583,61 @@
             "type": "string",
             "required": true,
             "description": "Task ID"
+          },
+          "title": {
+            "type": "string",
+            "required": false,
+            "description": "Task title"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Task description"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Task status (pending, active, completed, archived)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Task priority (low, medium, high, urgent)"
+          },
+          "dueDate": {
+            "type": "string",
+            "required": false,
+            "description": "Task due date (ISO string)"
+          },
+          "estimatedHours": {
+            "type": "number",
+            "required": false,
+            "description": "Estimated hours"
+          },
+          "hourlyRate": {
+            "type": "number",
+            "required": false,
+            "description": "Hourly rate"
+          },
+          "trackTime": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether to track time"
+          },
+          "tags": {
+            "type": "Array",
+            "required": false,
+            "description": "Task tags"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
           }
         },
         "type": "api",
@@ -464,6 +652,16 @@
             "type": "string",
             "required": true,
             "description": "Task ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
           }
         },
         "type": "api",
@@ -478,6 +676,41 @@
             "type": "string",
             "required": true,
             "description": "Parent task ID (from URL path)"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by status (pending, active, completed, archived)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by priority (low, medium, high, urgent)"
+          },
+          "orderBy": {
+            "type": "string",
+            "required": false,
+            "description": "Sort by field (created_at, updated_at, title, due_date, position)"
+          },
+          "direction": {
+            "type": "string",
+            "required": false,
+            "description": "Sort direction (asc, desc)"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Maximum number of subtasks to return"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
           }
         },
         "type": "api",
@@ -497,11 +730,100 @@
             "type": "string",
             "required": true,
             "description": "Subtask title (required)"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Subtask description"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Task status (pending, active, completed, archived)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Task priority (low, medium, high, urgent)"
+          },
+          "dueDate": {
+            "type": "string",
+            "required": false,
+            "description": "Task due date (ISO string)"
+          },
+          "estimatedHours": {
+            "type": "number",
+            "required": false,
+            "description": "Estimated hours to complete"
+          },
+          "hourlyRate": {
+            "type": "number",
+            "required": false,
+            "description": "Hourly rate for billing"
+          },
+          "trackTime": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether to track time for this task"
+          },
+          "tags": {
+            "type": "string[]",
+            "required": false,
+            "description": "Task tags"
+          },
+          "position": {
+            "type": "number",
+            "required": false,
+            "description": "Position in subtask list"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
           }
         },
         "type": "api",
         "endpoint": "/api/tasks/[id]/subtasks",
         "method": "POST"
+      },
+      {
+        "name": "updateTaskPosition",
+        "description": "Update task position in hierarchy (reorder tasks)",
+        "parameters": {
+          "taskId": {
+            "type": "string",
+            "required": true,
+            "description": "Task ID (from URL path)"
+          },
+          "position": {
+            "type": "number",
+            "required": true,
+            "description": "New position (0-based index)"
+          },
+          "newParentId": {
+            "type": "string",
+            "required": false,
+            "description": "New parent task ID (for moving to different parent)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/tasks/[id]/position",
+        "method": "PUT"
       },
       {
         "name": "getTaskHierarchy",
@@ -511,6 +833,21 @@
             "type": "string",
             "required": true,
             "description": "Task ID (from URL path)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
+          },
+          "maxDepth": {
+            "type": "number",
+            "required": false,
+            "description": "Maximum depth of hierarchy to return"
           }
         },
         "type": "api",
@@ -525,6 +862,16 @@
             "type": "string",
             "required": true,
             "description": "Task ID (from URL path)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
           }
         },
         "type": "api",
@@ -544,30 +891,26 @@
             "type": "string",
             "required": true,
             "description": "Task ID that will be blocked"
+          },
+          "type": {
+            "type": "string",
+            "required": false,
+            "description": "Dependency type (default: 'blocks')"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
           }
         },
         "type": "api",
         "endpoint": "/api/tasks/[id]/dependencies",
         "method": "POST"
-      },
-      {
-        "name": "updateTaskPosition",
-        "description": "Update task position in hierarchy (reorder tasks)",
-        "parameters": {
-          "taskId": {
-            "type": "string",
-            "required": true,
-            "description": "Task ID (from URL path)"
-          },
-          "position": {
-            "type": "number",
-            "required": true,
-            "description": "New position (0-based index)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/tasks/[id]/position",
-        "method": "PUT"
       },
       {
         "name": "removeTaskDependency",
@@ -582,6 +925,16 @@
             "type": "string",
             "required": true,
             "description": "Dependency ID to remove (from URL path)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team tasks"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org tasks"
           }
         },
         "type": "api",
@@ -593,7 +946,33 @@
       {
         "name": "getSwotAnalysis",
         "description": "Get SWOT analysis items for a project or task",
-        "parameters": {},
+        "parameters": {
+          "resourceType": {
+            "type": "string",
+            "required": false,
+            "description": "Type: project or task"
+          },
+          "resourceId": {
+            "type": "string",
+            "required": false,
+            "description": "ID of the resource"
+          },
+          "category": {
+            "type": "string",
+            "required": false,
+            "description": "SWOT category: strength, weakness, opportunity, threat"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team context"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org context"
+          }
+        },
         "type": "api",
         "endpoint": "/api/swot",
         "method": "GET"
@@ -626,6 +1005,31 @@
             "type": "string",
             "required": true,
             "description": "SWOT item description (required)"
+          },
+          "details": {
+            "type": "string",
+            "required": false,
+            "description": "Additional details/context"
+          },
+          "impactLevel": {
+            "type": "string",
+            "required": false,
+            "description": "Impact level: low, medium, high"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org projects"
+          },
+          "swotData": {
+            "type": "Object",
+            "required": false,
+            "description": "Bulk SWOT data from AI analysis"
           }
         },
         "type": "api",
@@ -640,6 +1044,41 @@
             "type": "string",
             "required": true,
             "description": "SWOT item ID (required)"
+          },
+          "title": {
+            "type": "string",
+            "required": false,
+            "description": "Updated title"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Updated description"
+          },
+          "details": {
+            "type": "string",
+            "required": false,
+            "description": "Updated details"
+          },
+          "impactLevel": {
+            "type": "string",
+            "required": false,
+            "description": "Updated impact level"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Updated status"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team context"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org context"
           }
         },
         "type": "api",
@@ -654,6 +1093,16 @@
             "type": "string",
             "required": true,
             "description": "SWOT item ID (required)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team context"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org context"
           }
         },
         "type": "api",
@@ -661,40 +1110,27 @@
         "method": "DELETE"
       }
     ],
-    "system-config": [
-      {
-        "name": "get_system_config",
-        "description": "Get system configuration values",
-        "parameters": {},
-        "type": "api",
-        "endpoint": "/api/system-config",
-        "method": "GET"
-      },
-      {
-        "name": "update_system_config",
-        "description": "Update system configuration (admin only)",
-        "parameters": {
-          "key": {
-            "type": "string",
-            "required": true,
-            "description": "Configuration key"
-          },
-          "value": {
-            "type": "string",
-            "required": true,
-            "description": "Configuration value"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/system-config",
-        "method": "PUT"
-      }
-    ],
     "support": [
       {
         "name": "list_support_tickets",
         "description": "List support tickets for the current user",
-        "parameters": {},
+        "parameters": {
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by status (open, in_progress, resolved, closed)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by priority (low, medium, high, urgent)"
+          },
+          "category": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by category"
+          }
+        },
         "type": "api",
         "endpoint": "/api/support",
         "method": "GET"
@@ -712,6 +1148,16 @@
             "type": "string",
             "required": true,
             "description": "Ticket description"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Ticket priority (low, medium, high, urgent)"
+          },
+          "category": {
+            "type": "string",
+            "required": false,
+            "description": "Ticket category"
           }
         },
         "type": "api",
@@ -740,6 +1186,26 @@
             "type": "string",
             "required": true,
             "description": "Support ticket ID"
+          },
+          "subject": {
+            "type": "string",
+            "required": false,
+            "description": "Updated subject"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Updated description"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Updated status"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Updated priority"
           }
         },
         "type": "api",
@@ -759,6 +1225,11 @@
             "type": "string",
             "required": true,
             "description": "Reply content"
+          },
+          "is_internal": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether this is an internal admin note"
           }
         },
         "type": "api",
@@ -770,7 +1241,28 @@
       {
         "name": "get_settings",
         "description": "Get user/team/org settings",
-        "parameters": {},
+        "parameters": {
+          "context": {
+            "type": "string",
+            "required": false,
+            "description": "Context (user, team, org, system)"
+          },
+          "team_id": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team settings"
+          },
+          "org_id": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org settings"
+          },
+          "key": {
+            "type": "string",
+            "required": false,
+            "description": "Specific setting key to retrieve"
+          }
+        },
         "type": "api",
         "endpoint": "/api/settings",
         "method": "GET"
@@ -783,6 +1275,21 @@
             "type": "Object",
             "required": true,
             "description": "Settings object with key-value pairs"
+          },
+          "context": {
+            "type": "string",
+            "required": false,
+            "description": "Context (user, team, org)"
+          },
+          "team_id": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team settings"
+          },
+          "org_id": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org settings"
           }
         },
         "type": "api",
@@ -799,6 +1306,51 @@
             "type": "string",
             "required": true,
             "description": "Search query (required)"
+          },
+          "type": {
+            "type": "string",
+            "required": false,
+            "description": "Resource type to search ('tasks', 'projects', 'teams', or null for all)"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return (default: 20)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team-scoped search"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org-scoped search"
+          },
+          "advanced": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether to use advanced search with filters"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by status (for advanced search)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by priority (for advanced search)"
+          },
+          "dateFrom": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by date from (ISO string)"
+          },
+          "dateTo": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by date to (ISO string)"
           }
         },
         "type": "api",
@@ -810,7 +1362,38 @@
       {
         "name": "getProjects",
         "description": "Get list of projects with filtering and sorting",
-        "parameters": {},
+        "parameters": {
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by status (active, completed, archived)"
+          },
+          "orderBy": {
+            "type": "string",
+            "required": false,
+            "description": "Sort by field (created_at, updated_at, name)"
+          },
+          "direction": {
+            "type": "string",
+            "required": false,
+            "description": "Sort direction (asc, desc)"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org projects"
+          }
+        },
         "type": "api",
         "endpoint": "/api/projects",
         "method": "GET"
@@ -823,10 +1406,74 @@
             "type": "string",
             "required": true,
             "description": "Project name (required)"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Project description"
+          },
+          "color": {
+            "type": "string",
+            "required": false,
+            "description": "Project color (hex)"
+          },
+          "methodology": {
+            "type": "string",
+            "required": false,
+            "description": "Project methodology (board, waterfall, custom)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Project priority (low, medium, high, urgent)"
+          },
+          "dueDate": {
+            "type": "string",
+            "required": false,
+            "description": "Project due date (ISO string)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org projects"
           }
         },
         "type": "api",
         "endpoint": "/api/projects",
+        "method": "POST"
+      },
+      {
+        "name": "createProjectFromTemplate",
+        "description": "Create a new project from a predefined template with tasks and dependencies",
+        "parameters": {
+          "templateId": {
+            "type": "string",
+            "required": true,
+            "description": "Template identifier (web-app, mobile-app, ecommerce, marketing-campaign, etc.)"
+          },
+          "customizations": {
+            "type": "boolean",
+            "required": true,
+            "description": ".includePhases] - Whether to create project phases"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org projects"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/projects/from-template",
         "method": "POST"
       },
       {
@@ -837,6 +1484,16 @@
             "type": "string",
             "required": true,
             "description": "Project ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org projects"
           }
         },
         "type": "api",
@@ -851,6 +1508,56 @@
             "type": "string",
             "required": true,
             "description": "Project ID"
+          },
+          "name": {
+            "type": "string",
+            "required": false,
+            "description": "Project name"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Project description"
+          },
+          "slug": {
+            "type": "string",
+            "required": false,
+            "description": "Project slug"
+          },
+          "color": {
+            "type": "string",
+            "required": false,
+            "description": "Project color"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Project status (active, completed, archived)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Project priority (low, medium, high, urgent)"
+          },
+          "dueDate": {
+            "type": "string",
+            "required": false,
+            "description": "Project due date (ISO string)"
+          },
+          "methodology": {
+            "type": "string",
+            "required": false,
+            "description": "Project methodology"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org projects"
           }
         },
         "type": "api",
@@ -865,30 +1572,21 @@
             "type": "string",
             "required": true,
             "description": "Project ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org projects"
           }
         },
         "type": "api",
         "endpoint": "/api/projects/[id]",
         "method": "DELETE"
-      },
-      {
-        "name": "createProjectFromTemplate",
-        "description": "Create a new project from a predefined template with tasks and dependencies",
-        "parameters": {
-          "templateId": {
-            "type": "string",
-            "required": true,
-            "description": "Template identifier (web-app, mobile-app, ecommerce, marketing-campaign, etc.)"
-          },
-          "customizations": {
-            "type": "string",
-            "required": true,
-            "description": ".projectName - Custom project name"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/projects/from-template",
-        "method": "POST"
       },
       {
         "name": "getProjectTasks",
@@ -898,6 +1596,41 @@
             "type": "string",
             "required": true,
             "description": "Project ID (from URL path)"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by task status (pending, active, completed, archived)"
+          },
+          "priority": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by task priority (low, medium, high, urgent)"
+          },
+          "orderBy": {
+            "type": "string",
+            "required": false,
+            "description": "Sort by field (created_at, updated_at, title, due_date, priority)"
+          },
+          "direction": {
+            "type": "string",
+            "required": false,
+            "description": "Sort direction (asc, desc)"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org projects"
           }
         },
         "type": "api",
@@ -912,6 +1645,21 @@
             "type": "string",
             "required": true,
             "description": "Project ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team project"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org project"
+          },
+          "period": {
+            "type": "string",
+            "required": false,
+            "description": "Time period for analytics (week, month, quarter, year)"
           }
         },
         "type": "api",
@@ -919,11 +1667,571 @@
         "method": "GET"
       }
     ],
+    "system-config": [
+      {
+        "name": "get_system_config",
+        "description": "Get system configuration values",
+        "parameters": {
+          "key": {
+            "type": "string",
+            "required": false,
+            "description": "Specific config key to retrieve"
+          },
+          "category": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by config category"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/system-config",
+        "method": "GET"
+      },
+      {
+        "name": "update_system_config",
+        "description": "Update system configuration (admin only)",
+        "parameters": {
+          "key": {
+            "type": "string",
+            "required": true,
+            "description": "Configuration key"
+          },
+          "value": {
+            "type": "string",
+            "required": true,
+            "description": "Configuration value"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Configuration description"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/system-config",
+        "method": "PUT"
+      }
+    ],
+    "organizations": [
+      {
+        "name": "getOrganizations",
+        "description": "Get organizations for current user",
+        "parameters": {
+          "role": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by user role (owner, admin, member)"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Maximum number of organizations to return"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations",
+        "method": "GET"
+      },
+      {
+        "name": "createOrganization",
+        "description": "Create new organization",
+        "parameters": {
+          "name": {
+            "type": "string",
+            "required": true,
+            "description": "Organization name (required)"
+          },
+          "slug": {
+            "type": "string",
+            "required": false,
+            "description": "URL-friendly slug (auto-generated if not provided)"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Organization description"
+          },
+          "settings": {
+            "type": "Object",
+            "required": false,
+            "description": "Organization settings object"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations",
+        "method": "POST"
+      },
+      {
+        "name": "getOrganization",
+        "description": "Get organization by ID with membership info",
+        "parameters": {
+          "orgId": {
+            "type": "string",
+            "required": true,
+            "description": "Organization ID (from URL path)"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations/[id]",
+        "method": "GET"
+      },
+      {
+        "name": "updateOrganization",
+        "description": "Update organization details",
+        "parameters": {
+          "orgId": {
+            "type": "string",
+            "required": true,
+            "description": "Organization ID (from URL path)"
+          },
+          "name": {
+            "type": "string",
+            "required": false,
+            "description": "Updated organization name"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Updated description"
+          },
+          "settings": {
+            "type": "Object",
+            "required": false,
+            "description": "Updated settings object"
+          },
+          "is_active": {
+            "type": "boolean",
+            "required": false,
+            "description": "Active status"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations/[id]",
+        "method": "PUT"
+      },
+      {
+        "name": "deleteOrganization",
+        "description": "Delete organization (soft delete)",
+        "parameters": {
+          "orgId": {
+            "type": "string",
+            "required": true,
+            "description": "Organization ID (from URL path)"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations/[id]",
+        "method": "DELETE"
+      },
+      {
+        "name": "getOrganizationMembers",
+        "description": "Get organization members list",
+        "parameters": {
+          "orgId": {
+            "type": "string",
+            "required": true,
+            "description": "Organization ID (from URL path)"
+          },
+          "role": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by role (owner, admin, member)"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Maximum number of members to return"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations/[id]/members",
+        "method": "GET"
+      },
+      {
+        "name": "addOrganizationMember",
+        "description": "Add member to organization",
+        "parameters": {
+          "orgId": {
+            "type": "string",
+            "required": true,
+            "description": "Organization ID (from URL path)"
+          },
+          "userId": {
+            "type": "string",
+            "required": true,
+            "description": "User ID to add as member (required)"
+          },
+          "role": {
+            "type": "string",
+            "required": false,
+            "description": "Member role (owner, admin, member) - defaults to member"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations/[id]/members",
+        "method": "POST"
+      },
+      {
+        "name": "getOrganizationMember",
+        "description": "Get specific organization member details",
+        "parameters": {
+          "orgId": {
+            "type": "string",
+            "required": true,
+            "description": "Organization ID (from URL path)"
+          },
+          "userId": {
+            "type": "string",
+            "required": true,
+            "description": "User ID (from URL path)"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations/[id]/members/[userId]",
+        "method": "GET"
+      },
+      {
+        "name": "updateOrganizationMember",
+        "description": "Update organization member role or permissions",
+        "parameters": {
+          "orgId": {
+            "type": "string",
+            "required": true,
+            "description": "Organization ID (from URL path)"
+          },
+          "userId": {
+            "type": "string",
+            "required": true,
+            "description": "User ID (from URL path)"
+          },
+          "role": {
+            "type": "string",
+            "required": false,
+            "description": "Updated role (owner, admin, member)"
+          },
+          "permissions": {
+            "type": "Object",
+            "required": false,
+            "description": "Updated permissions object"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations/[id]/members/[userId]",
+        "method": "PUT"
+      },
+      {
+        "name": "removeOrganizationMember",
+        "description": "Remove member from organization",
+        "parameters": {
+          "orgId": {
+            "type": "string",
+            "required": true,
+            "description": "Organization ID (from URL path)"
+          },
+          "userId": {
+            "type": "string",
+            "required": true,
+            "description": "User ID (from URL path)"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/organizations/[id]/members/[userId]",
+        "method": "DELETE"
+      }
+    ],
+    "templates": [
+      {
+        "name": "browse_configuration_templates",
+        "description": "Browse available configuration templates by type with filtering options",
+        "parameters": {
+          "type": {
+            "type": "string",
+            "required": true,
+            "description": "Template type (board_config, waterfall_config, notification_config, etc.)"
+          },
+          "category": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by category (system, user, ai_generated, shared)"
+          },
+          "includeUsage": {
+            "type": "boolean",
+            "required": true,
+            "description": "=false] - Include usage statistics in response"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Maximum number of templates to return"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates",
+        "method": "GET"
+      },
+      {
+        "name": "create_configuration_template",
+        "description": "Create a new configuration template from current project settings",
+        "parameters": {
+          "name": {
+            "type": "string",
+            "required": true,
+            "description": "Template name (e.g., \"Marketing Kanban\", \"Dev Team Scrum\")"
+          },
+          "type": {
+            "type": "string",
+            "required": true,
+            "description": "Template type (board_config, waterfall_config, notification_config, etc.)"
+          },
+          "config_json": {
+            "type": "Object",
+            "required": true,
+            "description": "JSON configuration object containing workflow settings"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Optional description explaining template purpose"
+          },
+          "category": {
+            "type": "string",
+            "required": true,
+            "description": "=user] - Template category (user, ai_generated, shared)"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates",
+        "method": "POST"
+      },
+      {
+        "name": "preview_template_impact",
+        "description": "Preview the impact of applying a template to a project before confirmation",
+        "parameters": {
+          "templateId": {
+            "type": "string",
+            "required": true,
+            "description": "Template ID (UUID) to preview"
+          },
+          "projectId": {
+            "type": "string",
+            "required": true,
+            "description": "Target project ID (UUID)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team context ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization context ID for org projects"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates/preview-impact",
+        "method": "GET"
+      },
+      {
+        "name": "get_popular_templates",
+        "description": "Get most-used configuration templates by type for template discovery",
+        "parameters": {
+          "type": {
+            "type": "string",
+            "required": true,
+            "description": "Template type (board_config, waterfall_config, etc.)"
+          },
+          "limit": {
+            "type": "number",
+            "required": true,
+            "description": "=10] - Maximum number of popular templates to return"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates/popular",
+        "method": "GET"
+      },
+      {
+        "name": "apply_template_to_project",
+        "description": "Apply a configuration template to a project with safety controls",
+        "parameters": {
+          "templateId": {
+            "type": "string",
+            "required": true,
+            "description": "Template ID (UUID) to apply"
+          },
+          "projectId": {
+            "type": "string",
+            "required": true,
+            "description": "Target project ID (UUID)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team context ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization context ID for org projects"
+          },
+          "safeOnly": {
+            "type": "boolean",
+            "required": true,
+            "description": "=false] - Only apply safe changes (UI/display settings), ignore breaking changes"
+          },
+          "forceApply": {
+            "type": "boolean",
+            "required": true,
+            "description": "=false] - Apply all changes including breaking ones (requires statusMapping if tasks affected)"
+          },
+          "statusMapping": {
+            "type": "Object",
+            "required": false,
+            "description": "Map old task statuses to new ones (e.g., {\"old_status\": \"new_status\"})"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates/apply",
+        "method": "GET"
+      },
+      {
+        "name": "get_configuration_template",
+        "description": "Get detailed information about a specific configuration template",
+        "parameters": {
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Template ID (UUID)"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates/[id]",
+        "method": "GET"
+      },
+      {
+        "name": "update_configuration_template",
+        "description": "Update an existing configuration template (creator only)",
+        "parameters": {
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Template ID (UUID)"
+          },
+          "name": {
+            "type": "string",
+            "required": false,
+            "description": "Updated template name"
+          },
+          "config_json": {
+            "type": "Object",
+            "required": false,
+            "description": "Updated JSON configuration object"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Updated description"
+          },
+          "category": {
+            "type": "string",
+            "required": false,
+            "description": "Updated category"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates/[id]",
+        "method": "PUT"
+      },
+      {
+        "name": "delete_configuration_template",
+        "description": "Delete a configuration template (creator only)",
+        "parameters": {
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Template ID (UUID)"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates/[id]",
+        "method": "DELETE"
+      },
+      {
+        "name": "clone_configuration_template",
+        "description": "Create a copy of an existing template with optional modifications",
+        "parameters": {
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Source template ID (UUID)"
+          },
+          "newName": {
+            "type": "string",
+            "required": false,
+            "description": "Name for cloned template (defaults to \"OriginalName (Copy)\")"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates/[id]",
+        "method": "GET"
+      },
+      {
+        "name": "reset_project_to_template",
+        "description": "Reset project configuration to a system template (tada-hybrid, kanban, scrum)",
+        "parameters": {
+          "templateName": {
+            "type": "string",
+            "required": true,
+            "description": "System template name (tada-hybrid, kanban, scrum, simple)"
+          },
+          "projectId": {
+            "type": "string",
+            "required": true,
+            "description": "Target project ID (UUID)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team context ID for team projects"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization context ID for org projects"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/templates/reset/[templateName]",
+        "method": "GET"
+      }
+    ],
     "notifications": [
       {
         "name": "getUserNotifications",
         "description": "Get notifications for authenticated user",
-        "parameters": {},
+        "parameters": {
+          "unread": {
+            "type": "boolean",
+            "required": false,
+            "description": "Filter to unread notifications only"
+          },
+          "type": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by notification type"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return (default: 50)"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org notifications"
+          }
+        },
         "type": "api",
         "endpoint": "/api/notifications",
         "method": "GET"
@@ -946,6 +2254,36 @@
             "type": "string",
             "required": true,
             "description": "Notification content (required)"
+          },
+          "notification_type": {
+            "type": "string",
+            "required": false,
+            "description": "Notification type (info, warning, error, success)"
+          },
+          "sender_user_id": {
+            "type": "string",
+            "required": false,
+            "description": "Sender user ID"
+          },
+          "resource_type": {
+            "type": "string",
+            "required": false,
+            "description": "Related resource type"
+          },
+          "resource_id": {
+            "type": "string",
+            "required": false,
+            "description": "Related resource ID"
+          },
+          "action_url": {
+            "type": "string",
+            "required": false,
+            "description": "Action URL for notification"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org notifications"
           }
         },
         "type": "api",
@@ -960,6 +2298,11 @@
             "type": "string",
             "required": true,
             "description": "Notification ID"
+          },
+          "read": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether to mark as read (default: true)"
           }
         },
         "type": "api",
@@ -995,6 +2338,26 @@
             "type": "string",
             "required": true,
             "description": "Resource ID"
+          },
+          "note_type": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by note type (update, change, etc)"
+          },
+          "context": {
+            "type": "string",
+            "required": false,
+            "description": "Context (user, team, org)"
+          },
+          "team_id": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team context"
+          },
+          "org_id": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org context"
           }
         },
         "type": "api",
@@ -1019,6 +2382,31 @@
             "type": "string",
             "required": true,
             "description": "Note content"
+          },
+          "note_type": {
+            "type": "string",
+            "required": false,
+            "description": "Note type (update, change, etc)"
+          },
+          "metadata": {
+            "type": "Object",
+            "required": false,
+            "description": "Optional metadata (old_value, new_value for changes)"
+          },
+          "context": {
+            "type": "string",
+            "required": false,
+            "description": "Context (user, team, org)"
+          },
+          "team_id": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team context"
+          },
+          "org_id": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org context"
           }
         },
         "type": "api",
@@ -1035,6 +2423,26 @@
             "type": "File",
             "required": true,
             "description": "The file to upload (required)"
+          },
+          "resourceType": {
+            "type": "string",
+            "required": false,
+            "description": "Resource type ('task' or 'project')"
+          },
+          "resourceId": {
+            "type": "string",
+            "required": false,
+            "description": "Resource ID to attach file to"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team files"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org files"
           }
         },
         "type": "api",
@@ -1044,7 +2452,43 @@
       {
         "name": "getFiles",
         "description": "Get files for a resource or user",
-        "parameters": {},
+        "parameters": {
+          "resourceType": {
+            "type": "string",
+            "required": false,
+            "description": "Resource type ('task' or 'project')"
+          },
+          "resourceId": {
+            "type": "string",
+            "required": false,
+            "description": "Resource ID to get files for"
+          },
+          "todoId": {
+            "type": "string",
+            "required": false,
+            "description": "Legacy support for task ID"
+          },
+          "projectId": {
+            "type": "string",
+            "required": false,
+            "description": "Legacy support for project ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team files"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org files"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return"
+          }
+        },
         "type": "api",
         "endpoint": "/api/files",
         "method": "GET"
@@ -1057,6 +2501,16 @@
             "type": "string",
             "required": true,
             "description": "File ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team files"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org files"
           }
         },
         "type": "api",
@@ -1071,6 +2525,16 @@
             "type": "string",
             "required": true,
             "description": "File ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team files"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org files"
           }
         },
         "type": "api",
@@ -1092,6 +2556,21 @@
             "type": "string",
             "required": true,
             "description": "Resource ID"
+          },
+          "context": {
+            "type": "string",
+            "required": false,
+            "description": "Context (user, team, org)"
+          },
+          "team_id": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team context"
+          },
+          "org_id": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org context"
           }
         },
         "type": "api",
@@ -1116,6 +2595,26 @@
             "type": "string",
             "required": true,
             "description": "Comment content"
+          },
+          "parent_comment_id": {
+            "type": "string",
+            "required": false,
+            "description": "Parent comment ID for threading"
+          },
+          "context": {
+            "type": "string",
+            "required": false,
+            "description": "Context (user, team, org)"
+          },
+          "team_id": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team context"
+          },
+          "org_id": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org context"
           }
         },
         "type": "api",
@@ -1174,7 +2673,38 @@
       {
         "name": "getClipboardItems",
         "description": "Get all clipboard items for user with filtering options",
-        "parameters": {},
+        "parameters": {
+          "q": {
+            "type": "string",
+            "required": false,
+            "description": "Search query to filter items"
+          },
+          "type": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by content type (text, url, code, etc)"
+          },
+          "favorites": {
+            "type": "string",
+            "required": false,
+            "description": "Set to 'true' to get only favorite items"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return (default: 50)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team clipboard"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org clipboard"
+          }
+        },
         "type": "api",
         "endpoint": "/api/clipboard",
         "method": "GET"
@@ -1192,6 +2722,26 @@
             "type": "string",
             "required": true,
             "description": "Content to store (required)"
+          },
+          "contentType": {
+            "type": "string",
+            "required": false,
+            "description": "Content type (text, url, code) - auto-detected if not provided"
+          },
+          "tags": {
+            "type": "string[]",
+            "required": false,
+            "description": "Array of tags for organization"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team clipboard"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org clipboard"
           }
         },
         "type": "api",
@@ -1206,6 +2756,16 @@
             "type": "string",
             "required": true,
             "description": "Clipboard item ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team clipboard"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org clipboard"
           }
         },
         "type": "api",
@@ -1220,6 +2780,41 @@
             "type": "string",
             "required": true,
             "description": "Clipboard item ID"
+          },
+          "title": {
+            "type": "string",
+            "required": false,
+            "description": "Updated title"
+          },
+          "content": {
+            "type": "string",
+            "required": false,
+            "description": "Updated content"
+          },
+          "contentType": {
+            "type": "string",
+            "required": false,
+            "description": "Updated content type"
+          },
+          "tags": {
+            "type": "string[]",
+            "required": false,
+            "description": "Updated tags array"
+          },
+          "isFavorite": {
+            "type": "boolean",
+            "required": false,
+            "description": "Updated favorite status"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team clipboard"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org clipboard"
           }
         },
         "type": "api",
@@ -1234,6 +2829,16 @@
             "type": "string",
             "required": true,
             "description": "Clipboard item ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team clipboard"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org clipboard"
           }
         },
         "type": "api",
@@ -1248,6 +2853,16 @@
             "type": "string",
             "required": true,
             "description": "Clipboard item ID"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team clipboard"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org clipboard"
           }
         },
         "type": "api",
@@ -1259,7 +2874,23 @@
       {
         "name": "list_categories",
         "description": "List all categories in the current context",
-        "parameters": {},
+        "parameters": {
+          "context": {
+            "type": "string",
+            "required": false,
+            "description": "Context (user, team, org)"
+          },
+          "team_id": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team context"
+          },
+          "org_id": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org context"
+          }
+        },
         "type": "api",
         "endpoint": "/api/categories",
         "method": "GET"
@@ -1272,6 +2903,31 @@
             "type": "string",
             "required": true,
             "description": "Category name"
+          },
+          "color": {
+            "type": "string",
+            "required": false,
+            "description": "Category color (hex code)"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Category description"
+          },
+          "context": {
+            "type": "string",
+            "required": false,
+            "description": "Context (user, team, org)"
+          },
+          "team_id": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team context"
+          },
+          "org_id": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org context"
           }
         },
         "type": "api",
@@ -1300,6 +2956,21 @@
             "type": "string",
             "required": true,
             "description": "Category ID"
+          },
+          "name": {
+            "type": "string",
+            "required": false,
+            "description": "Updated category name"
+          },
+          "color": {
+            "type": "string",
+            "required": false,
+            "description": "Updated category color"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Updated category description"
           }
         },
         "type": "api",
@@ -1330,6 +3001,21 @@
             "type": "string",
             "required": true,
             "description": "Time period for analytics (day, week, month, quarter, year)"
+          },
+          "context": {
+            "type": "string",
+            "required": false,
+            "description": "Analytics context (user, team, org)"
+          },
+          "team_id": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team analytics"
+          },
+          "org_id": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org analytics"
           }
         },
         "type": "api",
@@ -1337,170 +3023,189 @@
         "method": "GET"
       }
     ],
+    "ai-conversations": [
+      {
+        "name": "getAIConversations",
+        "description": "Get list of AI assistant conversations",
+        "parameters": {
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by status (active, archived, completed)"
+          },
+          "orderBy": {
+            "type": "string",
+            "required": false,
+            "description": "Sort by field (created_at, updated_at, name)"
+          },
+          "direction": {
+            "type": "string",
+            "required": false,
+            "description": "Sort direction (asc, desc)"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/ai-conversations",
+        "method": "GET"
+      },
+      {
+        "name": "createAIConversation",
+        "description": "Create or save new AI assistant conversation",
+        "parameters": {
+          "name": {
+            "type": "string",
+            "required": false,
+            "description": "Conversation name"
+          },
+          "conversation_history": {
+            "type": "Array",
+            "required": true,
+            "description": "Array of conversation messages"
+          },
+          "tool_count": {
+            "type": "number",
+            "required": false,
+            "description": "Number of tools available"
+          },
+          "token_usage": {
+            "type": "Object",
+            "required": false,
+            "description": "Token usage statistics"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/ai-conversations",
+        "method": "POST"
+      },
+      {
+        "name": "getAIConversationStats",
+        "description": "Get AI conversation statistics and analytics",
+        "parameters": {},
+        "type": "api",
+        "endpoint": "/api/ai-conversations/stats",
+        "method": "GET"
+      },
+      {
+        "name": "getAIConversation",
+        "description": "Get a specific AI conversation by ID with full conversation history",
+        "parameters": {
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Conversation ID"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/ai-conversations/[id]",
+        "method": "GET"
+      },
+      {
+        "name": "updateAIConversation",
+        "description": "Update AI conversation (append messages, change name, etc.)",
+        "parameters": {
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Conversation ID"
+          },
+          "name": {
+            "type": "string",
+            "required": false,
+            "description": "Conversation name"
+          },
+          "conversation_history": {
+            "type": "Array",
+            "required": false,
+            "description": "Updated conversation history"
+          },
+          "tool_count": {
+            "type": "number",
+            "required": false,
+            "description": "Updated tool count"
+          },
+          "token_usage": {
+            "type": "Object",
+            "required": false,
+            "description": "Updated token usage statistics"
+          },
+          "status": {
+            "type": "string",
+            "required": false,
+            "description": "Conversation status (active, archived, completed)"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/ai-conversations/[id]",
+        "method": "PUT"
+      },
+      {
+        "name": "deleteAIConversation",
+        "description": "Delete AI conversation permanently",
+        "parameters": {
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Conversation ID"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/ai-conversations/[id]",
+        "method": "DELETE"
+      },
+      {
+        "name": "archiveAIConversation",
+        "description": "Archive AI conversation (soft delete)",
+        "parameters": {
+          "id": {
+            "type": "string",
+            "required": true,
+            "description": "Conversation ID"
+          }
+        },
+        "type": "api",
+        "endpoint": "/api/ai-conversations/[id]/archive",
+        "method": "GET"
+      }
+    ],
     "activities": [
       {
         "name": "getActivities",
         "description": "Get activities for user, team, or organization",
-        "parameters": {},
+        "parameters": {
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team activities"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org activities"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return (default: 50)"
+          },
+          "actionType": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by action type (created, updated, deleted, etc.)"
+          },
+          "resourceType": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by resource type (project, task, etc.)"
+          }
+        },
         "type": "api",
         "endpoint": "/api/activities",
         "method": "GET"
-      }
-    ],
-    "organizations": [
-      {
-        "name": "getOrganizations",
-        "description": "Get organizations for current user",
-        "parameters": {},
-        "type": "api",
-        "endpoint": "/api/organizations",
-        "method": "GET"
-      },
-      {
-        "name": "createOrganization",
-        "description": "Create new organization",
-        "parameters": {
-          "name": {
-            "type": "string",
-            "required": true,
-            "description": "Organization name (required)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/organizations",
-        "method": "POST"
-      },
-      {
-        "name": "getOrganization",
-        "description": "Get organization by ID with membership info",
-        "parameters": {
-          "orgId": {
-            "type": "string",
-            "required": true,
-            "description": "Organization ID (from URL path)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/organizations/[id]",
-        "method": "GET"
-      },
-      {
-        "name": "updateOrganization",
-        "description": "Update organization details",
-        "parameters": {
-          "orgId": {
-            "type": "string",
-            "required": true,
-            "description": "Organization ID (from URL path)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/organizations/[id]",
-        "method": "PUT"
-      },
-      {
-        "name": "deleteOrganization",
-        "description": "Delete organization (soft delete)",
-        "parameters": {
-          "orgId": {
-            "type": "string",
-            "required": true,
-            "description": "Organization ID (from URL path)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/organizations/[id]",
-        "method": "DELETE"
-      },
-      {
-        "name": "getOrganizationMembers",
-        "description": "Get organization members list",
-        "parameters": {
-          "orgId": {
-            "type": "string",
-            "required": true,
-            "description": "Organization ID (from URL path)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/organizations/[id]/members",
-        "method": "GET"
-      },
-      {
-        "name": "addOrganizationMember",
-        "description": "Add member to organization",
-        "parameters": {
-          "orgId": {
-            "type": "string",
-            "required": true,
-            "description": "Organization ID (from URL path)"
-          },
-          "userId": {
-            "type": "string",
-            "required": true,
-            "description": "User ID to add as member (required)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/organizations/[id]/members",
-        "method": "POST"
-      },
-      {
-        "name": "getOrganizationMember",
-        "description": "Get specific organization member details",
-        "parameters": {
-          "orgId": {
-            "type": "string",
-            "required": true,
-            "description": "Organization ID (from URL path)"
-          },
-          "userId": {
-            "type": "string",
-            "required": true,
-            "description": "User ID (from URL path)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/organizations/[id]/members/[userId]",
-        "method": "GET"
-      },
-      {
-        "name": "updateOrganizationMember",
-        "description": "Update organization member role or permissions",
-        "parameters": {
-          "orgId": {
-            "type": "string",
-            "required": true,
-            "description": "Organization ID (from URL path)"
-          },
-          "userId": {
-            "type": "string",
-            "required": true,
-            "description": "User ID (from URL path)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/organizations/[id]/members/[userId]",
-        "method": "PUT"
-      },
-      {
-        "name": "removeOrganizationMember",
-        "description": "Remove member from organization",
-        "parameters": {
-          "orgId": {
-            "type": "string",
-            "required": true,
-            "description": "Organization ID (from URL path)"
-          },
-          "userId": {
-            "type": "string",
-            "required": true,
-            "description": "User ID (from URL path)"
-          }
-        },
-        "type": "api",
-        "endpoint": "/api/organizations/[id]/members/[userId]",
-        "method": "DELETE"
       }
     ],
     "messages": [
@@ -1633,7 +3338,18 @@
       {
         "name": "getChatChannels",
         "description": "Get chat channels for team or organization",
-        "parameters": {},
+        "parameters": {
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team chat channels"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org chat channels"
+          }
+        },
         "type": "api",
         "endpoint": "/api/chat/channels",
         "method": "GET"
@@ -1646,6 +3362,26 @@
             "type": "string",
             "required": true,
             "description": "Channel name (required)"
+          },
+          "description": {
+            "type": "string",
+            "required": false,
+            "description": "Channel description"
+          },
+          "isPrivate": {
+            "type": "boolean",
+            "required": false,
+            "description": "Whether channel is private"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team channels"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org channels"
           }
         },
         "type": "api",
@@ -1665,6 +3401,16 @@
             "type": "string",
             "required": true,
             "description": "Updated message content (required)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team messages"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org messages"
           }
         },
         "type": "api",
@@ -1679,6 +3425,16 @@
             "type": "string",
             "required": true,
             "description": "Message ID (from URL path)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team messages"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org messages"
           }
         },
         "type": "api",
@@ -1693,6 +3449,26 @@
             "type": "string",
             "required": true,
             "description": "Channel ID (from URL path)"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team channels"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org channels"
+          },
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Message limit (default 50)"
+          },
+          "offset": {
+            "type": "number",
+            "required": false,
+            "description": "Message offset for pagination"
           }
         },
         "type": "api",
@@ -1712,6 +3488,21 @@
             "type": "string",
             "required": true,
             "description": "Message content (required)"
+          },
+          "replyToMessageId": {
+            "type": "string",
+            "required": false,
+            "description": "ID of message being replied to"
+          },
+          "teamId": {
+            "type": "string",
+            "required": false,
+            "description": "Team ID for team channels"
+          },
+          "orgId": {
+            "type": "string",
+            "required": false,
+            "description": "Organization ID for org channels"
           }
         },
         "type": "api",
@@ -1759,6 +3550,26 @@
             "type": "string",
             "required": true,
             "description": "Project/task description (required)"
+          },
+          "taskType": {
+            "type": "string",
+            "required": false,
+            "description": "Type of task (feature, bug-fix, project, etc)"
+          },
+          "complexity": {
+            "type": "string",
+            "required": false,
+            "description": "Complexity level (low, medium, high, very-high)"
+          },
+          "prompt": {
+            "type": "string",
+            "required": false,
+            "description": "Custom AI prompt"
+          },
+          "similarTasks": {
+            "type": "string[]",
+            "required": false,
+            "description": "Array of similar task descriptions"
           }
         },
         "type": "api",
@@ -1770,7 +3581,28 @@
       {
         "name": "getAllUsers",
         "description": "Get all users in the system (admin only)",
-        "parameters": {},
+        "parameters": {
+          "limit": {
+            "type": "number",
+            "required": false,
+            "description": "Max results to return"
+          },
+          "role": {
+            "type": "string",
+            "required": false,
+            "description": "Filter by user role"
+          },
+          "orderBy": {
+            "type": "string",
+            "required": false,
+            "description": "Sort by field (created_at, name, email)"
+          },
+          "direction": {
+            "type": "string",
+            "required": false,
+            "description": "Sort direction (asc, desc)"
+          }
+        },
         "type": "api",
         "endpoint": "/api/admin/users",
         "method": "GET"
@@ -1788,6 +3620,16 @@
             "type": "string",
             "required": true,
             "description": "User email (required)"
+          },
+          "role": {
+            "type": "string",
+            "required": false,
+            "description": "User role (user, admin) - default: user"
+          },
+          "password": {
+            "type": "string",
+            "required": false,
+            "description": "User password (if not provided, temporary password generated)"
           }
         },
         "type": "api",
@@ -1802,6 +3644,31 @@
             "type": "string",
             "required": true,
             "description": "User ID to update"
+          },
+          "name": {
+            "type": "string",
+            "required": false,
+            "description": "Updated name"
+          },
+          "email": {
+            "type": "string",
+            "required": false,
+            "description": "Updated email"
+          },
+          "role": {
+            "type": "string",
+            "required": false,
+            "description": "Updated role (user, admin)"
+          },
+          "hourlyRate": {
+            "type": "number",
+            "required": false,
+            "description": "Updated hourly rate"
+          },
+          "timezone": {
+            "type": "string",
+            "required": false,
+            "description": "Updated timezone"
           }
         },
         "type": "api",
@@ -2055,12 +3922,12 @@
       "params": []
     },
     {
-      "path": "/clipboard",
+      "path": "/dashboard",
       "dynamic": false,
       "params": []
     },
     {
-      "path": "/dashboard",
+      "path": "/clipboard",
       "dynamic": false,
       "params": []
     },
@@ -2075,16 +3942,16 @@
       "params": []
     },
     {
+      "path": "/projects/gantt",
+      "dynamic": false,
+      "params": []
+    },
+    {
       "path": "/projects/[id]",
       "dynamic": true,
       "params": [
         "id"
       ]
-    },
-    {
-      "path": "/projects/gantt",
-      "dynamic": false,
-      "params": []
     },
     {
       "path": "/legal/terms",

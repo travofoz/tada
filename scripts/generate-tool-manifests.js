@@ -4,6 +4,10 @@ const fs = require('fs');
 const path = require('path');
 const { glob } = require('glob');
 
+// AI Worker configuration
+const AI_WORKER_URL = 'https://simple-ai.travis-522.workers.dev';
+const AI_WORKER_AUTH = 'bearer tada-ai-2024';
+
 /**
  * Build-time Tool Manifest Generator
  * 
@@ -58,10 +62,15 @@ async function generateAPIToolsManifest() {
     }
   }
   
+  // Generate AI-powered category descriptions
+  console.log('🤖 Generating AI-powered category descriptions...');
+  const enrichedCategories = await enrichCategoriesWithAI(apiTools);
+  
   const manifest = {
     generated: new Date().toISOString(),
     total_tools: Object.values(apiTools).flat().length,
     categories: Object.keys(apiTools),
+    category_descriptions: enrichedCategories,
     tools: apiTools
   };
   
@@ -72,6 +81,140 @@ async function generateAPIToolsManifest() {
   
   console.log(`✅ Generated ${manifest.total_tools} API tools across ${manifest.categories.length} categories`);
   return manifest;
+}
+
+/**
+ * Generate AI-powered category descriptions using Cloudflare Worker (single batch request)
+ */
+async function enrichCategoriesWithAI(apiTools) {
+  try {
+    console.log(`🤖 Generating descriptions for all ${Object.keys(apiTools).length} categories in single request...`);
+    
+    // Prepare all categories for batch processing
+    const categorySummaries = Object.entries(apiTools).map(([category, tools]) => {
+      const toolSummary = tools.map(tool => ({
+        name: tool.name,
+        description: tool.description,
+        parameters: tool.parameters?.map(p => `${p.name}: ${p.type}`)?.join(', ') || 'none'
+      }));
+      
+      return {
+        category,
+        tool_count: tools.length,
+        tools: toolSummary
+      };
+    });
+
+    const prompt = `You are a technical writer creating API documentation for Mistral AI models to understand tool usage.
+
+CONTEXT: Write tool category descriptions for an AI assistant (Mistral) that needs to know exactly when to call which API endpoints. Be direct and factual.
+
+TASK: Write a single, precise sentence for each category describing the API functionality:
+1. Start with the HTTP operation type (GET/POST/PUT/DELETE endpoints)
+2. State the data entity being operated on
+3. Include key parameters or filters where relevant
+4. Use documentation terminology, not marketing language
+
+TECHNICAL WRITING EXAMPLES:
+- "CRUD endpoints for project entities with filtering by status, owner, and date parameters."
+- "GET and POST endpoints for retrieving user notifications and creating new notification records."
+- "Authentication endpoints for user registration, login validation, and session management."
+
+CATEGORIES TO DESCRIBE:
+${categorySummaries.map(cat => `
+CATEGORY: "${cat.category}" (${cat.tool_count} tools)
+TOOLS: ${cat.tools.map(t => `${t.name}: ${t.description}`).join(' | ')}
+`).join('\n')}
+
+RESPONSE FORMAT: Return a JSON object with category names as keys and descriptions as values. Example:
+{
+  "projects": "Project management tools for creating, updating, and organizing projects...",
+  "tasks": "Task management tools that handle task creation, assignment...",
+  "teams": "Team collaboration tools for managing team members..."
+}
+
+IMPORTANT: Return only valid JSON, no extra text or formatting.`;
+
+    const response = await fetch(AI_WORKER_URL, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': AI_WORKER_AUTH
+      },
+      body: JSON.stringify({
+        model: '@cf/openai/gpt-oss-120b',
+        input: prompt,
+        reasoning: {
+          effort: "medium",
+          summary: "concise"
+        }
+      })
+    });
+
+    if (!response.ok) {
+      console.warn(`AI batch request failed: ${response.status}`);
+      return generateFallbackDescriptions(apiTools);
+    }
+
+    const result = await response.json();
+    
+    // Handle gpt-oss-120b response format
+    let aiResponse = '{}';
+    if (result.response && result.response.output) {
+      // Find the assistant message in output array
+      const assistantMsg = result.response.output.find(output => output.role === 'assistant');
+      if (assistantMsg && assistantMsg.content && assistantMsg.content[0]) {
+        aiResponse = assistantMsg.content[0].text || '{}';
+      }
+    } else if (result.response?.response) {
+      aiResponse = result.response.response;
+    } else if (result.response) {
+      aiResponse = result.response;
+    }
+    
+    try {
+      // Try to parse JSON response
+      const aiDescriptions = JSON.parse(aiResponse);
+      const enrichedCategories = {};
+      
+      Object.entries(apiTools).forEach(([category, tools]) => {
+        enrichedCategories[category] = {
+          description: aiDescriptions[category] || `${category.charAt(0).toUpperCase() + category.slice(1)} tools for project management`,
+          generated_by: aiDescriptions[category] ? 'gpt-oss-120b' : 'fallback',
+          tool_count: tools.length,
+          tools_summary: tools.map(t => t.name)
+        };
+      });
+      
+      console.log(`✅ Generated descriptions for ${Object.keys(aiDescriptions).length}/${Object.keys(apiTools).length} categories`);
+      return enrichedCategories;
+      
+    } catch (parseError) {
+      console.warn('Failed to parse AI JSON response:', parseError.message);
+      console.log('Raw AI response:', aiResponse);
+      return generateFallbackDescriptions(apiTools);
+    }
+    
+  } catch (error) {
+    console.warn('Error in batch AI generation:', error.message);
+    return generateFallbackDescriptions(apiTools);
+  }
+}
+
+/**
+ * Generate fallback descriptions when AI fails
+ */
+function generateFallbackDescriptions(apiTools) {
+  const enrichedCategories = {};
+  Object.entries(apiTools).forEach(([category, tools]) => {
+    enrichedCategories[category] = {
+      description: `${category.charAt(0).toUpperCase() + category.slice(1)} tools for project management`,
+      generated_by: 'fallback',
+      tool_count: tools.length,
+      tools_summary: tools.map(t => t.name)
+    };
+  });
+  return enrichedCategories;
 }
 
 /**
@@ -476,16 +619,19 @@ function extractDocValue(docBlock, key) {
 
 function extractDocParams(docBlock) {
   const params = [];
-  const paramRegex = /\*\s*@param\s+\{([^}]+)\}\s+(\w+)\s*-?\s*(.*)/g;
+  // Updated regex to capture optional parameters with [brackets]
+  const paramRegex = /\*\s*@param\s+\{([^}]+)\}\s+\[?(\w+)\]?\s*-?\s*(.*)/g;
   
   let match;
   while ((match = paramRegex.exec(docBlock)) !== null) {
-    const [, type, name, description] = match;
+    const [fullMatch, type, name, description] = match;
+    const isOptional = fullMatch.includes(`[${name}]`);
+    
     params.push({
       name,
       type,
       description: description.trim(),
-      required: !type.includes('?') && !name.includes('?')
+      required: !isOptional && !type.includes('?')
     });
   }
   

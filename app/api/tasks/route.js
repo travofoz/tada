@@ -35,7 +35,7 @@ export async function GET(request) {
       limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')) : null
     };
 
-    const tasks = await taskService.getTasks(session.user.id, options);
+    const tasks = await taskService.getTasks(session.user.id, options.projectId, options);
     return NextResponse.json({ tasks, total: tasks.length });
 
   } catch (error) {

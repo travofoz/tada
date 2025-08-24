@@ -17,7 +17,7 @@ export async function GET(request, { params }) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    const { category } = params
+    const { category } = await params
     
     // Load AI tool registry
     const registryPath = path.join(process.cwd(), 'public', 'manifests', 'ai-tool-registry.json')

@@ -13,7 +13,7 @@ export function AIAssistantChat({ isOpen, onClose }) {
   const [input, setInput] = useState('')
   const [messages, setMessages] = useState([])
   const [loading, setLoading] = useState(false)
-  const [tools, setTools] = useState([])
+  const [availableTools, setAvailableTools] = useState([])
   const router = useRouter()
   const { data: session } = useSession()
   const messagesEndRef = useRef(null)
@@ -52,21 +52,28 @@ export function AIAssistantChat({ isOpen, onClose }) {
             
             // Add the discovered tools to availableTools for next AI call
             if (result.tools) {
-              result.tools.forEach(tool => {
-                availableTools.push({
-                  name: tool.name,
-                  description: tool.description,
-                  parameters: tool.parameters || {},
-                  implementation: async (params) => {
-                    const apiResponse = await fetch(tool.endpoint, {
-                      method: tool.method || 'GET',
-                      headers: { 'Content-Type': 'application/json' },
-                      body: tool.method !== 'GET' ? JSON.stringify(params) : undefined
-                    })
-                    return apiResponse.json()
-                  }
-                })
+              const newTools = result.tools.map(tool => ({
+                name: tool.name,
+                description: tool.description,
+                parameters: tool.parameters || {},
+                implementation: async (params) => {
+                  const apiResponse = await fetch(tool.endpoint, {
+                    method: tool.method || 'GET',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: tool.method !== 'GET' ? JSON.stringify(params) : undefined
+                  })
+                  return apiResponse.json()
+                }
+              }))
+              
+              // Add new tools to state
+              setAvailableTools(prev => {
+                const existingNames = prev.map(t => t.name)
+                const uniqueNewTools = newTools.filter(t => !existingNames.includes(t.name))
+                return [...prev, ...uniqueNewTools]
               })
+              
+              console.log(`🔧 Added ${result.tools.length} new tools: ${result.tools.map(t => t.name).join(', ')}`)
             }
             
             return result
@@ -126,22 +133,26 @@ export function AIAssistantChat({ isOpen, onClose }) {
 
 
   const callCloudflareWorker = async (userMessage, previousMessages = []) => {
-    // Load available tools
-    const availableTools = await loadTools();
+    // Load discovery tools if we don't have any tools yet
+    let currentTools = availableTools.length > 0 ? availableTools : await loadTools();
+    setAvailableTools(currentTools);
     
     // Build conversation with system prompt for tools
-    const systemPrompt = `You are a helpful AI assistant for TADA project management. You MUST use the provided tools to answer questions. Do NOT make up or simulate tool results. 
+    const systemPrompt = `You are a helpful AI assistant for TADA project management. You MUST use the provided tools to answer questions. Do NOT make up or simulate tool results.
 
 To answer questions about tasks, projects, etc:
 1) Call get_available_tool_categories to see available categories
-2) Call get_tools_for_category with the relevant category (like "tasks")  
-3) Use the actual API tools you discover
-4) Call end when finished with your final answer
+2) Call get_tools_for_category with the relevant category (like "tasks")
+3) Use the actual API tools you discover to get data
+4) Continue calling tools until you have all the information needed
+5) Call end when finished with your final answer
+
+CRITICAL: You MUST call the 'end' tool with your final answer when done. Do not stop without calling 'end'.
 
 Available discovery tools:
-${availableTools.map(tool => `- ${tool.name}: ${tool.description}`).join('\n')}
+${currentTools.map(tool => `- ${tool.name}: ${tool.description}`).join('\n')}
 
-You must actually call these tools - do not simulate results.`;
+You must actually call these tools - do not simulate results. Continue calling tools until you can answer completely, then call 'end'.`;
 
     // Clean messages - remove any extra fields that Mistral doesn't accept
     const cleanPreviousMessages = previousMessages.map(msg => ({
@@ -171,7 +182,7 @@ You must actually call these tools - do not simulate results.`;
             reasoning: { effort: "medium", summary: "auto" }
           } : {
             messages,
-            tools: availableTools,
+            tools: currentTools,
             model: '@cf/mistralai/mistral-small-3.1-24b-instruct'
           }
         )
@@ -190,12 +201,12 @@ You must actually call these tools - do not simulate results.`;
         
         for (const toolCall of result.tool_calls) {
           if (toolCall.name) {
-            const tool = availableTools.find(t => t.name === toolCall.name);
+            const tool = currentTools.find(t => t.name === toolCall.name);
             if (tool) {
-              console.log(`Executing tool: ${toolCall.name}`, toolCall.arguments);
+              console.log(`🔧 Executing tool: ${toolCall.name}`, toolCall.arguments);
               
-              const toolResult = await tool.implementation(toolCall.arguments);
-              console.log('Tool result:', toolResult);
+              const toolResult = await tool.implementation(toolCall.arguments || {});
+              console.log('✅ Tool result:', typeof toolResult === 'object' ? JSON.stringify(toolResult, null, 2) : toolResult);
               
               // Handle navigation tools
               if (['navigateToProject', 'navigateToTasks', 'navigateToCalendar', 'navigateToTemplates'].includes(toolCall.name)) {
@@ -266,24 +277,25 @@ You must actually call these tools - do not simulate results.`;
                 resultMessage += JSON.stringify(toolResult, null, 2);
               }
               
+              // Add tool execution to conversation history
+              messages.push({
+                role: 'assistant',
+                content: `I used ${toolCall.name} and got: ${JSON.stringify(toolResult)}`
+              });
+              
               // Check if this was the 'end' tool
               if (toolCall.name === 'end') {
                 return `✅ ${toolResult.message}`;
               }
-              
-              // Continue the conversation by sending tool result back to AI
-              const updatedMessages = [
-                ...messages,
-                { role: 'assistant', content: `I used ${toolCall.name} and got: ${JSON.stringify(toolResult)}` }
-              ];
-              
-              // Recursively call AI with the updated context
-              return await callCloudflareWorker(userMessage, updatedMessages);
             } else {
-              return resultMessage;
+              console.error(`Tool ${toolCall.name} not found in available tools`);
             }
           }
         }
+        
+        // Continue conversation after all tools are executed
+        const followUpResult = await callCloudflareWorker("Please continue with the original request using the tools you now have available.", messages);
+        return followUpResult;
       }
 
       // No tool calls, return regular response

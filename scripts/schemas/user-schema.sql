@@ -143,6 +143,22 @@ CREATE TABLE user_webhook_logs (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- User activities (activity log for dashboard)
+CREATE TABLE user_activities (
+  id TEXT PRIMARY KEY,
+  type TEXT NOT NULL, -- 'task_created', 'task_completed', 'project_created', etc
+  title TEXT NOT NULL,
+  description TEXT,
+  entity_type TEXT, -- 'task', 'project', 'note', etc
+  entity_id TEXT, -- ID of the related entity
+  metadata TEXT, -- JSON with additional context
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Index for activity queries
+CREATE INDEX idx_user_activities_created_at ON user_activities(created_at DESC);
+CREATE INDEX idx_user_activities_type ON user_activities(type);
+
 -- User notifications (project/task updates, mentions, etc)
 CREATE TABLE user_notifications (
   id TEXT PRIMARY KEY,
@@ -186,6 +202,19 @@ CREATE TABLE user_audit_log (
   created_at DATETIME DEFAULT CURRENT_TIMESTAMP
 );
 
+-- AI Assistant conversations (for persistence and resumption)
+CREATE TABLE ai_conversations (
+  id TEXT PRIMARY KEY,
+  name TEXT, -- User-provided name for the conversation
+  conversation_data TEXT NOT NULL, -- JSON array of message history
+  tool_count INTEGER DEFAULT 0, -- Number of tools available when saved
+  token_usage TEXT DEFAULT '{}', -- JSON: total token usage stats
+  status TEXT DEFAULT 'active' NOT NULL, -- active, archived, completed
+  last_message_at DATETIME,
+  created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+  updated_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
 -- Indexes
 CREATE INDEX idx_projects_status ON projects(status);
 CREATE INDEX idx_tasks_project ON tasks(project_id);
@@ -214,3 +243,5 @@ CREATE INDEX idx_swot_impact ON swot_analysis(impact_level);
 CREATE INDEX idx_swot_status ON swot_analysis(status);
 CREATE INDEX idx_audit_resource ON user_audit_log(resource_type, resource_id);
 CREATE INDEX idx_audit_created ON user_audit_log(created_at);
+CREATE INDEX idx_ai_conversations_status ON ai_conversations(status);
+CREATE INDEX idx_ai_conversations_updated ON ai_conversations(updated_at);

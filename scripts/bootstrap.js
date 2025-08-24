@@ -108,7 +108,7 @@ async function bootstrap() {
     ['apple', 'cherry', 'banana', 'grape', 'orange', 'peach', 'plum', 'berry', 'lemon', 'mango']
   ];
   
-  const generatePassword = () => wordLists.map(words => words[Math.floor(Math.random() * words.length)]).join('-');
+  const generatePassword = () => wordLists.map(words => words[Math.floor(Math.random() * words.length)]).join(' ');
   
   const adminPassword = generatePassword();
   const userPassword = generatePassword();
