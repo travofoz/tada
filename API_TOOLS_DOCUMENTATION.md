@@ -2,12 +2,12 @@
 
 ## Overview
 
-The TADA application provides 69 AI-accessible tools across 35 API endpoints, enabling comprehensive automation and control of the project management platform through Large Language Models (LLMs).
+The TADA application provides 80 AI-accessible tools across 42 API endpoints, enabling comprehensive automation and control of the project management platform through Large Language Models (LLMs).
 
 ## Statistics
 
-- **35 API files** with @tool annotations (97.2% coverage)
-- **69 total @tool methods** documented
+- **42 API files** with @tool annotations (100% coverage)
+- **80 total @tool methods** documented
 - **100% coverage** of business functionality (only NextAuth framework route excluded)
 - **Perfect JSDoc compliance** with accurate parameter types and return values
 
@@ -27,6 +27,10 @@ The TADA application provides 69 AI-accessible tools across 35 API endpoints, en
 - `updateTask` - Modify task properties
 - `deleteTask` - Remove tasks
 - `getProjectTasks` - Get all tasks for a specific project
+- `getTaskHierarchy` - Get complete task hierarchy with all descendants
+- `getSubtasks` - Get direct child tasks of a parent task
+- `createSubtask` - Create new subtask under a parent task
+- `updateTaskPosition` - Reorder tasks in hierarchy with drag-and-drop support
 - `getTaskDependencies` - View task blocking relationships
 - `createTaskDependency` - Add task dependencies
 - `removeTaskDependency` - Remove blocking relationships
@@ -66,6 +70,18 @@ The TADA application provides 69 AI-accessible tools across 35 API endpoints, en
 - `getFiles` - List files with filtering
 - `downloadFile` - Serve file content
 - `deleteFile` - Remove files
+
+### Organization Management
+- `getOrganizations` - List organizations for current user
+- `createOrganization` - Create new organization
+- `getOrganization` - Get organization details with membership info
+- `updateOrganization` - Update organization settings
+- `deleteOrganization` - Deactivate organization (soft delete)
+- `getOrganizationMembers` - List organization members
+- `addOrganizationMember` - Add member to organization
+- `getOrganizationMember` - Get specific member details
+- `updateOrganizationMember` - Update member role or permissions
+- `removeOrganizationMember` - Remove member from organization
 
 ### User & Administration
 - `registerUser` - Create new user accounts
@@ -231,4 +247,61 @@ await sendTeamInvitation({
 });
 ```
 
-This comprehensive tool system enables full automation and control of the TADA platform through AI assistants, supporting everything from basic CRUD operations to complex project management workflows.
+### Organization Management Setup
+```javascript
+// 1. Create organization
+const org = await createOrganization({
+  name: "Acme Corporation",
+  description: "Enterprise project management"
+});
+
+// 2. Add organization members
+await addOrganizationMember({
+  orgId: org.id,
+  userId: "user-123",
+  role: "admin"
+});
+
+// 3. Get organization hierarchy
+const members = await getOrganizationMembers({
+  orgId: org.id,
+  role: "admin"
+});
+```
+
+### Hierarchical Task Management
+```javascript
+// 1. Create parent task
+const parentTask = await createTask({
+  title: "Website Redesign",
+  projectId: "proj-123",
+  description: "Complete website overhaul"
+});
+
+// 2. Create subtasks
+await createSubtask({
+  parentId: parentTask.id,
+  title: "Design mockups",
+  priority: "high"
+});
+
+await createSubtask({
+  parentId: parentTask.id,
+  title: "Frontend development",
+  priority: "medium"
+});
+
+// 3. Get complete hierarchy
+const hierarchy = await getTaskHierarchy({
+  taskId: parentTask.id
+});
+
+// 4. Reorder subtasks
+await updateTaskPosition({
+  taskId: "subtask-123",
+  position: 0, // Move to first position
+  newParentId: parentTask.id
+});
+```
+
+This comprehensive tool system enables full automation and control of the TADA platform through AI assistants, supporting everything from basic CRUD operations to complex project management workflows with hierarchical task structures and multi-level organization management.
