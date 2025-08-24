@@ -1,0 +1,157 @@
+{
+  "generated": "2025-08-24T17:59:28.852Z",
+  "total_routes": 20,
+  "router_type": "app_router",
+  "routes": [
+    {
+      "path": "/",
+      "file": "app/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/webhooks",
+      "file": "app/webhooks/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/templates",
+      "file": "app/templates/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/time",
+      "file": "app/time/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/teams",
+      "file": "app/teams/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/projects",
+      "file": "app/projects/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/clipboard",
+      "file": "app/clipboard/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/dashboard",
+      "file": "app/dashboard/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/admin",
+      "file": "app/admin/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/projects/tasks",
+      "file": "app/projects/tasks/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/projects/[id]",
+      "file": "app/projects/[id]/page.js",
+      "dynamic": true,
+      "params": [
+        "id"
+      ]
+    },
+    {
+      "path": "/projects/gantt",
+      "file": "app/projects/gantt/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/legal/terms",
+      "file": "app/legal/terms/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/legal/privacy",
+      "file": "app/legal/privacy/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/invitations/[token]",
+      "file": "app/invitations/[token]/page.js",
+      "dynamic": true,
+      "params": [
+        "token"
+      ]
+    },
+    {
+      "path": "/auth/register",
+      "file": "app/auth/register/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/auth/login",
+      "file": "app/auth/login/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/auth/error",
+      "file": "app/auth/error/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/ai/estimation",
+      "file": "app/ai/estimation/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/admin/dashboard",
+      "file": "app/admin/dashboard/page.js",
+      "dynamic": false,
+      "params": []
+    }
+  ],
+  "navigation_tools": [
+    {
+      "name": "navigate_to_route",
+      "description": "Navigate to any application route",
+      "parameters": [
+        "path",
+        "query?",
+        "options?"
+      ],
+      "example": "navigate_to_route('/projects/123', { tab: 'tasks' })"
+    },
+    {
+      "name": "go_back",
+      "description": "Navigate back in browser history",
+      "parameters": [],
+      "example": "go_back()"
+    },
+    {
+      "name": "reload_page",
+      "description": "Reload current page",
+      "parameters": [
+        "hard?"
+      ],
+      "example": "reload_page(true)"
+    }
+  ]
+}

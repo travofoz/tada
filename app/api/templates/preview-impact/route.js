@@ -1,5 +1,6 @@
 import { templateService } from '@/lib/services/templates';
-import { getUserFromSession } from '@/lib/auth/session';
+import { getServerSession } from "next-auth/next"
+import { authOptions } from "@/lib/auth"
 
 /**
  * @tool preview_template_impact
@@ -12,22 +13,19 @@ import { getUserFromSession } from '@/lib/auth/session';
  * @context Prevents data loss by showing what would change before applying template configurations
  */
 
-export default async function handler(req, res) {
-  const user = await getUserFromSession(req, res);
-  if (!user) return;
-
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', ['POST']);
-    return res.status(405).end(`Method ${req.method} Not Allowed`);
+export async function POST(request) {
+  const user = await getUserFromSession(request);
+  if (!user) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
-    const { templateId, projectId, teamId, orgId } = req.body;
+    const { templateId, projectId, teamId, orgId } = await request.json();
 
     if (!templateId || !projectId) {
-      return res.status(400).json({ 
+      return Response.json({ 
         error: 'Template ID and project ID are required' 
-      });
+      }, { status: 400 });
     }
 
     const impact = await templateService.previewTemplateImpact(
@@ -37,9 +35,9 @@ export default async function handler(req, res) {
       { teamId, orgId }
     );
 
-    res.json(impact);
+    return Response.json(impact);
   } catch (error) {
     console.error('Template preview error:', error);
-    res.status(500).json({ error: error.message });
+    return Response.json({ error: error.message }, { status: 500 });
   }
 }

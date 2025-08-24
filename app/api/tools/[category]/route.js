@@ -1,0 +1,41 @@
+import { NextResponse } from 'next/server'
+import { getServerSession } from "next-auth/next"
+import { authOptions } from "@/lib/auth"
+import fs from 'fs'
+import path from 'path'
+
+/**
+ * @tool get_tools_for_category
+ * @description Get all tools for a specific category
+ * @param {string} category - Tool category name
+ * @returns {Array} Tools in the category
+ */
+export async function GET(request, { params }) {
+  try {
+    const session = await getServerSession(authOptions)
+    if (!session) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const { category } = params
+    
+    // Load AI tool registry
+    const registryPath = path.join(process.cwd(), 'public', 'manifests', 'ai-tool-registry.json')
+    const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'))
+
+    const tools = registry.categories[category] || []
+    
+    return NextResponse.json({
+      category,
+      tools,
+      count: tools.length
+    })
+
+  } catch (error) {
+    console.error('Category tools error:', error)
+    return NextResponse.json(
+      { error: 'Failed to get category tools' },
+      { status: 500 }
+    )
+  }
+}

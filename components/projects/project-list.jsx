@@ -93,7 +93,11 @@ export function ProjectList({ teamId = null }) {
             Organize your work into projects
           </p>
         </div>
-        <Button onClick={() => setShowForm(true)}>
+        <Button 
+          onClick={() => setShowForm(true)}
+          data-tool-action="create.project"
+          aria-label="Create new project"
+        >
           <Plus className="w-4 h-4 mr-2" />
           New Project
         </Button>

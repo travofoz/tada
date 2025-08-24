@@ -1,5 +1,6 @@
 import { templateService } from '@/lib/services/templates';
-import { getUserFromSession } from '@/lib/auth/session';
+import { getServerSession } from "next-auth/next"
+import { authOptions } from "@/lib/auth"
 
 /**
  * @tool apply_template_to_project
@@ -15,22 +16,19 @@ import { getUserFromSession } from '@/lib/auth/session';
  * @context Three modes: preview-only, safe-only (cosmetic changes), or full (with data migration)
  */
 
-export default async function handler(req, res) {
-  const user = await getUserFromSession(req, res);
-  if (!user) return;
-
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', ['POST']);
-    return res.status(405).end(`Method ${req.method} Not Allowed`);
+export async function POST(request) {
+  const user = await getUserFromSession(request);
+  if (!user) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
-    const { templateId, projectId, teamId, orgId, safeOnly, forceApply, statusMapping } = req.body;
+    const { templateId, projectId, teamId, orgId, safeOnly, forceApply, statusMapping } = await request.json();
 
     if (!templateId || !projectId) {
-      return res.status(400).json({ 
+      return Response.json({ 
         error: 'Template ID and project ID are required' 
-      });
+      }, { status: 400 });
     }
 
     const result = await templateService.applyTemplateToProject(
@@ -40,9 +38,9 @@ export default async function handler(req, res) {
       { teamId, orgId, safeOnly, forceApply, statusMapping }
     );
 
-    res.json(result);
+    return Response.json(result);
   } catch (error) {
     console.error('Template application error:', error);
-    res.status(500).json({ error: error.message });
+    return Response.json({ error: error.message }, { status: 500 });
   }
 }

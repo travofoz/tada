@@ -26,688 +26,122 @@ export function AIAssistantChat({ isOpen, onClose }) {
     scrollToBottom()
   }, [messages])
 
-  // Available tools for the AI assistant (MOCK IMPLEMENTATIONS FOR TESTING)
-  const availableTools = [
-    {
-      name: 'getProjects',
-      description: 'Get list of user projects with filtering and sorting. Returns array of projects with id, name, description, created_at, status',
-      parameters: {
-        limit: { type: 'number', description: 'Max number of projects to return' },
-        orderBy: { type: 'string', description: 'Field to order by (created_at, updated_at, name)' },
-        direction: { type: 'string', description: 'Sort direction (asc, desc)' },
-        status: { type: 'string', description: 'Filter by status (active, completed, archived)' }
-      },
-      implementation: async (params = {}) => {
-        try {
-          // Build query string from parameters
-          const queryParams = new URLSearchParams()
-          if (params.status) queryParams.set('status', params.status)
-
-          const response = await fetch(`/api/projects?${queryParams}`)
-          if (!response.ok) {
-            throw new Error(`API request failed: ${response.status}`)
+  // Load tools dynamically based on context
+  const loadTools = async () => {
+    try {
+      // Start with discovery tools
+      const discoveryTools = [
+        {
+          name: 'get_available_tool_categories',
+          description: 'Get list of available tool categories',
+          parameters: {},
+          implementation: async () => {
+            const response = await fetch('/api/tools')
+            return response.json()
           }
-          
-          const data = await response.json()
-          let projects = data.projects || []
-          
-          // API handles all filtering, sorting, and limiting
-          return data
-        } catch (error) {
-          console.error('Projects API error:', error)
-          // Fallback to mock data if API fails
-          return { 
-            projects: [
-              {
-                id: 'proj_001',
-                name: 'TADA Project Management System',
-                description: 'Main project management application',
-                status: 'active',
-                created_at: '2025-01-20T10:00:00Z',
-                task_count: 24
-              }
-            ], 
-            total: 1,
-            error: `API unavailable: ${error.message}`
-          }
-        }
-      }
-    },
-    {
-      name: 'navigateToProject', 
-      description: 'Navigate to a specific project page. Use the exact UUID from getProjects (not slug or name)',
-      parameters: {
-        projectId: { type: 'string', description: 'Project UUID (not slug) - get this from getProjects response', required: true }
-      },
-      implementation: async ({ projectId }) => {
-        router.push(`/projects/${projectId}`)
-        return { success: true, message: `Navigating to project ${projectId}` }
-      }
-    },
-    {
-      name: 'getTasks',
-      description: 'Get list of tasks with filtering. Returns array of tasks with id, title, status, priority, project info',
-      parameters: {
-        projectId: { type: 'string', description: 'Filter tasks by project ID' },
-        status: { type: 'string', description: 'Filter by task status (pending, in_progress, completed)' },
-        limit: { type: 'number', description: 'Max number of tasks to return' }
-      },
-      implementation: async (params = {}) => {
-        try {
-          // Build query string from parameters
-          const queryParams = new URLSearchParams()
-          if (params.projectId) queryParams.set('projectId', params.projectId)
-          if (params.status) queryParams.set('status', params.status)
-          
-          const response = await fetch(`/api/tasks?${queryParams}`)
-          if (!response.ok) {
-            throw new Error(`API request failed: ${response.status}`)
-          }
-          
-          const data = await response.json()
-          let tasks = data.tasks || []
-          
-          // Apply limit after API call
-          if (params.limit) {
-            tasks = tasks.slice(0, params.limit)
-          }
-          
-          return { tasks, total: tasks.length }
-        } catch (error) {
-          console.error('Tasks API error:', error)
-          return { 
-            tasks: [], 
-            total: 0,
-            error: `API unavailable: ${error.message}`
-          }
-        }
-      }
-    },
-    {
-      name: 'navigateToTasks',
-      description: 'Navigate to the tasks page or specific task filters',
-      parameters: {
-        status: { type: 'string', description: 'Filter tasks by status when navigating' }
-      },
-      implementation: async (params = {}) => {
-        const url = params.status ? `/tasks?status=${params.status}` : '/tasks'
-        router.push(url)
-        return { success: true, message: `Navigating to tasks page${params.status ? ` filtered by ${params.status}` : ''}` }
-      }
-    },
-    {
-      name: 'navigateToCalendar',
-      description: 'Navigate to the calendar view',
-      parameters: {},
-      implementation: async () => {
-        router.push('/dashboard/calendar')
-        return { success: true, message: 'Navigating to calendar view' }
-      }
-    },
-    {
-      name: 'navigateToTemplates',
-      description: 'Navigate to project templates page',
-      parameters: {},
-      implementation: async () => {
-        router.push('/templates')
-        return { success: true, message: 'Navigating to project templates' }
-      }
-    },
-    {
-      name: 'searchContent',
-      description: 'Search across all content (projects, tasks, files, messages). Returns combined search results',
-      parameters: {
-        q: { type: 'string', description: 'Search query text', required: true },
-        type: { type: 'string', description: 'Content type filter (projects, tasks, files, messages, all)' },
-        limit: { type: 'number', description: 'Max results to return (default 10)' }
-      },
-      implementation: async (params) => {
-        try {
-          const queryParams = new URLSearchParams()
-          queryParams.set('q', params.q)
-          if (params.type) queryParams.set('type', params.type)
-          if (params.limit) queryParams.set('limit', params.limit.toString())
-          
-          const response = await fetch(`/api/search?${queryParams}`)
-          if (!response.ok) throw new Error(`Search failed: ${response.status}`)
-          
-          const data = await response.json()
-          return data
-        } catch (error) {
-          return { results: [], total: 0, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'getNotifications',
-      description: 'Get user notifications. Returns list of notifications with read/unread status',
-      parameters: {
-        limit: { type: 'number', description: 'Max notifications to return' },
-        unreadOnly: { type: 'boolean', description: 'Only return unread notifications' }
-      },
-      implementation: async (params) => {
-        try {
-          const queryParams = new URLSearchParams()
-          if (params.limit) queryParams.set('limit', params.limit.toString())
-          if (params.unreadOnly) queryParams.set('unreadOnly', 'true')
-          
-          const response = await fetch(`/api/notifications?${queryParams}`)
-          if (!response.ok) throw new Error(`Notifications failed: ${response.status}`)
-          
-          const data = await response.json()
-          return data
-        } catch (error) {
-          return { notifications: [], total: 0, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'getTeams',
-      description: 'Get user teams. Returns list of teams user belongs to',
-      parameters: {
-        includeStats: { type: 'boolean', description: 'Include team member/project counts' }
-      },
-      implementation: async (params) => {
-        try {
-          const queryParams = new URLSearchParams()
-          if (params.includeStats) queryParams.set('includeStats', 'true')
-          
-          const response = await fetch(`/api/teams?${queryParams}`)
-          if (!response.ok) throw new Error(`Teams failed: ${response.status}`)
-          
-          const data = await response.json()
-          return data
-        } catch (error) {
-          return { teams: [], total: 0, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'getTimeEntries',
-      description: 'Get time tracking entries. Returns time logs with duration and project info',
-      parameters: {
-        projectId: { type: 'string', description: 'Filter by project ID' },
-        startDate: { type: 'string', description: 'Start date filter (YYYY-MM-DD)' },
-        endDate: { type: 'string', description: 'End date filter (YYYY-MM-DD)' },
-        limit: { type: 'number', description: 'Max entries to return' }
-      },
-      implementation: async (params) => {
-        try {
-          const queryParams = new URLSearchParams()
-          if (params.projectId) queryParams.set('projectId', params.projectId)
-          if (params.startDate) queryParams.set('startDate', params.startDate)
-          if (params.endDate) queryParams.set('endDate', params.endDate)
-          if (params.limit) queryParams.set('limit', params.limit.toString())
-          
-          const response = await fetch(`/api/time?${queryParams}`)
-          if (!response.ok) throw new Error(`Time entries failed: ${response.status}`)
-          
-          const data = await response.json()
-          return data
-        } catch (error) {
-          return { timeEntries: [], totalHours: 0, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'getFiles',
-      description: 'Get uploaded files. Returns list of files with metadata',
-      parameters: {
-        projectId: { type: 'string', description: 'Filter by project ID' },
-        type: { type: 'string', description: 'File type filter (image, document, etc)' },
-        limit: { type: 'number', description: 'Max files to return' }
-      },
-      implementation: async (params) => {
-        try {
-          const queryParams = new URLSearchParams()
-          if (params.projectId) queryParams.set('projectId', params.projectId)
-          if (params.type) queryParams.set('type', params.type)
-          if (params.limit) queryParams.set('limit', params.limit.toString())
-          
-          const response = await fetch(`/api/files?${queryParams}`)
-          if (!response.ok) throw new Error(`Files failed: ${response.status}`)
-          
-          const data = await response.json()
-          return data
-        } catch (error) {
-          return { files: [], total: 0, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'createTask',
-      description: 'Create a new task with full details',
-      parameters: {
-        title: { type: 'string', description: 'Task title', required: true },
-        description: { type: 'string', description: 'Task description' },
-        priority: { type: 'string', description: 'Priority: low, medium, high, urgent' },
-        status: { type: 'string', description: 'Status: pending, in_progress, completed' },
-        projectId: { type: 'string', description: 'Project ID to assign task to' },
-        dueDate: { type: 'string', description: 'Due date (YYYY-MM-DD)' },
-        assignedTo: { type: 'string', description: 'User ID to assign task to' }
-      },
-      implementation: async (params) => {
-        try {
-          const response = await fetch('/api/tasks', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(params)
-          })
-          if (!response.ok) throw new Error(`Create failed: ${response.status}`)
-          const data = await response.json()
-          return { success: true, task: data.task, message: `Created task: ${params.title}` }
-        } catch (error) {
-          return { success: false, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'createProject',
-      description: 'Create a new project with full details',
-      parameters: {
-        name: { type: 'string', description: 'Project name', required: true },
-        description: { type: 'string', description: 'Project description' },
-        status: { type: 'string', description: 'Status: active, completed, archived' },
-        teamId: { type: 'string', description: 'Team ID to assign project to' },
-        dueDate: { type: 'string', description: 'Due date (YYYY-MM-DD)' },
-        priority: { type: 'string', description: 'Priority: low, medium, high, urgent' }
-      },
-      implementation: async (params) => {
-        try {
-          const response = await fetch('/api/projects', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(params)
-          })
-          if (!response.ok) throw new Error(`Create failed: ${response.status}`)
-          const data = await response.json()
-          return { success: true, project: data.project, message: `Created project: ${params.name}` }
-        } catch (error) {
-          return { success: false, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'updateTask',
-      description: 'Update an existing task',
-      parameters: {
-        taskId: { type: 'string', description: 'Task ID to update', required: true },
-        title: { type: 'string', description: 'New task title' },
-        description: { type: 'string', description: 'New task description' },
-        status: { type: 'string', description: 'New status: pending, in_progress, completed' },
-        priority: { type: 'string', description: 'New priority: low, medium, high, urgent' },
-        dueDate: { type: 'string', description: 'New due date (YYYY-MM-DD)' },
-        assignedTo: { type: 'string', description: 'New assignee user ID' }
-      },
-      implementation: async (params) => {
-        try {
-          const { taskId, ...updateData } = params
-          const response = await fetch(`/api/tasks/${taskId}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(updateData)
-          })
-          if (!response.ok) throw new Error(`Update failed: ${response.status}`)
-          const data = await response.json()
-          return { success: true, task: data.task, message: `Updated task: ${taskId}` }
-        } catch (error) {
-          return { success: false, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'updateProject',
-      description: 'Update an existing project',
-      parameters: {
-        projectId: { type: 'string', description: 'Project ID to update', required: true },
-        name: { type: 'string', description: 'New project name' },
-        description: { type: 'string', description: 'New project description' },
-        status: { type: 'string', description: 'New status: active, completed, archived' },
-        priority: { type: 'string', description: 'New priority: low, medium, high, urgent' },
-        dueDate: { type: 'string', description: 'New due date (YYYY-MM-DD)' }
-      },
-      implementation: async (params) => {
-        try {
-          const { projectId, ...updateData } = params
-          const response = await fetch(`/api/projects/${projectId}`, {
-            method: 'PATCH',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(updateData)
-          })
-          if (!response.ok) throw new Error(`Update failed: ${response.status}`)
-          const data = await response.json()
-          return { success: true, project: data.project, message: `Updated project: ${params.name || projectId}` }
-        } catch (error) {
-          return { success: false, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'deleteTask',
-      description: 'Delete a task by ID',
-      parameters: {
-        taskId: { type: 'string', description: 'Task ID to delete', required: true }
-      },
-      implementation: async (params) => {
-        try {
-          const response = await fetch(`/api/tasks/${params.taskId}`, {
-            method: 'DELETE'
-          })
-          if (!response.ok) throw new Error(`Delete failed: ${response.status}`)
-          return { success: true, message: `Deleted task: ${params.taskId}` }
-        } catch (error) {
-          return { success: false, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'deleteProject',
-      description: 'Delete a project by ID',
-      parameters: {
-        projectId: { type: 'string', description: 'Project ID to delete', required: true }
-      },
-      implementation: async (params) => {
-        try {
-          const response = await fetch(`/api/projects/${params.projectId}`, {
-            method: 'DELETE'
-          })
-          if (!response.ok) throw new Error(`Delete failed: ${response.status}`)
-          return { success: true, message: `Deleted project: ${params.projectId}` }
-        } catch (error) {
-          return { success: false, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'startTimer',
-      description: 'Start time tracking for a task or project',
-      parameters: {
-        taskId: { type: 'string', description: 'Task ID to track time for' },
-        projectId: { type: 'string', description: 'Project ID to track time for' },
-        description: { type: 'string', description: 'Description of work being done' }
-      },
-      implementation: async (params) => {
-        try {
-          const response = await fetch('/api/time/timer', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'start', ...params })
-          })
-          if (!response.ok) throw new Error(`Timer start failed: ${response.status}`)
-          const data = await response.json()
-          return { success: true, timer: data.timer, message: 'Timer started' }
-        } catch (error) {
-          return { success: false, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'stopTimer',
-      description: 'Stop the currently running time tracker',
-      parameters: {},
-      implementation: async () => {
-        try {
-          const response = await fetch('/api/time/timer', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ action: 'stop' })
-          })
-          if (!response.ok) throw new Error(`Timer stop failed: ${response.status}`)
-          const data = await response.json()
-          return { success: true, timer: data.timer, message: 'Timer stopped' }
-        } catch (error) {
-          return { success: false, error: error.message }
-        }
-      }
-    },
-    {
-      name: 'uploadFile',
-      description: 'Upload a file to a project',
-      parameters: {
-        projectId: { type: 'string', description: 'Project ID to upload file to' },
-        fileName: { type: 'string', description: 'Name of the file', required: true },
-        fileType: { type: 'string', description: 'MIME type of the file' },
-        description: { type: 'string', description: 'File description' }
-      },
-      implementation: async (params) => {
-        // Note: This would typically handle file upload via FormData
-        // For now, just simulate the API call structure
-        return { success: false, message: 'File upload requires FormData - use file input instead' }
-      }
-    },
-    {
-      name: 'end',
-      description: 'Call this when you have completed the user request and the workflow is finished',
-      parameters: {
-        message: { type: 'string', description: 'Final message to the user', required: true }
-      },
-      implementation: async ({ message }) => {
-        return { success: true, finished: true, message }
-      }
-    },
-    {
-      name: 'searchContent',
-      description: 'Search across projects, tasks, and other content',
-      parameters: {
-        query: { type: 'string', description: 'Search query', required: true },
-        type: { type: 'string', description: 'Content type to search (projects, tasks, all)' }
-      },
-      implementation: async ({ query, type = 'all' }) => {
-        // MOCK SEARCH RESULTS
-        const mockResults = {
-          projects: [
-            { id: 'proj_001', name: 'TADA Project Management System', description: 'Main project', match_type: 'name' }
-          ],
-          tasks: [
-            { id: 'task_001', title: 'Implement AI assistant', description: 'Build chat interface', match_type: 'title' },
-            { id: 'task_003', title: 'Test AI functionality', description: 'End-to-end testing', match_type: 'description' }
-          ],
-          total: 3
-        }
-        return mockResults
-      }
-    },
-    {
-      name: 'getSitemap',
-      description: 'Get the sitemap of available pages and routes in TADA',
-      parameters: {},
-      implementation: async () => {
-        return {
-          sitemap: {
-            dashboard: {
-              path: '/dashboard',
-              description: 'Main dashboard with overview and stats',
-              sections: ['Recent tasks', 'Project overview', 'Activity feed', 'Time tracking']
-            },
-            projects: {
-              path: '/projects',
-              description: 'All projects list and management',
-              actions: ['Create new project', 'View project details', 'Edit projects']
-            },
-            tasks: {
-              path: '/tasks',
-              description: 'Task management and tracking',
-              filters: ['Status (pending/in_progress/completed)', 'Priority', 'Project']
-            },
-            calendar: {
-              path: '/dashboard/calendar',
-              description: 'Calendar view with due dates and scheduling',
-              features: ['Due date tracking', 'Milestone view', 'Schedule planning']
-            },
-            templates: {
-              path: '/templates',
-              description: 'Project templates for quick-start',
-              available: ['Web App', 'Mobile App', 'Marketing Campaign', 'Team Onboarding']
-            },
-            teams: {
-              path: '/teams',
-              description: 'Team collaboration and management',
-              features: ['Team creation', 'Member management', 'Collaboration tools']
-            },
-            time: {
-              path: '/time',
-              description: 'Time tracking and productivity monitoring',
-              features: ['Timer widgets', 'Billing rates', 'Time reports']
-            },
-            ai_estimation: {
-              path: '/ai/estimation',
-              description: 'AI-powered project estimation and SWOT analysis',
-              features: ['Task breakdown', 'Time estimation', 'Risk analysis']
-            },
-            clipboard: {
-              path: '/clipboard',
-              description: 'Cloud clipboard and snippet management',
-              features: ['Cross-device sync', 'Text snippets', 'Code sharing']
-            },
-            webhooks: {
-              path: '/webhooks',
-              description: 'Automation and integration management',
-              features: ['Workflow triggers', 'API integrations', 'Event handling']
-            },
-            settings: {
-              path: '/dashboard/settings',
-              description: 'Application preferences and configuration',
-              sections: ['Profile', 'Notifications', 'Integrations', 'Security']
-            },
-            admin: {
-              path: '/admin',
-              description: 'Admin panel for user management (admin only)',
-              access: 'Admin role required'
-            }
-          }
-        }
-      }
-    },
-    {
-      name: 'navigateToPage',
-      description: 'Navigate to any page in the TADA application using router push',
-      parameters: {
-        path: { type: 'string', description: 'The path to navigate to (e.g. /projects, /tasks, /dashboard)', required: true },
-        description: { type: 'string', description: 'Optional description of where you are taking the user' }
-      },
-      implementation: async ({ path, description }) => {
-        router.push(path)
-        return { 
-          success: true, 
-          message: `Navigating to ${path}${description ? ` - ${description}` : ''}`,
-          action: 'navigate',
-          path: path
-        }
-      }
-    },
-    {
-      name: 'queryAPI',
-      description: 'Query any TADA API endpoint with parameters',
-      parameters: {
-        endpoint: { type: 'string', description: 'API endpoint path (e.g. /api/projects, /api/tasks)', required: true },
-        method: { type: 'string', description: 'HTTP method (GET, POST, PUT, DELETE)', required: true },
-        params: { type: 'object', description: 'Query parameters or request body' },
-        description: { type: 'string', description: 'What this query is for' }
-      },
-      implementation: async ({ endpoint, method = 'GET', params = {}, description }) => {
-        try {
-          let url = endpoint
-          let fetchOptions = {
-            method: method.toUpperCase(),
-            headers: { 'Content-Type': 'application/json' }
-          }
-
-          if (method.toUpperCase() === 'GET' && Object.keys(params).length > 0) {
-            const searchParams = new URLSearchParams()
-            Object.entries(params).forEach(([key, value]) => {
-              if (value !== undefined) searchParams.set(key, value.toString())
-            })
-            url += `?${searchParams}`
-          } else if (['POST', 'PUT', 'PATCH'].includes(method.toUpperCase())) {
-            fetchOptions.body = JSON.stringify(params)
-          }
-
-          console.log(`API Query: ${method.toUpperCase()} ${url}`, params)
-          const response = await fetch(url, fetchOptions)
-          const data = await response.json()
-          
-          return {
-            success: response.ok,
-            status: response.status,
-            data: data,
-            endpoint: endpoint,
-            method: method.toUpperCase(),
-            description: description || `Queried ${endpoint}`
-          }
-        } catch (error) {
-          return {
-            success: false,
-            error: error.message,
-            endpoint: endpoint,
-            method: method.toUpperCase()
-          }
-        }
-      }
-    },
-    {
-      name: 'getAPIMap',
-      description: 'Get map of available API endpoints and their parameters',
-      parameters: {},
-      implementation: async () => {
-        return {
-          api_endpoints: {
-            '/api/projects': {
-              GET: { description: 'List projects', params: ['limit', 'orderBy', 'direction', 'status'] },
-              POST: { description: 'Create project', body: ['name', 'description', 'status'] }
-            },
-            '/api/projects/[id]': {
-              GET: { description: 'Get project details', params: [] },
-              PUT: { description: 'Update project', body: ['name', 'description', 'status'] },
-              DELETE: { description: 'Delete project', params: [] }
-            },
-            '/api/projects/from-template': {
-              POST: { description: 'Create project from template', body: ['templateId', 'customizations'] }
-            },
-            '/api/tasks': {
-              GET: { description: 'List tasks', params: ['limit', 'status', 'priority', 'projectId'] },
-              POST: { description: 'Create task', body: ['title', 'description', 'priority', 'projectId'] }
-            },
-            '/api/tasks/[id]': {
-              GET: { description: 'Get task details', params: [] },
-              PUT: { description: 'Update task', body: ['title', 'description', 'status', 'priority'] },
-              DELETE: { description: 'Delete task', params: [] }
-            },
-            '/api/search': {
-              GET: { description: 'Search content', params: ['q', 'type'] }
-            },
-            '/api/time/timer': {
-              GET: { description: 'Get active timer', params: [] },
-              POST: { description: 'Start/stop timer', body: ['action', 'taskId'] }
-            },
-            '/api/activities': {
-              GET: { description: 'Get activity feed', params: ['limit', 'type'] }
-            },
-            '/api/clipboard': {
-              GET: { description: 'List clipboard items', params: ['limit'] },
-              POST: { description: 'Save clipboard item', body: ['content', 'type'] }
-            },
-            '/api/webhooks': {
-              GET: { description: 'List webhooks', params: [] },
-              POST: { description: 'Create webhook', body: ['url', 'events'] }
-            }
+        },
+        {
+          name: 'get_tools_for_category', 
+          description: 'Get tools for a specific category',
+          parameters: {
+            category: { type: 'string', required: true, description: 'Tool category name' }
           },
-          examples: [
-            'queryAPI with endpoint="/api/projects" method="GET" params={"limit": 5, "status": "active"}',
-            'queryAPI with endpoint="/api/tasks" method="POST" params={"title": "New task", "priority": "high"}',
-            'queryAPI with endpoint="/api/search" method="GET" params={"q": "AI assistant", "type": "tasks"}'
-          ]
+          implementation: async ({ category }) => {
+            const response = await fetch(`/api/tools/${category}`)
+            const result = await response.json()
+            
+            // Add the discovered tools to availableTools for next AI call
+            if (result.tools) {
+              result.tools.forEach(tool => {
+                availableTools.push({
+                  name: tool.name,
+                  description: tool.description,
+                  parameters: tool.parameters || {},
+                  implementation: async (params) => {
+                    const apiResponse = await fetch(tool.endpoint, {
+                      method: tool.method || 'GET',
+                      headers: { 'Content-Type': 'application/json' },
+                      body: tool.method !== 'GET' ? JSON.stringify(params) : undefined
+                    })
+                    return apiResponse.json()
+                  }
+                })
+              })
+            }
+            
+            return result
+          }
+        },
+        {
+          name: 'get_ui_tools_for_route',
+          description: 'Get UI tools available for current route',
+          parameters: {
+            route: { type: 'string', required: true, description: 'Route path' }
+          },
+          implementation: async ({ route }) => {
+            const response = await fetch(`/api/tools/ui${route}`)
+            return response.json()
+          }
+        },
+        // Meta tools - inline functions
+        {
+          name: 'wait_timer',
+          description: 'Wait for specified duration before continuing',
+          parameters: {
+            seconds: { type: 'number', required: true, description: 'Duration to wait' },
+            reason: { type: 'string', required: false, description: 'Reason for waiting' }
+          },
+          implementation: async ({ seconds = 1, reason = 'timing' }) => {
+            const duration = Math.min(Math.max(seconds, 0.1), 10)
+            const startTime = Date.now()
+            
+            await new Promise(resolve => setTimeout(resolve, duration * 1000))
+            
+            return {
+              waited: duration,
+              elapsed: (Date.now() - startTime) / 1000,
+              reason,
+              completed_at: new Date().toISOString()
+            }
+          }
+        },
+        {
+          name: 'end',
+          description: 'Signal completion of task with final message',
+          parameters: {
+            message: { type: 'string', required: true, description: 'Final completion message' }
+          },
+          implementation: async ({ message }) => {
+            return { message, completed: true, timestamp: new Date().toISOString() }
+          }
         }
-      }
+      ]
+      
+      return discoveryTools
+    } catch (error) {
+      console.error('Failed to load tools:', error)
+      return []
     }
-  ]
+  }
+
 
   const callCloudflareWorker = async (userMessage, previousMessages = []) => {
+    // Load available tools
+    const availableTools = await loadTools();
+    
     // Build conversation with system prompt for tools
-    const systemPrompt = `You are a helpful AI assistant for TADA project management. You have access to these tools:
+    const systemPrompt = `You are a helpful AI assistant for TADA project management. You MUST use the provided tools to answer questions. Do NOT make up or simulate tool results. 
 
+To answer questions about tasks, projects, etc:
+1) Call get_available_tool_categories to see available categories
+2) Call get_tools_for_category with the relevant category (like "tasks")  
+3) Use the actual API tools you discover
+4) Call end when finished with your final answer
+
+Available discovery tools:
 ${availableTools.map(tool => `- ${tool.name}: ${tool.description}`).join('\n')}
 
-Use the tools when users ask for things you can help with. Always be helpful and concise.`;
+You must actually call these tools - do not simulate results.`;
 
     // Clean messages - remove any extra fields that Mistral doesn't accept
     const cleanPreviousMessages = previousMessages.map(msg => ({
@@ -730,11 +164,17 @@ Use the tools when users ask for things you can help with. Always be helpful and
           'Content-Type': 'application/json',
           'Authorization': 'bearer tada-ai-2024'
         },
-        body: JSON.stringify({
-          messages,
-          tools: availableTools,
-          model: userMessage.includes('gpt') ? '@cf/openai/gpt-oss-120b' : '@cf/mistralai/mistral-small-3.1-24b-instruct'
-        })
+        body: JSON.stringify(
+          userMessage.includes('gpt') ? {
+            model: '@cf/openai/gpt-oss-120b',
+            input: messages.map(m => `${m.role}: ${m.content}`).join('\n'),
+            reasoning: { effort: "medium", summary: "auto" }
+          } : {
+            messages,
+            tools: availableTools,
+            model: '@cf/mistralai/mistral-small-3.1-24b-instruct'
+          }
+        )
       });
 
       const result = await response.json();
@@ -917,6 +357,11 @@ Use the tools when users ask for things you can help with. Always be helpful and
           <Badge variant="secondary" className="text-xs">
             {input.includes('gpt') ? 'GPT-OSS 120B' : 'MISTRAL SMALL 3.1'}
           </Badge>
+          {input.includes('gpt') && (
+            <Badge variant="outline" className="text-xs text-amber-600">
+              *Note: GPT can't use tools. Switch to Mistral to execute tools.
+            </Badge>
+          )}
         </div>
         <Button variant="ghost" size="sm" onClick={onClose}>
           ✕

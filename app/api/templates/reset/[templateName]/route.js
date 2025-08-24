@@ -1,5 +1,6 @@
 import { templateService } from '@/lib/services/templates';
-import { getUserFromSession } from '@/lib/auth/session';
+import { getServerSession } from "next-auth/next"
+import { authOptions } from "@/lib/auth"
 
 /**
  * @tool reset_project_to_template
@@ -12,23 +13,20 @@ import { getUserFromSession } from '@/lib/auth/session';
  * @context Quickly restore project to proven methodology defaults with single command
  */
 
-export default async function handler(req, res) {
-  const user = await getUserFromSession(req, res);
-  if (!user) return;
-
-  if (req.method !== 'POST') {
-    res.setHeader('Allow', ['POST']);
-    return res.status(405).end(`Method ${req.method} Not Allowed`);
+export async function POST(request, { params }) {
+  const user = await getUserFromSession(request);
+  if (!user) {
+    return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
-    const { templateName } = req.query;
-    const { projectId, teamId, orgId } = req.body;
+    const { templateName } = params;
+    const { projectId, teamId, orgId } = await request.json();
 
     if (!projectId) {
-      return res.status(400).json({ 
+      return Response.json({ 
         error: 'Project ID is required' 
-      });
+      }, { status: 400 });
     }
 
     // Map template names to system template lookup
@@ -43,17 +41,17 @@ export default async function handler(req, res) {
 
     const mappedName = templateMap[templateName?.toLowerCase()];
     if (!mappedName) {
-      return res.status(400).json({ 
+      return Response.json({ 
         error: `Invalid template name. Available: ${Object.keys(templateMap).join(', ')}` 
-      });
+      }, { status: 400 });
     }
 
     // Find system template by name
     const systemTemplate = await templateService.getSystemTemplate(mappedName);
     if (!systemTemplate) {
-      return res.status(404).json({ 
+      return Response.json({ 
         error: `System template '${templateName}' not found` 
-      });
+      }, { status: 404 });
     }
 
     // Apply the system template
@@ -64,7 +62,7 @@ export default async function handler(req, res) {
       { teamId, orgId }
     );
 
-    res.json({
+    return Response.json({
       applied: result.applied,
       template: `${templateName} (${systemTemplate.name})`,
       settings: result.settings,
@@ -73,6 +71,6 @@ export default async function handler(req, res) {
 
   } catch (error) {
     console.error('Template reset error:', error);
-    res.status(500).json({ error: error.message });
+    return Response.json({ error: error.message }, { status: 500 });
   }
 }
