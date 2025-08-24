@@ -1,9 +1,13 @@
 import { NextResponse } from 'next/server'
-import { createUser } from '@/lib/auth'
+import { userService } from '@/lib/services/users';
 
 /**
- * User registration API endpoint
- * POST /api/auth/register
+ * @tool registerUser
+ * @description Register a new user account and create their database
+ * @param {string} name - User's full name (required)
+ * @param {string} email - User's email address (required) 
+ * @param {string} password - User's password (required, min 8 chars)
+ * @returns {Object} { user: Object, message: string }
  */
 export async function POST(request) {
   try {
@@ -19,49 +23,33 @@ export async function POST(request) {
     const { name, email, password } = await request.json()
 
     // Basic validation
-    if (!name || !email || !password) {
-      return NextResponse.json(
-        { error: 'Name, email, and password are required' },
-        { status: 400 }
-      )
-    }
-
-    if (password.length < 8) {
+    if (password && password.length < 8) {
       return NextResponse.json(
         { error: 'Password must be at least 8 characters' },
         { status: 400 }
       )
     }
 
-    // Create user
-    const user = await createUser({ name, email, password, role: 'user' })
+    // Create user and their database
+    const user = await userService.createUser({ name, email, password });
 
-    return NextResponse.json(
-      { 
-        message: 'User created successfully',
-        user: {
-          id: user.id,
-          name: user.name,
-          email: user.email,
-          role: user.role
-        }
-      },
-      { status: 201 }
-    )
+    return NextResponse.json({
+      user,
+      message: 'User registered successfully'
+    }, { status: 201 });
+
   } catch (error) {
     console.error('Registration error:', error)
     
-    if (error.message === 'User already exists') {
-      return NextResponse.json(
-        { error: 'User already exists' },
-        { status: 409 }
-      )
+    if (error.message.includes('required')) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    
+    if (error.message.includes('already exists')) {
+      return NextResponse.json({ error: 'User already exists with this email' }, { status: 409 });
     }
 
-    return NextResponse.json(
-      { error: 'Registration failed' },
-      { status: 500 }
-    )
+    return NextResponse.json({ error: 'Registration failed' }, { status: 500 });
   }
 }
 
