@@ -5,6 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { PlayCircle, StopCircle, Clock } from 'lucide-react';
+import { toast } from 'sonner';
 
 export function Timer() {
   const [timer, setTimer] = useState(null);
@@ -63,7 +64,7 @@ export function Timer() {
         await fetchTimer();
       } else {
         const data = await response.json();
-        alert(data.error || 'Failed to start timer');
+        toast.error(data.error || 'Failed to start timer');
       }
     } catch (error) {
       console.error('Error starting timer:', error);

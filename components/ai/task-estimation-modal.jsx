@@ -7,7 +7,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Slider } from '@/components/ui/slider';
 import { Clock, Zap, AlertTriangle, CheckCircle } from 'lucide-react';
+import { toast } from 'sonner';
 
 export default function TaskEstimationModal({ trigger }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -15,6 +17,7 @@ export default function TaskEstimationModal({ trigger }) {
   const [loading, setLoading] = useState(false);
   const [estimation, setEstimation] = useState(null);
   const [error, setError] = useState(null);
+  const [temperature, setTemperature] = useState(0.7);
 
   const estimateTask = async () => {
     if (!taskDescription.trim()) return;
@@ -552,7 +555,7 @@ Project: ${taskDescription}`
                       }
                       
                       // Show success and close modal
-                      alert(`Created project "${estimation.projectName}" with ${successCount} out of ${estimation.tasks?.length || 0} subtasks successfully!`);
+                      toast.success(`Created project "${estimation.projectName}" with ${successCount} out of ${estimation.tasks?.length || 0} subtasks successfully!`);
                       setIsOpen(false);
                       setEstimation(null);
                       setTaskDescription('');
@@ -563,7 +566,7 @@ Project: ${taskDescription}`
                       
                     } catch (error) {
                       console.error('Error creating tasks:', error);
-                      alert('Failed to create tasks: ' + error.message);
+                      toast.error('Failed to create tasks: ' + error.message);
                     }
                   }}
                   className="flex-1"

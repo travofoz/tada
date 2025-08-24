@@ -16,6 +16,7 @@ import {
   PlayCircle,
   StopCircle 
 } from 'lucide-react';
+import { toast } from 'sonner';
 
 const priorityColors = {
   low: 'bg-gray-500',
@@ -60,7 +61,7 @@ export function TaskItem({ task, isEditing, onEdit, onUpdate, onDelete, onCancel
         setTimerRunning(true);
       } else {
         const data = await response.json();
-        alert(data.error || 'Failed to start timer');
+        toast.error(data.error || 'Failed to start timer');
       }
     } catch (error) {
       console.error('Error starting timer:', error);

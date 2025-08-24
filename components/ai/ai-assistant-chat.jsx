@@ -75,9 +75,9 @@ export function AIAssistantChat({ isOpen, onClose }) {
     },
     {
       name: 'navigateToProject', 
-      description: 'Navigate to a specific project page. Use this after getting project ID from getProjects',
+      description: 'Navigate to a specific project page. Use the exact UUID from getProjects (not slug or name)',
       parameters: {
-        projectId: { type: 'string', description: 'Project ID to navigate to', required: true }
+        projectId: { type: 'string', description: 'Project UUID (not slug) - get this from getProjects response', required: true }
       },
       implementation: async ({ projectId }) => {
         router.push(`/projects/${projectId}`)
@@ -914,7 +914,9 @@ Use the tools when users ask for things you can help with. Always be helpful and
         <div className="flex items-center gap-2">
           <Brain className="h-4 w-4 text-primary" />
           <span className="font-medium">AI Assistant</span>
-          <Badge variant="secondary" className="text-xs">GPT-OSS 120B</Badge>
+          <Badge variant="secondary" className="text-xs">
+            {input.includes('gpt') ? 'GPT-OSS 120B' : 'MISTRAL SMALL 3.1'}
+          </Badge>
         </div>
         <Button variant="ghost" size="sm" onClick={onClose}>
           ✕

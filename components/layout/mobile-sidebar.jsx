@@ -56,8 +56,8 @@ export function MobileSidebar({
           <Link key={item.url} href={item.url} onClick={handleLinkClick}>
             <div
               className={cn(
-                "flex items-center gap-3 rounded-lg px-4 py-3 text-base transition-all hover:bg-accent hover:text-accent-foreground",
-                isActive && "bg-accent text-accent-foreground font-medium"
+                "flex items-center gap-3 rounded-lg px-4 py-3 text-base transition-all hover:bg-muted hover:text-foreground",
+                isActive && "bg-primary text-primary-foreground font-medium"
               )}
             >
               <Icon className="h-5 w-5" />

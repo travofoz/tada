@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -9,13 +9,78 @@ import { Badge } from '@/components/ui/badge';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Slider } from '@/components/ui/slider';
 import { Clock, Zap, AlertTriangle, CheckCircle, Brain, Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
+import { useRouter } from 'next/navigation';
+
+function SuggestionCarousel({ onSuggestionClick }) {
+  const [currentSuggestionIndex, setCurrentSuggestionIndex] = useState(0)
+  const [fadeKey, setFadeKey] = useState(0)
+
+  const suggestions = useMemo(() => [
+    'Design OnlyFans for houseplants (PlantFans) - subscribers pay to watch your succulents grow',
+    'Pokemon Go but you catch JavaScript errors in the wild and they\'re all TypeError: undefined',
+    'Create Duolingo but it teaches you how to explain technical debt to your PM',
+    'Build Tinder for APIs - developers swipe right on RESTful endpoints and left on SOAP',
+    'Social media for introverts where all posts are automatically deleted after 30 seconds',
+    'Spotify but it only plays music based on your current compile time and bug count',
+    'LinkedIn but every connection request must include a haiku about microservices',
+    'Dating app that matches people based on their preferred git branching strategy',
+    'Food delivery app that only delivers during production outages for maximum chaos',
+    'Twitter for code reviews where every comment must rhyme',
+    'Instagram but for error logs - beautifully formatted stack traces with vintage filters',
+    'Uber for rubber ducks - on-demand debugging assistance from bath toys',
+    'Discord server where every message must be written in proper commit message format',
+    'Real-time political sentiment visualizer that turns live Twitter feeds into animated cityscape silhouettes reflecting public mood',
+    'Smart prosthetic limb that learns user gait patterns and adjusts resistance to improve balance during varied terrain navigation',
+    'AI-powered dream journal analyzer that discovers recurring symbols and suggests creative writing prompts based on subconscious themes',
+    'Collaborative open-source map of quiet spots in cities, generated from crowd-sourced decibel measurements and visualized as calm zones',
+    'Microclimate monitor for rooftop gardens that automates irrigation based on sunlight exposure and wind patterns captured by tiny sensors',
+    'Smart knitting loom that translates ambient sound frequencies into stitch patterns, creating music-inspired textiles'
+  ], [])
+
+  useEffect(() => {
+    const interval = setInterval(() => {
+      setCurrentSuggestionIndex(prev => {
+        // Get next random index (different from current)
+        let newIndex = Math.floor(Math.random() * suggestions.length)
+        while (newIndex === prev && suggestions.length > 1) {
+          newIndex = Math.floor(Math.random() * suggestions.length)
+        }
+        return newIndex
+      })
+      setFadeKey(prev => prev + 1)
+    }, 9000)
+    
+    return () => clearInterval(interval)
+  }, [suggestions])
+
+  return (
+    <div className="flex justify-center mt-3 mb-2">
+      <button
+        key={fadeKey}
+        onClick={() => onSuggestionClick(suggestions[currentSuggestionIndex])}
+        className="text-xs px-3 py-1.5 bg-primary/10 hover:bg-primary/20 border border-primary/20 hover:border-primary/30 rounded-full text-primary hover:text-primary/90 transition-all duration-700 hover:scale-105 cursor-pointer"
+        style={{
+          animation: 'slideUpBounceSettle 1.5s cubic-bezier(0.68, -0.55, 0.265, 1.55) forwards'
+        }}
+      >
+        {suggestions[currentSuggestionIndex]}
+      </button>
+    </div>
+  )
+}
 
 export function TaskEstimationPage() {
+  const router = useRouter();
   const [taskDescription, setTaskDescription] = useState('');
   const [temperature, setTemperature] = useState(0.7);
   const [loading, setLoading] = useState(false);
   const [estimation, setEstimation] = useState(null);
   const [error, setError] = useState(null);
+
+  const handleSuggestionClick = (suggestion) => {
+    setTaskDescription(suggestion);
+  };
 
   const estimateTask = async () => {
     if (!taskDescription.trim()) return;
@@ -167,7 +232,9 @@ Project: ${taskDescription}`
           name: estimation.projectName,
           description: `AI-estimated project with ${estimation.tasks?.length || 0} tasks. Total time: ${estimation.totalHours?.likely || 0}h`,
           status: 'active',
-          priority: estimation.complexity === 'high' || estimation.complexity === 'very-high' ? 'high' : 'medium'
+          priority: estimation.complexity === 'high' || estimation.complexity === 'very-high' ? 'high' : 'medium',
+          methodology: (estimation.phases && estimation.phases.length > 0) ? 'waterfall' : 'kanban',
+          estimation: estimation
         })
       });
       
@@ -177,101 +244,21 @@ Project: ${taskDescription}`
         throw new Error(projectResult.error || 'Failed to create project');
       }
       
-      const projectId = projectResult.project.id;
-      console.log('Created project with ID:', projectId);
+      console.log('Created project with estimation data:', projectResult.project.id);
       
-      // Create a list for the project tasks
-      const listResponse = await fetch('/api/lists', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          name: `${estimation.projectName} Tasks`,
-          description: `Tasks for ${estimation.projectName} project`,
-          projectId: projectId
-        })
+      // Show success toast
+      toast.success(`Created project "${estimation.projectName}" with AI planning!`, {
+        description: 'Tasks, lists, and SWOT analysis have been generated.'
       });
       
-      const listResult = await listResponse.json();
-      if (!listResponse.ok) {
-        console.error('List creation failed:', listResult);
-        throw new Error(listResult.error || 'Failed to create list');
-      }
-      
-      const listId = listResult.list.id;
-      console.log('Created list with ID:', listId);
-      
-      // Create tasks for the list
-      let successCount = 0;
-      for (const task of estimation.tasks || []) {
-        try {
-          const taskResponse = await fetch('/api/tasks', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              title: task.name,
-              description: task.description || '',
-              projectId: projectId,
-              status: 'pending',
-              priority: task.priority || 'medium',
-              estimatedHours: task.hours?.likely || null,
-              trackTime: true
-            })
-          });
-          
-          const taskResult = await taskResponse.json();
-          if (taskResponse.ok) {
-            successCount++;
-          } else {
-            console.error(`Failed to create task "${task.name}":`, taskResult);
-          }
-        } catch (taskError) {
-          console.error(`Error creating task "${task.name}":`, taskError);
-        }
-      }
-      
-      // Create SWOT analysis for the project
-      if (estimation.swot) {
-        try {
-          const response = await fetch('/api/swot', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({
-              projectId: projectId,
-              swotData: estimation.swot,
-              source: 'ai_estimation'
-            })
-          });
-          
-          if (response.ok) {
-            console.log('SWOT analysis created successfully');
-          } else {
-            console.error('Failed to create SWOT analysis');
-          }
-        } catch (swotError) {
-          console.error('Error creating SWOT analysis:', swotError);
-        }
-      }
-      
-      // Show success
-      alert(`Created project "${estimation.projectName}" with ${successCount} out of ${estimation.tasks?.length || 0} tasks successfully!`);
-      
-      // Clear form
-      setEstimation(null);
-      setTaskDescription('');
-      setTemperature(0.7);
-      
-      // Refresh to show new tasks (could use router.refresh() instead)
-      window.location.href = '/dashboard';
+      // Navigate to created project
+      router.push(`/projects/${projectResult.project.id}`);
       
     } catch (error) {
       console.error('Error creating tasks:', error);
-      alert('Failed to create tasks: ' + error.message);
+      toast.error('Failed to create project', {
+        description: error.message
+      });
     }
   };
 
@@ -284,9 +271,11 @@ Project: ${taskDescription}`
             <Brain className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">AI Project Estimation</h1>
+            <h1 className="text-3xl font-bold tracking-tight">AI Project Planner*</h1>
             <p className="text-muted-foreground">
-              Get intelligent project breakdowns with time estimates, SWOT analysis, and task planning
+              *AI is just a fancy autocomplete that somehow plans your projects better than you do
+              <br />
+              Get intelligent breakdowns with time estimates, SWOT analysis, and task planning (or at least vibes-based guessing)
             </p>
           </div>
         </div>
@@ -299,7 +288,7 @@ Project: ${taskDescription}`
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <Sparkles className="h-5 w-5 text-primary" />
-                Project Description
+                Describe Your Chaos
               </CardTitle>
             </CardHeader>
             <CardContent className="space-y-6">
@@ -321,10 +310,11 @@ Project: ${taskDescription}`
                   }}
                 />
                 <p className="text-xs text-muted-foreground">
-                  💡 Pro tip: Be specific! Include technology preferences, features, and constraints.
+                  💡 Pro tip: Be specific! Include tech stack preferences, features, and the inevitable scope creep.
                   <br />
-                  Press Cmd+Enter (Mac) or Ctrl+Enter (PC) to submit.
+                  Press Cmd+Enter (Mac) or Ctrl+Enter (PC) to let the AI judge your life choices.
                 </p>
+                <SuggestionCarousel onSuggestionClick={handleSuggestionClick} />
               </div>
 
               {/* Temperature Control */}

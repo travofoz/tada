@@ -58,7 +58,8 @@ export async function POST(request) {
       dueDate,
       teamId,
       parentId,
-      estimation
+      estimation,
+      methodology = 'kanban'
     } = body;
 
 
@@ -82,19 +83,24 @@ export async function POST(request) {
     });
     
     // Create project
-    projectDb.create({
-      id: projectId,
-      ownerUserId: session.user.id,
-      teamId: teamId || null,
-      parentId: parentId || null,
-      name: name.trim(),
-      description: description || null,
-      slug: slug || null,
-      color,
-      status,
-      priority,
-      dueDate: dueDate ? new Date(dueDate).toISOString() : null
-    });
+    database.insert(
+      `INSERT INTO projects (id, owner_user_id, team_id, parent_id, name, description, slug, color, status, priority, due_date, methodology) 
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        projectId,
+        session.user.id,
+        teamId || null,
+        parentId || null,
+        name.trim(),
+        description || null,
+        slug || null,
+        color,
+        status,
+        priority,
+        dueDate ? new Date(dueDate).toISOString() : null,
+        methodology
+      ]
+    );
 
     // Log activity
     const activityId = uuidv7();

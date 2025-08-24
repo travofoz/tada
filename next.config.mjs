@@ -21,7 +21,7 @@ const nextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "default-src 'self' https://meatspace.lol; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://meatspace.lol https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://meatspace.lol https://simple-ai.travis-522.workers.dev wss://meatspace.lol; frame-ancestors 'none';"
+            value: "default-src 'self' https://meatspace.lol; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://meatspace.lol https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: https:; connect-src 'self' https://meatspace.lol https://simple-ai-assistant.travis-522.workers.dev wss://meatspace.lol; frame-ancestors 'none';"
           },
           {
             key: 'X-Frame-Options',

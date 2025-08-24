@@ -38,7 +38,9 @@ export default async function ProjectDetailPage({ params }) {
 
   // Get project lists and tasks
   const lists = database.select(
-    'SELECT * FROM lists WHERE project_id = ? ORDER BY position, created_at',
+    project.methodology === 'waterfall' 
+      ? 'SELECT * FROM lists WHERE project_id = ? ORDER BY phase_order, position, created_at'
+      : 'SELECT * FROM lists WHERE project_id = ? ORDER BY position, created_at',
     [id]
   )
 
@@ -87,7 +89,7 @@ export default async function ProjectDetailPage({ params }) {
         </div>
 
         {/* Project Stats */}
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 md:grid-cols-5">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">Status</CardTitle>
@@ -95,6 +97,17 @@ export default async function ProjectDetailPage({ params }) {
             <CardContent>
               <Badge variant={project.status === 'active' ? 'default' : 'secondary'}>
                 {project.status}
+              </Badge>
+            </CardContent>
+          </Card>
+          
+          <Card>
+            <CardHeader className="pb-2">
+              <CardTitle className="text-sm font-medium">Methodology</CardTitle>
+            </CardHeader>
+            <CardContent>
+              <Badge variant={project.methodology === 'waterfall' ? 'outline' : 'default'}>
+                {project.methodology}
               </Badge>
             </CardContent>
           </Card>
@@ -129,22 +142,25 @@ export default async function ProjectDetailPage({ params }) {
 
         {/* Project Management Views */}
         <Tabs defaultValue="overview" className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6">
+          <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <List className="h-4 w-4" />
               Overview
             </TabsTrigger>
-            <TabsTrigger value="kanban" className="flex items-center gap-2">
-              <Kanban className="h-4 w-4" />
-              Kanban
-            </TabsTrigger>
+            {project.methodology === 'kanban' ? (
+              <TabsTrigger value="kanban" className="flex items-center gap-2">
+                <Kanban className="h-4 w-4" />
+                Kanban
+              </TabsTrigger>
+            ) : (
+              <TabsTrigger value="waterfall" className="flex items-center gap-2">
+                <Timer className="h-4 w-4" />
+                Phases
+              </TabsTrigger>
+            )}
             <TabsTrigger value="gantt" className="flex items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Gantt
-            </TabsTrigger>
-            <TabsTrigger value="waterfall" className="flex items-center gap-2">
-              <Timer className="h-4 w-4" />
-              Waterfall
             </TabsTrigger>
             <TabsTrigger value="analytics" className="flex items-center gap-2">
               <TrendingUp className="h-4 w-4" />
@@ -197,19 +213,60 @@ export default async function ProjectDetailPage({ params }) {
 
             {/* Lists and Tasks */}
             <div className="space-y-4">
-              <h2 className="text-2xl font-bold">Lists & Tasks</h2>
+              <h2 className="text-2xl font-bold">
+                {project.methodology === 'waterfall' ? 'Project Phases' : 'Lists & Tasks'}
+              </h2>
               {lists.length > 0 ? (
                 <div className="space-y-4">
-                  {lists.map((list) => (
+                  {lists.map((list, index) => (
                     <Card key={list.id}>
                       <CardHeader>
-                        <CardTitle>{list.name}</CardTitle>
+                        <CardTitle className="flex items-center gap-2">
+                          {project.methodology === 'waterfall' && (
+                            <Badge variant="outline" className="text-xs">
+                              Phase {list.phase_order + 1}
+                            </Badge>
+                          )}
+                          {list.name}
+                        </CardTitle>
                         <CardDescription>{list.description}</CardDescription>
                       </CardHeader>
                       <CardContent>
-                        <div className="text-sm text-muted-foreground">
-                          Tasks for this list would be displayed here
-                        </div>
+                        {(() => {
+                          const listTasks = tasks.filter(task => task.list_id === list.id)
+                          return listTasks.length > 0 ? (
+                            <div className="space-y-2">
+                              {listTasks.map((task) => (
+                                <div key={task.id} className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
+                                  <div className="flex-1">
+                                    <h4 className="font-medium">{task.title}</h4>
+                                    {task.description && (
+                                      <p className="text-sm text-muted-foreground">{task.description}</p>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <Badge variant={
+                                      task.priority === 'high' ? 'destructive' :
+                                      task.priority === 'medium' ? 'default' : 'secondary'
+                                    }>
+                                      {task.priority}
+                                    </Badge>
+                                    <Badge variant={
+                                      task.status === 'completed' ? 'outline' :
+                                      task.status === 'in_progress' ? 'default' : 'secondary'
+                                    }>
+                                      {task.status}
+                                    </Badge>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          ) : (
+                            <div className="text-sm text-muted-foreground">
+                              No tasks in this list yet
+                            </div>
+                          )
+                        })()}
                       </CardContent>
                     </Card>
                   ))}
@@ -224,20 +281,27 @@ export default async function ProjectDetailPage({ params }) {
             </div>
           </TabsContent>
 
-          <TabsContent value="kanban">
-            <KanbanBoard projectId={id} initialTasks={tasks} />
-          </TabsContent>
+          {project.methodology === 'kanban' ? (
+            <TabsContent value="kanban">
+              <KanbanBoard projectId={id} initialTasks={tasks} />
+            </TabsContent>
+          ) : (
+            <TabsContent value="waterfall">
+              <WaterfallTimeline projectId={id} initialTasks={tasks} methodology="waterfall" />
+            </TabsContent>
+          )}
 
           <TabsContent value="gantt">
             <Card>
               <CardContent className="p-6">
-                <GanttChart projectId={id} />
+                <GanttChart 
+                  projectId={id} 
+                  methodology={project.methodology}
+                  tasks={tasks}
+                  lists={lists}
+                />
               </CardContent>
             </Card>
-          </TabsContent>
-
-          <TabsContent value="waterfall">
-            <WaterfallTimeline projectId={id} initialTasks={tasks} />
           </TabsContent>
 
           <TabsContent value="analytics">

@@ -637,7 +637,7 @@ export default function Home() {
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                      <span>Accounts for "quick refactor" that takes 3 months</span>
+                      <span>Accounts for &quot;quick refactor&quot; that takes 3 months</span>
                     </li>
                     <li className="flex items-start gap-2">
                       <div className="w-1.5 h-1.5 bg-green-500 rounded-full mt-1.5 flex-shrink-0"></div>

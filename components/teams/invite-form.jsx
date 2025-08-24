@@ -13,6 +13,7 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { UserPlus, Copy, Check } from 'lucide-react';
+import { toast } from 'sonner';
 
 export function InviteForm({ teamSlug, onInvite, onCancel }) {
   const [formData, setFormData] = useState({
@@ -38,11 +39,11 @@ export function InviteForm({ teamSlug, onInvite, onCancel }) {
         onInvite?.(data.invitation);
       } else {
         const error = await response.json();
-        alert(error.error || 'Failed to send invitation');
+        toast.error(error.error || 'Failed to send invitation');
       }
     } catch (error) {
       console.error('Invitation error:', error);
-      alert('Failed to send invitation');
+      toast.error('Failed to send invitation');
     }
   };
 

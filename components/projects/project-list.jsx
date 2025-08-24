@@ -138,6 +138,9 @@ export function ProjectList({ teamId = null }) {
                       <Badge className={`${priorityColors[project.priority]} text-white text-xs`}>
                         {project.priority}
                       </Badge>
+                      <Badge variant={project.methodology === 'waterfall' ? 'outline' : 'default'} className="text-xs">
+                        {project.methodology}
+                      </Badge>
                     </div>
                   </div>
                   <Button size="sm" variant="ghost">

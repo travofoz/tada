@@ -31,6 +31,7 @@ import {
   Trash2,
   Edit
 } from 'lucide-react';
+import { toast } from 'sonner';
 
 const channelTypeOptions = [
   { value: 'text', label: 'Text Channel', icon: Hash, description: 'Regular chat channel' },
@@ -71,11 +72,11 @@ export function ChannelManagement({ teamSlug, channels = [], onChannelCreated, u
         setIsCreateDialogOpen(false);
       } else {
         const error = await response.json();
-        alert(`Error: ${error.error}`);
+        toast.error(`Error: ${error.error}`);
       }
     } catch (error) {
       console.error('Error creating channel:', error);
-      alert('Failed to create channel');
+      toast.error('Failed to create channel');
     } finally {
       setIsSubmitting(false);
     }
@@ -104,11 +105,11 @@ export function ChannelManagement({ teamSlug, channels = [], onChannelCreated, u
         setEditingChannel(null);
       } else {
         const error = await response.json();
-        alert(`Error: ${error.error}`);
+        toast.error(`Error: ${error.error}`);
       }
     } catch (error) {
       console.error('Error updating channel:', error);
-      alert('Failed to update channel');
+      toast.error('Failed to update channel');
     } finally {
       setIsSubmitting(false);
     }
@@ -128,11 +129,11 @@ export function ChannelManagement({ teamSlug, channels = [], onChannelCreated, u
         onChannelCreated?.(); // Trigger refresh
       } else {
         const error = await response.json();
-        alert(`Error: ${error.error}`);
+        toast.error(`Error: ${error.error}`);
       }
     } catch (error) {
       console.error('Error deleting channel:', error);
-      alert('Failed to delete channel');
+      toast.error('Failed to delete channel');
     }
   };
 
