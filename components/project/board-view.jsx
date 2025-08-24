@@ -246,14 +246,71 @@ function KanbanColumn({ column, tasks, index }) {
   );
 }
 
-export function KanbanBoard({ projectId, initialTasks = [] }) {
+export function BoardView({ projectId, initialTasks = [], projectConfig = {} }) {
   const [tasks, setTasks] = useState(initialTasks);
-  const [columns, setColumns] = useState([
-    { id: 'pending', title: 'To Do' },
-    { id: 'in_progress', title: 'In Progress' },
-    { id: 'review', title: 'Review' },
-    { id: 'completed', title: 'Done' }
-  ]);
+  const [project, setProject] = useState(null);
+  
+  // Default configuration - can be overridden by project settings
+  const defaultConfig = {
+    task_statuses: ['backlog', 'to_do', 'in_progress', 'review', 'done'],
+    default_status: 'to_do',
+    wip_limits: {
+      in_progress: 3,
+      review: 2
+    },
+    allow_multiple_active: true,
+    show_assignee: true,
+    show_due_dates: true,
+    show_estimates: true
+  };
+
+  const config = { ...defaultConfig, ...projectConfig };
+  const [columns, setColumns] = useState(
+    config.task_statuses.map(status => ({
+      id: status,
+      title: COLUMN_CONFIG[status]?.title || status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+      color: COLUMN_CONFIG[status]?.color || 'border-border bg-muted/50',
+      icon: COLUMN_CONFIG[status]?.icon || Circle,
+      limit: config.wip_limits?.[status] || null
+    }))
+  );
+
+  // Fetch project configuration if projectId is provided
+  useEffect(() => {
+    if (projectId && projectId !== 'all') {
+      fetchProjectConfig();
+    }
+  }, [projectId]);
+
+  const fetchProjectConfig = async () => {
+    try {
+      const response = await fetch(`/api/projects/${projectId}`);
+      if (response.ok) {
+        const data = await response.json();
+        setProject(data.project);
+        
+        // Update configuration based on project settings
+        if (data.project.settings) {
+          const projectSettings = typeof data.project.settings === 'string' 
+            ? JSON.parse(data.project.settings) 
+            : data.project.settings;
+          
+          const newConfig = { ...defaultConfig, ...projectSettings };
+          setColumns(
+            newConfig.task_statuses.map(status => ({
+              id: status,
+              title: COLUMN_CONFIG[status]?.title || status.replace('_', ' ').replace(/\b\w/g, l => l.toUpperCase()),
+              color: COLUMN_CONFIG[status]?.color || 'border-border bg-muted/50',
+              icon: COLUMN_CONFIG[status]?.icon || Circle,
+              limit: newConfig.wip_limits?.[status] || null
+            }))
+          );
+        }
+      }
+    } catch (error) {
+      console.error('Error fetching project config:', error);
+    }
+  };
 
   // Group tasks by status
   const tasksByStatus = tasks.reduce((acc, task) => {

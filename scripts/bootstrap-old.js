@@ -111,7 +111,7 @@ async function bootstrap() {
   const systemConfigs = [
     ['project_statuses', JSON.stringify(['active', 'on_hold', 'completed', 'archived', 'cancelled']), 'Default project status values'],
     ['project_priorities', JSON.stringify(['low', 'medium', 'high', 'urgent', 'critical']), 'Default project priority values'],
-    ['methodologies', JSON.stringify(['kanban', 'waterfall', 'custom']), 'Available project methodologies'],
+    ['methodologies', JSON.stringify(['board', 'waterfall', 'custom']), 'Available project methodologies'],
     ['task_priorities', JSON.stringify(['low', 'medium', 'high', 'urgent']), 'Default task priority values'],
     ['notification_types', JSON.stringify(['info', 'warning', 'success', 'error', 'announcement']), 'System notification types'],
     ['note_types', JSON.stringify(['update', 'status_change', 'assignment', 'due_date', 'milestone', 'general']), 'Available note types'],
@@ -171,32 +171,32 @@ ORG_USER_PASSWORD=${orgPassword}
 
 async function createDemoUserData(db) {
   // Kanban project
-  const kanbanProjectId = uuidv7();
+  const boardProjectId = uuidv7();
   const insertProject = db.prepare(`
     INSERT INTO projects (id, name, description, color, methodology, status, priority)
     VALUES (?, ?, ?, ?, ?, ?, ?)
   `);
   
-  const kanbanSettings = JSON.stringify({
+  const boardSettings = JSON.stringify({
     task_statuses: ['backlog', 'to_do', 'in_progress', 'review', 'done', 'blocked'],
     default_status: 'to_do',
     max_task_depth: 3
   });
 
   insertProject.run(
-    kanbanProjectId,
+    boardProjectId,
     'Mobile App MVP',
     'Build a minimal viable product for our mobile application with core features',
     '#10b981',
-    'kanban', 
+    'board', 
     'active',
     'high'
   );
   
   // Update project settings
-  db.prepare('UPDATE projects SET settings = ? WHERE id = ?').run(kanbanSettings, kanbanProjectId);
+  db.prepare('UPDATE projects SET settings = ? WHERE id = ?').run(boardSettings, boardProjectId);
   
-  // Kanban tasks (hierarchical) - using kanban statuses
+  // Kanban tasks (hierarchical) - using board statuses
   const taskData = [
     { title: 'Frontend Development', parent: null, status: 'in_progress' },
     { title: 'User Authentication', parent: 'Frontend Development', status: 'done' },
@@ -233,7 +233,7 @@ async function createDemoUserData(db) {
     
     insertTask.run(
       taskId,
-      kanbanProjectId,
+      boardProjectId,
       parentId,
       task.title,
       task.status,
@@ -311,7 +311,7 @@ async function createAdminDemoData(db) {
     'System Administration',
     'Ongoing system maintenance and administrative tasks',
     '#ef4444',
-    'kanban',
+    'board',
     'active'
   );
   

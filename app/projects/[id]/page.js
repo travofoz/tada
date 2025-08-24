@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { ArrowLeft, Target, AlertTriangle, TrendingUp, Zap, BarChart3, Calendar, Kanban, Timer, List } from 'lucide-react'
 import Link from 'next/link'
-import { KanbanBoard } from '@/components/project/kanban-board'
+import { BoardView } from '@/components/project/board-view'
 import { WaterfallTimeline } from '@/components/project/waterfall-timeline'
 import { GanttChart } from '@/components/project/gantt-chart'
 import { ProjectAnalytics } from '@/components/analytics/project-analytics'
@@ -147,10 +147,10 @@ export default async function ProjectDetailPage({ params }) {
               <List className="h-4 w-4" />
               Overview
             </TabsTrigger>
-            {project.methodology === 'kanban' ? (
-              <TabsTrigger value="kanban" className="flex items-center gap-2">
+            {project.methodology === 'board' ? (
+              <TabsTrigger value="board" className="flex items-center gap-2">
                 <Kanban className="h-4 w-4" />
-                Kanban
+                Board
               </TabsTrigger>
             ) : (
               <TabsTrigger value="waterfall" className="flex items-center gap-2">
@@ -281,9 +281,9 @@ export default async function ProjectDetailPage({ params }) {
             </div>
           </TabsContent>
 
-          {project.methodology === 'kanban' ? (
-            <TabsContent value="kanban">
-              <KanbanBoard projectId={id} initialTasks={tasks} />
+          {project.methodology === 'board' ? (
+            <TabsContent value="board">
+              <BoardView projectId={id} initialTasks={tasks} />
             </TabsContent>
           ) : (
             <TabsContent value="waterfall">

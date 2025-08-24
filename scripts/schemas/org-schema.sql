@@ -35,7 +35,7 @@ CREATE TABLE org_projects (
   color TEXT DEFAULT '#3b82f6',
   status TEXT DEFAULT 'active' NOT NULL, -- Values defined in org settings
   priority TEXT DEFAULT 'medium' NOT NULL, -- Values defined in org settings
-  methodology TEXT DEFAULT 'kanban' NOT NULL, -- Values defined in org settings
+  methodology TEXT DEFAULT 'board' NOT NULL, -- Values defined in org settings
   assigned_team_id TEXT REFERENCES org_teams(id),
   due_date DATETIME,
   completed_at DATETIME,

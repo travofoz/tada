@@ -122,7 +122,7 @@ CREATE TABLE projects (
   color TEXT DEFAULT '#3b82f6',
   status TEXT DEFAULT 'active',     -- Configurable
   priority TEXT DEFAULT 'medium',   -- Configurable  
-  methodology TEXT DEFAULT 'kanban', -- Configurable
+  methodology TEXT DEFAULT 'board', -- Configurable
   due_date DATETIME,
   completed_at DATETIME,
   settings TEXT DEFAULT '{}',       -- JSON: custom statuses, etc

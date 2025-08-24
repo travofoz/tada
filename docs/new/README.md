@@ -7,7 +7,7 @@ This directory contains the comprehensive documentation for TADA's new multi-dat
 - **`architecture.md`** - Core system architecture and database design
 - **`database-schemas.md`** - Complete schema documentation for all databases
 - **`configuration-system.md`** - Configurable enum system and settings
-- **`methodologies.md`** - Project methodology support (kanban, scrum, waterfall)
+- **`methodologies.md`** - Project methodology support (board, scrum, waterfall)
 - **`hierarchical-tasks.md`** - Task hierarchy replacing the old todos/lists model
 - **`webhooks.md`** - Comprehensive webhook system design
 - **`notifications.md`** - Multi-level notification system
@@ -31,4 +31,4 @@ This directory contains the comprehensive documentation for TADA's new multi-dat
 - **Real-time Collaboration**: WebSocket-based live updates
 - **Built-in Support**: Integrated support ticket system for admins
 - **Time Tracking**: Detailed time tracking with analytics
-- **Project Methodologies**: Native support for kanban, waterfall, and custom workflows
+- **Project Methodologies**: Native support for board, waterfall, and custom workflows

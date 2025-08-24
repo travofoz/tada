@@ -8,7 +8,7 @@ This guide covers the migration from TADA's original single-database architectur
 - **Single database** → **Multi-database architecture** (system, teams, users, orgs)
 - **Todos + Lists** → **Hierarchical tasks**
 - **Hard-coded enums** → **Configurable statuses and priorities**
-- **Simple project structure** → **Methodology-based projects** (kanban, waterfall, custom)
+- **Simple project structure** → **Methodology-based projects** (board, waterfall, custom)
 
 ### Data Preservation
 - All existing data is preserved during migration

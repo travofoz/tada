@@ -197,7 +197,7 @@ Most tools accept optional `teamId` and `orgId` parameters to specify context.
 const project = await createProject({
   name: "Website Redesign",
   description: "Complete website overhaul",
-  methodology: "kanban"
+  methodology: "board"
 });
 
 // 2. Create tasks

@@ -7,7 +7,7 @@ import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { TaskTree } from '@/components/tasks/task-tree';
 import { ProjectList } from '@/components/projects/project-list';
-import { KanbanBoard } from '@/components/project/kanban-board';
+import { BoardView } from '@/components/project/board-view';
 import { TaskForm } from '@/components/tasks/task-form';
 import { Plus, Grid, List, TreePine, Kanban, BarChart3, Calendar } from 'lucide-react';
 
@@ -154,9 +154,9 @@ export function ProjectDashboard() {
             <TreePine className="h-4 w-4" />
             Tree View
           </TabsTrigger>
-          <TabsTrigger value="kanban" className="flex items-center gap-2">
+          <TabsTrigger value="board" className="flex items-center gap-2">
             <Kanban className="h-4 w-4" />
-            Kanban
+            Board
           </TabsTrigger>
           <TabsTrigger value="list" className="flex items-center gap-2">
             <List className="h-4 w-4" />
@@ -180,10 +180,10 @@ export function ProjectDashboard() {
           <TaskTree />
         </TabsContent>
 
-        <TabsContent value="kanban">
+        <TabsContent value="board">
           <Card>
             <CardContent className="p-6">
-              <KanbanBoard projectId="all" />
+              <BoardView projectId="all" />
             </CardContent>
           </Card>
         </TabsContent>

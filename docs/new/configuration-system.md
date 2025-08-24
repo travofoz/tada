@@ -36,7 +36,7 @@ CREATE TABLE system_config (
 {
   "task_statuses": ["pending", "in_progress", "review", "completed", "blocked"],
   "priorities": ["low", "medium", "high", "urgent"],
-  "methodologies": ["kanban", "waterfall", "custom"],
+  "methodologies": ["board", "waterfall", "custom"],
   "project_statuses": ["active", "on_hold", "completed", "archived"],
   "notification_types": ["info", "warning", "success", "error"]
 }
@@ -166,7 +166,7 @@ Rules and transitions between states.
 const systemConfigs = [
   ['project_statuses', JSON.stringify(['active', 'on_hold', 'completed', 'archived', 'cancelled']), 'Default project status values'],
   ['project_priorities', JSON.stringify(['low', 'medium', 'high', 'urgent', 'critical']), 'Default project priority values'],
-  ['methodologies', JSON.stringify(['kanban', 'waterfall', 'custom']), 'Available project methodologies'],
+  ['methodologies', JSON.stringify(['board', 'waterfall', 'custom']), 'Available project methodologies'],
   ['task_priorities', JSON.stringify(['low', 'medium', 'high', 'urgent']), 'Default task priority values'],
   ['notification_types', JSON.stringify(['info', 'warning', 'success', 'error', 'announcement']), 'System notification types'],
   ['note_types', JSON.stringify(['update', 'status_change', 'assignment', 'due_date', 'milestone', 'general']), 'Available note types'],
@@ -179,7 +179,7 @@ const systemConfigs = [
 ### Methodology-Specific Defaults
 ```javascript
 // Kanban methodology defaults
-const kanbanSettings = {
+const boardSettings = {
   task_statuses: ['backlog', 'to_do', 'in_progress', 'review', 'done'],
   default_status: 'backlog',
   max_task_depth: 3,

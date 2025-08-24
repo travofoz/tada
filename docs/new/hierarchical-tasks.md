@@ -156,7 +156,7 @@ Tasks can be moved within the hierarchy:
 ```
 
 ### Kanban Board View
-Tasks can be flattened for kanban display:
+Tasks can be flattened for board display:
 - Show all tasks regardless of hierarchy
 - Group by status columns
 - Maintain parent-child visual indicators
@@ -269,7 +269,7 @@ CREATE INDEX idx_tasks_project_status ON tasks(project_id, status);
 ### Caching Strategies
 - Cache task counts per parent
 - Cache completion percentages 
-- Cache flattened views for kanban boards
+- Cache flattened views for board boards
 - Invalidate caches on hierarchy changes
 
 ## API Endpoints
@@ -318,7 +318,7 @@ POST /api/tasks/bulk
 - Inline editing capabilities
 
 ### Integration Points
-- Works with existing kanban boards
+- Works with existing board boards
 - Supports gantt chart views
 - Compatible with time tracking
 - Integrates with search and filters

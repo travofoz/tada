@@ -145,8 +145,8 @@ Administrators can set organization-wide defaults:
 ```sql
 -- System configuration
 INSERT INTO system_config (key, value, description) VALUES 
-('default_methodology', '"kanban"', 'Default methodology for new projects'),
-('methodology_templates', '{"kanban": {...}, "waterfall": {...}}', 'Methodology templates');
+('default_methodology', '"board"', 'Default methodology for new projects'),
+('methodology_templates', '{"board": {...}, "waterfall": {...}}', 'Methodology templates');
 ```
 
 ### Project-Level Customization

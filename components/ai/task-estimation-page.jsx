@@ -233,7 +233,7 @@ Project: ${taskDescription}`
           description: `AI-estimated project with ${estimation.tasks?.length || 0} tasks. Total time: ${estimation.totalHours?.likely || 0}h`,
           status: 'active',
           priority: estimation.complexity === 'high' || estimation.complexity === 'very-high' ? 'high' : 'medium',
-          methodology: (estimation.phases && estimation.phases.length > 0) ? 'waterfall' : 'kanban',
+          methodology: (estimation.phases && estimation.phases.length > 0) ? 'waterfall' : 'board',
           estimation: estimation
         })
       });

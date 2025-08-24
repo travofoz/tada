@@ -161,7 +161,7 @@ All enum values are configurable through JSON settings:
 {
   "task_statuses": ["pending", "in_progress", "completed", "blocked"],
   "priorities": ["low", "medium", "high", "urgent"],
-  "project_methodologies": ["kanban", "scrum", "waterfall", "hybrid"]
+  "project_methodologies": ["board", "scrum", "waterfall", "hybrid"]
 }
 ```
 

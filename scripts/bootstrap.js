@@ -188,8 +188,27 @@ async function bootstrap() {
     const systemConfigs = [
       ['project_statuses', JSON.stringify(['active', 'on_hold', 'completed', 'archived', 'cancelled']), 'Default project status values'],
       ['project_priorities', JSON.stringify(['low', 'medium', 'high', 'urgent', 'critical']), 'Default project priority values'],
-      ['methodologies', JSON.stringify(['kanban', 'waterfall', 'custom']), 'Available project methodologies'],
+      ['methodologies', JSON.stringify(['board', 'waterfall', 'custom']), 'Available project methodologies'],
       ['task_priorities', JSON.stringify(['low', 'medium', 'high', 'urgent']), 'Default task priority values'],
+      ['task_statuses_board', JSON.stringify(['backlog', 'to_do', 'in_progress', 'review', 'done', 'blocked']), 'Default task statuses for board methodology'],
+      ['task_statuses_waterfall', JSON.stringify(['not_started', 'in_progress', 'completed', 'cancelled']), 'Default task statuses for waterfall methodology'],
+      ['board_config_defaults', JSON.stringify({
+        task_statuses: ['backlog', 'to_do', 'in_progress', 'review', 'done'],
+        default_status: 'to_do',
+        wip_limits: { in_progress: 3, review: 2 },
+        allow_multiple_active: true,
+        show_assignee: true,
+        show_due_dates: true,
+        show_estimates: true
+      }), 'Default board view configuration settings'],
+      ['waterfall_config_defaults', JSON.stringify({
+        task_statuses: ['not_started', 'in_progress', 'completed'],
+        default_status: 'not_started',
+        show_phases: true,
+        show_dependencies: true,
+        show_timeline: true,
+        enforce_sequential: false
+      }), 'Default waterfall methodology configuration settings'],
       ['notification_types', JSON.stringify(['info', 'warning', 'success', 'error', 'announcement']), 'System notification types'],
       ['note_types', JSON.stringify(['update', 'status_change', 'assignment', 'due_date', 'milestone', 'general']), 'Available note types'],
       ['support_categories', JSON.stringify(['general', 'billing', 'technical', 'feature_request', 'bug_report', 'account']), 'Support ticket categories'],

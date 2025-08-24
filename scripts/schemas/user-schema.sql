@@ -12,7 +12,7 @@ CREATE TABLE projects (
   color TEXT DEFAULT '#3b82f6',
   status TEXT DEFAULT 'active' NOT NULL, -- Values defined in system/org settings
   priority TEXT DEFAULT 'medium' NOT NULL, -- Values defined in project.settings
-  methodology TEXT DEFAULT 'kanban' NOT NULL, -- Values defined in system/org settings
+  methodology TEXT DEFAULT 'board' NOT NULL, -- Values defined in system/org settings
   due_date DATETIME,
   completed_at DATETIME,
   settings TEXT DEFAULT '{}', -- JSON: max_task_depth, team sharing, etc

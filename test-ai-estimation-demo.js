@@ -45,7 +45,7 @@ const tasksToEstimate = [
     complexity: "medium"
   },
   {
-    description: "Create responsive dashboard with drag-and-drop kanban boards using React DnD",
+    description: "Create responsive dashboard with drag-and-drop board view using React DnD",
     type: "ui-ux",
     complexity: "high"
   },

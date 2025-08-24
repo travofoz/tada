@@ -51,7 +51,7 @@ export async function GET(request) {
  * @param {string} name - Project name (required)
  * @param {string} [description] - Project description
  * @param {string} [color] - Project color (hex)
- * @param {string} [methodology] - Project methodology (kanban, waterfall, custom)
+ * @param {string} [methodology] - Project methodology (board, waterfall, custom)
  * @param {string} [priority] - Project priority (low, medium, high, urgent)
  * @param {string} [dueDate] - Project due date (ISO string)
  * @param {string} [teamId] - Team ID for team projects
