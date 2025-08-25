@@ -41,11 +41,11 @@ export function ProjectList({ teamId = null }) {
 
   const fetchProjects = async () => {
     try {
-      const url = teamId ? `/api/projects?teamId=${teamId}` : '/api/projects';
+      const url = teamId ? `/api/tasks?teamId=${teamId}&is_project=true` : '/api/tasks';
       const response = await fetch(url);
       if (response.ok) {
         const data = await response.json();
-        setProjects(data.projects || []);
+        setProjects(data.tasks?.filter(t => t.is_project) || []);
       }
     } catch (error) {
       console.error('Error fetching projects:', error);
@@ -132,7 +132,7 @@ export function ProjectList({ teamId = null }) {
                         href={`/projects/${project.slug || project.id}`}
                         className="hover:underline"
                       >
-                        {project.name}
+                        {project.title}
                       </Link>
                     </CardTitle>
                     <div className="flex gap-2 mt-2">

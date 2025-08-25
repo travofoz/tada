@@ -140,7 +140,7 @@ function TimerControls({ onStart, projects, tasks }) {
   };
 
   const filteredTasks = selectedProject 
-    ? tasks.filter(task => task.project_id === selectedProject)
+    ? tasks.filter(task => task.parent_id === selectedProject)
     : tasks;
 
   return (
@@ -172,7 +172,7 @@ function TimerControls({ onStart, projects, tasks }) {
                 <SelectItem value="none">No project</SelectItem>
                 {projects.map(project => (
                   <SelectItem key={project.id} value={project.id}>
-                    {project.name}
+                    {project.title}
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -250,9 +250,9 @@ function RecentSessions({ sessions }) {
                   <div className="flex items-center gap-2 mt-1 text-xs text-muted-foreground">
                     <Calendar className="h-3 w-3" />
                     <span>{new Date(session.start_time).toLocaleDateString()}</span>
-                    {session.project_name && (
+                    {session.project_title && (
                       <Badge variant="outline" className="text-xs px-1.5 py-0.5">
-                        {session.project_name}
+                        {session.project_title}
                       </Badge>
                     )}
                   </div>
@@ -377,10 +377,10 @@ export function TimeTracker({ userId }) {
 
   const loadProjects = async () => {
     try {
-      const response = await fetch('/api/projects');
+      const response = await fetch('/api/tasks');
       if (response.ok) {
         const data = await response.json();
-        setProjects(data.projects || []);
+        setProjects(data.tasks?.filter(t => t.is_project) || []);
       }
     } catch (error) {
       console.error('Error loading projects:', error);

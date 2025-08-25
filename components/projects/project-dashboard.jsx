@@ -22,19 +22,13 @@ export function ProjectDashboard() {
 
   const fetchData = async () => {
     try {
-      const [projectsResponse, tasksResponse] = await Promise.all([
-        fetch('/api/projects'),
-        fetch('/api/tasks')
-      ]);
+      const response = await fetch('/api/tasks');
       
-      if (projectsResponse.ok) {
-        const projectsData = await projectsResponse.json();
-        setProjects(projectsData.projects || []);
-      }
-      
-      if (tasksResponse.ok) {
-        const tasksData = await tasksResponse.json();
-        setTasks(tasksData.tasks || []);
+      if (response.ok) {
+        const data = await response.json();
+        const allTasks = data.tasks || [];
+        setTasks(allTasks);
+        setProjects(allTasks.filter(t => t.is_project));
       }
     } catch (error) {
       console.error('Error fetching data:', error);

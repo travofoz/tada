@@ -27,7 +27,6 @@ const statusColors = {
 
 export function TaskTree() {
   const [tasks, setTasks] = useState([]);
-  const [projects, setProjects] = useState([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [showProjectForm, setShowProjectForm] = useState(false);
@@ -41,17 +40,11 @@ export function TaskTree() {
 
   const fetchData = async () => {
     try {
-      const [tasksResponse, projectsResponse] = await Promise.all([
-        fetch('/api/tasks'),
-        fetch('/api/projects')
-      ]);
+      const response = await fetch('/api/tasks');
       
-      if (tasksResponse.ok && projectsResponse.ok) {
-        const tasksData = await tasksResponse.json();
-        const projectsData = await projectsResponse.json();
-        
-        setTasks(tasksData.tasks || []);
-        setProjects(projectsData.projects || []);
+      if (response.ok) {
+        const data = await response.json();
+        setTasks(data.tasks || []);
       }
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -88,10 +81,10 @@ export function TaskTree() {
 
   const handleSubtaskCreate = async (parentId, taskData) => {
     try {
-      const response = await fetch(`/api/tasks/${parentId}/subtasks`, {
+      const response = await fetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(taskData)
+        body: JSON.stringify({ ...taskData, parent_id: parentId })
       });
       if (response.ok) {
         await fetchData();
@@ -104,10 +97,10 @@ export function TaskTree() {
 
   const handleProjectCreate = async (projectData) => {
     try {
-      const response = await fetch('/api/projects', {
+      const response = await fetch('/api/tasks', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(projectData)
+        body: JSON.stringify({ ...projectData, is_project: true })
       });
       if (response.ok) {
         await fetchData();
@@ -120,8 +113,8 @@ export function TaskTree() {
 
   const handleUpdate = async (type, id, updates) => {
     try {
-      const response = await fetch(`/api/${type}/${id}`, {
-        method: 'PATCH',
+      const response = await fetch(`/api/tasks/${id}`, {
+        method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updates)
       });
@@ -130,20 +123,21 @@ export function TaskTree() {
         setEditingItem(null);
       }
     } catch (error) {
-      console.error(`Error updating ${type}:`, error);
+      console.error(`Error updating task:`, error);
     }
   };
 
   const handleDelete = async (type, id) => {
-    const itemType = type === 'tasks' ? 'task (and all subtasks)' : type.slice(0, -1);
+    const task = tasks.find(t => t.id === id);
+    const itemType = task?.is_project ? 'project (and all tasks)' : 'task (and all subtasks)';
     if (!confirm(`Delete this ${itemType}?`)) return;
     try {
-      const response = await fetch(`/api/${type}/${id}`, { method: 'DELETE' });
+      const response = await fetch(`/api/tasks/${id}`, { method: 'DELETE' });
       if (response.ok) {
         await fetchData();
       }
     } catch (error) {
-      console.error(`Error deleting ${type}:`, error);
+      console.error(`Error deleting task:`, error);
     }
   };
 
@@ -257,7 +251,7 @@ export function TaskTree() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setShowForm({ parentId: task.id, projectId: task.project_id })}
+              onClick={() => setShowForm({ parentId: task.id })}
               title="Add subtask"
             >
               <Plus className="h-3 w-3" />
@@ -289,8 +283,8 @@ export function TaskTree() {
   };
 
   const ProjectItem = ({ project }) => {
-    const projectTasks = tasks.filter(t => t.project_id === project.id && !t.parent_id);
-    const allProjectTasks = tasks.filter(t => t.project_id === project.id);
+    const projectTasks = tasks.filter(t => t.parent_id === project.id && !t.is_project);
+    const allProjectTasks = tasks.filter(t => t.parent_id === project.id);
     const completedTasks = allProjectTasks.filter(t => t.status === 'completed').length;
     const isExpanded = expandedItems.has(`project-${project.id}`);
     const progress = allProjectTasks.length > 0 ? Math.round((completedTasks / allProjectTasks.length) * 100) : 0;
@@ -312,7 +306,7 @@ export function TaskTree() {
           
           <div className="flex-1 min-w-0">
             <div className="flex items-center gap-2 mb-1">
-              <span className="text-base font-semibold">{project.name}</span>
+              <span className="text-base font-semibold">{project.title}</span>
               <Badge variant="secondary" className="text-xs">
                 {projectTasks.length} tasks
               </Badge>
@@ -351,7 +345,7 @@ export function TaskTree() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setEditingItem({ type: 'projects', id: project.id, data: project })}
+              onClick={() => setEditingItem({ type: 'tasks', id: project.id, data: project }))
               title="Edit project"
             >
               <Edit3 className="h-3 w-3" />
@@ -359,7 +353,7 @@ export function TaskTree() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => handleDelete('projects', project.id)}
+              onClick={() => handleDelete('tasks', project.id))
               title="Delete project and all tasks"
             >
               <Trash2 className="h-3 w-3" />
@@ -419,8 +413,8 @@ export function TaskTree() {
 
       {/* Tree View */}
       <div className="space-y-2">
-        {projects.length > 0 ? (
-          projects.map(project => (
+        {tasks.filter(t => t.is_project).length > 0 ? (
+          tasks.filter(t => t.is_project).map(project => (
             <ProjectItem key={project.id} project={project} />
           ))
         ) : (
@@ -438,7 +432,7 @@ export function TaskTree() {
         )}
         
         {/* Orphaned Tasks (tasks without projects) */}
-        {tasks.filter(t => !t.project_id && !t.parent_id).length > 0 && (
+        {tasks.filter(t => !t.parent_id && !t.is_project).length > 0 && (
           <Card className="mt-4">
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
@@ -447,7 +441,7 @@ export function TaskTree() {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              {tasks.filter(t => !t.project_id && !t.parent_id).map(task => (
+              {tasks.filter(t => !t.parent_id && !t.is_project).map(task => (
                 <TaskItem key={task.id} task={task} level={0} projectId={null} />
               ))}
             </CardContent>
@@ -465,11 +459,13 @@ export function TaskTree() {
             <div className="space-y-4">
               <Input placeholder="Project name" id="project-name" />
               <Input placeholder="Project description" id="project-desc" />
+              <Input placeholder="Project color" id="project-color" defaultValue="#3b82f6" type="color" />
               <div className="flex gap-2">
                 <Button onClick={() => {
                   const name = document.getElementById('project-name').value;
                   const description = document.getElementById('project-desc').value;
-                  if (name) handleProjectCreate({ name, description });
+                  const color = document.getElementById('project-color').value;
+                  if (name) handleProjectCreate({ title: name, description, color });
                 }}>
                   Create Project
                 </Button>
@@ -492,8 +488,7 @@ export function TaskTree() {
               // Creating root task
               handleTaskCreate({
                 ...taskData,
-                projectId: showForm.projectId,
-                parentId: showForm.parentId
+                parent_id: showForm.projectId || showForm.parentId
               });
             }
           }}
@@ -506,7 +501,7 @@ export function TaskTree() {
       {editingItem && (
         <TaskForm
           task={editingItem.data}
-          onSubmit={(updates) => handleUpdate(editingItem.type, editingItem.id, updates)}
+          onSubmit={(updates) => handleUpdate('tasks', editingItem.id, updates))
           onCancel={() => setEditingItem(null)}
           isEditing
         />

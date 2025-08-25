@@ -13,8 +13,8 @@ const { uuidv7 } = require('uuidv7');
 
 // Import ES modules
 async function importUserService() {
-  const { userService } = await import('../lib/services/users.js');
-  return userService;
+  const { createUser } = await import('../lib/auth.js');
+  return { createUser };
 }
 
 /**
@@ -97,6 +97,85 @@ async function createOrgDemoData(db, orgUserId) {
   });
 }
 
+/**
+ * Create demo data for a user database
+ */
+async function createUserDemoData(db, userName) {
+  const now = new Date().toISOString();
+  
+  // Create board project (Kanban-style)
+  const boardProjectId = uuidv7();
+  const insertTask = db.prepare(`
+    INSERT INTO tasks (id, title, description, status, priority, is_project, methodology, color, position, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `);
+  
+  insertTask.run(
+    boardProjectId,
+    `${userName}'s Task Board`,
+    'Kanban-style board for organizing daily tasks and ongoing work',
+    'in_progress',
+    'high',
+    1,
+    'board',
+    '#3b82f6',
+    0,
+    now,
+    now
+  );
+  
+  // Add tasks to board project
+  const boardTasks = [
+    { title: 'Review project requirements', status: 'pending', priority: 'medium' },
+    { title: 'Update task documentation', status: 'in_progress', priority: 'high' },
+    { title: 'Test new features', status: 'completed', priority: 'low' },
+    { title: 'Plan next sprint', status: 'pending', priority: 'medium' }
+  ];
+  
+  boardTasks.forEach((task, index) => {
+    const taskId = uuidv7();
+    const taskInsert = db.prepare(`
+      INSERT INTO tasks (id, parent_id, title, status, priority, is_project, position, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    taskInsert.run(taskId, boardProjectId, task.title, task.status, task.priority, 0, index, now, now);
+  });
+  
+  // Create waterfall project
+  const waterfallProjectId = uuidv7();
+  insertTask.run(
+    waterfallProjectId,
+    `${userName}'s Product Launch`,
+    'Waterfall methodology project with sequential phases',
+    'in_progress',
+    'medium',
+    1,
+    'waterfall',
+    '#10b981',
+    1,
+    now,
+    now
+  );
+  
+  // Add waterfall phases as tasks
+  const waterfallTasks = [
+    { title: 'Requirements Analysis', status: 'completed', priority: 'high' },
+    { title: 'Design & Architecture', status: 'completed', priority: 'high' },
+    { title: 'Implementation', status: 'in_progress', priority: 'high' },
+    { title: 'Testing & QA', status: 'pending', priority: 'medium' },
+    { title: 'Deployment', status: 'pending', priority: 'low' }
+  ];
+  
+  waterfallTasks.forEach((task, index) => {
+    const taskId = uuidv7();
+    const taskInsert = db.prepare(`
+      INSERT INTO tasks (id, parent_id, title, status, priority, is_project, position, created_at, updated_at)
+      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+    `);
+    taskInsert.run(taskId, waterfallProjectId, task.title, task.status, task.priority, 0, index, now, now);
+  });
+}
+
 async function bootstrap() {
   console.log('🚀 Starting TADA bootstrap process...\n');
   
@@ -127,37 +206,65 @@ async function bootstrap() {
   
   console.log('✅ Database files created\n');
   
-  // Import userService
-  console.log('👥 Creating users with userService...');
-  const userService = await importUserService();
+  // Create users directly in system.db
+  console.log('👥 Creating users in system database...');
+  
+  // Create users table if it doesn't exist
+  systemDb.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+      id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      email TEXT UNIQUE NOT NULL,
+      password_hash TEXT NOT NULL,
+      role TEXT DEFAULT 'user',
+      created_at TEXT DEFAULT CURRENT_TIMESTAMP,
+      updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+    )
+  `);
+  
+  const insertUser = systemDb.prepare(`
+    INSERT OR REPLACE INTO users (id, name, email, password_hash, role, created_at, updated_at)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `);
+  
+  const now = new Date().toISOString();
   
   try {
     // Create admin user
-    const adminUser = await userService.createUser({
-      name: 'Admin User',
-      email: 'tada@meatspace.lol', 
-      password: adminPassword,
-      role: 'admin'
-    });
-    console.log('✅ Admin user created:', adminUser.email);
+    const adminHash = await bcrypt.hash(adminPassword, 12);
+    const adminUserId = uuidv7();
+    insertUser.run(adminUserId, 'Admin User', 'admin@tada', adminHash, 'admin', now, now);
+    console.log('✅ Admin user created: admin@tada');
     
     // Create demo user
-    const demoUser = await userService.createUser({
-      name: 'Demo User',
-      email: 'tadauser@meatspace.lol',
-      password: userPassword,
-      role: 'user'
-    });
-    console.log('✅ Demo user created:', demoUser.email);
+    const userHash = await bcrypt.hash(userPassword, 12);
+    const demoUserId = uuidv7();
+    insertUser.run(demoUserId, 'Demo User', 'user@tada', userHash, 'user', now, now);
+    console.log('✅ Demo user created: user@tada');
     
     // Create org user
-    const orgUser = await userService.createUser({
-      name: 'Org User', 
-      email: 'tadorg@meatspace.lol',
-      password: orgPassword,
-      role: 'user'
-    });
-    console.log('✅ Org user created:', orgUser.email);
+    const orgHash = await bcrypt.hash(orgPassword, 12);
+    const orgUserId = uuidv7();
+    insertUser.run(orgUserId, 'Org User', 'org@tada', orgHash, 'user', now, now);
+    console.log('✅ Org user created: org@tada');
+    
+    // Create user databases with demo data
+    console.log('\n📊 Creating user databases with demo data...');
+    
+    // Admin user database
+    const adminUserDb = await createDatabase(`./${adminUserId}.db`, './scripts/schemas/user-schema.sql');
+    await createUserDemoData(adminUserDb, 'Admin User');
+    console.log('✅ Admin user database created with demo data');
+    
+    // Demo user database  
+    const demoUserDb = await createDatabase(`./${demoUserId}.db`, './scripts/schemas/user-schema.sql');
+    await createUserDemoData(demoUserDb, 'Demo User');
+    console.log('✅ Demo user database created with demo data');
+    
+    // Org user database
+    const orgUserDb = await createDatabase(`./${orgUserId}.db`, './scripts/schemas/user-schema.sql');
+    await createUserDemoData(orgUserDb, 'Org User');
+    console.log('✅ Org user database created with demo data');
     
     // Create demo organization and org database
     const orgId = uuidv7();
@@ -166,7 +273,7 @@ async function bootstrap() {
       VALUES (?, ?, ?, ?, ?, ?, ?)
     `);
     
-    insertOrg.run(orgId, 'Demo Organization', 'tadorg@meatspace.lol', 'demo-org', 'enterprise', 999, 999);
+    insertOrg.run(orgId, 'Demo Organization', 'org@tada', 'demo-org', 'enterprise', 999, 999);
     
     // Add org user to organization
     const insertOrgMember = systemDb.prepare(`
@@ -174,11 +281,11 @@ async function bootstrap() {
       VALUES (?, ?, ?, ?)
     `);
     
-    insertOrgMember.run(uuidv7(), orgId, orgUser.id, 'owner');
+    insertOrgMember.run(uuidv7(), orgId, orgUserId, 'owner');
     
     // Create org database
     const demoOrgDb = await createDatabase(`./databases/orgs/${orgId}.db`, './scripts/schemas/org-schema.sql');
-    await createOrgDemoData(demoOrgDb, orgUser.id);
+    await createOrgDemoData(demoOrgDb, orgUserId);
     
     // Insert system configuration defaults
     const insertConfig = systemDb.prepare(`
@@ -199,7 +306,7 @@ async function bootstrap() {
           default_status: 'backlog',
           wip_limits: { ready: 5, in_progress: 3, review: 2 },
           workflow_type: 'pull',
-          time_boxing: false,
+          time_boxing: 0,
           allow_multiple_active: true,
           show_cycle_time: true,
           show_lead_time: true,
@@ -213,7 +320,7 @@ async function bootstrap() {
           workflow_type: 'sprint',
           sprint_length: 14,
           time_boxing: true,
-          allow_multiple_active: false,
+          allow_multiple_active: 0,
           show_story_points: true,
           show_burndown: true,
           enforce_sprint_capacity: true
@@ -224,7 +331,7 @@ async function bootstrap() {
           default_status: 'to_do',
           wip_limits: { in_progress: 5 },
           workflow_type: 'simple',
-          time_boxing: false,
+          time_boxing: 0,
           allow_multiple_active: true,
           show_assignee: true,
           show_due_dates: true
@@ -239,9 +346,9 @@ async function bootstrap() {
             review: 3       // Allow reasonable review queue
           },
           workflow_type: 'hybrid',
-          time_boxing: false,
+          time_boxing: 0,
           allow_multiple_active: true,
-          enforce_wip_limits: false,    // Warn but don't block
+          enforce_wip_limits: 0,    // Warn but don't block
           show_cycle_time: true,
           show_assignee: true,
           show_due_dates: true,
@@ -261,7 +368,7 @@ async function bootstrap() {
           default_status: 'to_do',
           wip_limits: {},
           workflow_type: 'custom',
-          time_boxing: false,
+          time_boxing: 0,
           allow_multiple_active: true,
           configurable: true
         }
@@ -338,7 +445,7 @@ async function bootstrap() {
           task_statuses: ['backlog', 'ready', 'in_progress', 'review', 'done'],
           default_status: 'backlog',
           wip_limits: { ready: 10, in_progress: 5, review: 3 },
-          enforce_wip_limits: false,
+          enforce_wip_limits: 0,
           allow_multiple_active: true,
           stage_time_limits: { ready: 7, in_progress: 14, review: 3 },
           auto_alerts: true,
@@ -363,7 +470,7 @@ async function bootstrap() {
           default_status: 'backlog',
           wip_limits: { ready: 5, in_progress: 3, review: 2 },
           enforce_wip_limits: true,
-          allow_multiple_active: false,
+          allow_multiple_active: 0,
           pull_system: true,
           continuous_delivery: true,
           show_cycle_time: true,
@@ -386,7 +493,7 @@ async function bootstrap() {
           default_status: 'product_backlog',
           sprint_length: 14,
           time_boxing: true,
-          allow_multiple_active: false,
+          allow_multiple_active: 0,
           story_point_estimation: true,
           velocity_tracking: true,
           no_mid_sprint_changes: true,
@@ -409,7 +516,7 @@ async function bootstrap() {
           task_statuses: ['to_do', 'in_progress', 'done'],
           default_status: 'to_do',
           wip_limits: { in_progress: 5 },
-          enforce_wip_limits: false,
+          enforce_wip_limits: 0,
           allow_multiple_active: true,
           show_assignee: true,
           show_due_dates: true,
@@ -430,8 +537,8 @@ async function bootstrap() {
           show_phases: true,
           show_dependencies: true,
           show_timeline: true,
-          enforce_sequential: false,
-          phase_gates: false,
+          enforce_sequential: 0,
+          phase_gates: 0,
           milestone_tracking: true,
           gantt_view: true
         }),
@@ -449,7 +556,7 @@ async function bootstrap() {
           template.config_json,
           template.description,
           template.category,
-          true, // is_system_default
+          1, // is_system_default
           new Date().toISOString(),
           new Date().toISOString()
         );
@@ -466,11 +573,11 @@ async function bootstrap() {
     console.log('⚙️  Updating .env file...');
     const envContent = `
 # Generated by bootstrap script
-ADMIN_EMAIL=${adminUser.email}
+ADMIN_EMAIL=admin@tada
 ADMIN_PASSWORD=${adminPassword}
-DEMO_USER_EMAIL=${demoUser.email}
+DEMO_USER_EMAIL=user@tada
 DEMO_USER_PASSWORD=${userPassword}
-ORG_USER_EMAIL=${orgUser.email}
+ORG_USER_EMAIL=org@tada
 ORG_USER_PASSWORD=${orgPassword}
 `;
     
