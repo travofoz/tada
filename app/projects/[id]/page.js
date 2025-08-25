@@ -23,27 +23,44 @@ export default async function ProjectDetailPage({ params }) {
     redirect('/auth/login')
   }
 
-  // Get project details from user database
+  // Get project details from unified task architecture
   const userDb = tadaDb.user(session.user.id)
-  const project = userDb.selectOne('projects', {
-    where: { id: id }
+  const project = userDb.selectOne('tasks', {
+    where: { id: id, is_project: true }
   })
 
   if (!project) {
     redirect('/projects')
   }
 
+  // Hydrate JSON fields for project
+  project.tags = JSON.parse(project.tags || '[]')
+  project.settings = JSON.parse(project.settings || '{}')
+  project.metadata = JSON.parse(project.metadata || '{}')
+
   // Get hierarchical tasks for this project
   const tasks = userDb.select('tasks', {
-    where: { project_id: id },
+    where: { parent_id: id },
     orderBy: { status: 'ASC', priority: 'DESC', created_at: 'ASC' }
-  })
+  }).map(task => ({
+    ...task,
+    tags: JSON.parse(task.tags || '[]'),
+    checklist: JSON.parse(task.checklist || '[]'),
+    settings: JSON.parse(task.settings || '{}'),
+    metadata: JSON.parse(task.metadata || '{}')
+  }))
   
-  // Get SWOT analysis
-  const swotAnalysis = userDb.select('project_swot', {
-    where: { project_id: id },
-    orderBy: { category: 'ASC', created_at: 'ASC' }
-  }) || []
+  // Get SWOT analysis (if table exists)
+  let swotAnalysis = []
+  try {
+    swotAnalysis = userDb.select('project_swot', {
+      where: { project_id: id },
+      orderBy: { category: 'ASC', created_at: 'ASC' }
+    }) || []
+  } catch (error) {
+    // project_swot table might not exist in unified architecture
+    console.log('SWOT analysis not available:', error.message)
+  }
 
   // Group SWOT by category
   const swotByCategory = {
@@ -69,21 +86,32 @@ export default async function ProjectDetailPage({ params }) {
 
   return (
     <DashboardLayout 
-      title={project.name}
-      aria-label={`Project details for ${project.name}`}
+      title={project.title}
+      aria-label={`Project details for ${project.title}`}
       data-tool-context="project,details,management"
     >
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex items-center gap-4">
+        <div 
+          className="flex items-center gap-4"
+          role="banner"
+          aria-label="Project header with navigation and details"
+          data-tool-context="project,header,navigation"
+        >
           <Link href="/projects">
-            <Button variant="outline" size="sm">
+            <Button 
+              variant="outline" 
+              size="sm"
+              aria-label="Navigate back to projects list"
+              data-tool-action="navigation.back"
+              data-tool-params="target=projects"
+            >
               <ArrowLeft className="h-4 w-4 mr-2" />
               Back to Projects
             </Button>
           </Link>
           <div>
-            <h1 className="text-3xl font-bold">{project.name}</h1>
+            <h1 className="text-3xl font-bold">{project.title}</h1>
             <p className="text-muted-foreground">{project.description}</p>
           </div>
         </div>
@@ -148,7 +176,13 @@ export default async function ProjectDetailPage({ params }) {
         </div>
 
         {/* Project Management Views */}
-        <Tabs defaultValue="overview" className="space-y-6">
+        <Tabs 
+          defaultValue="overview" 
+          className="space-y-6"
+          role="tablist"
+          aria-label="Project management view modes"
+          data-tool-context="project,views,tabs"
+        >
           <TabsList className="grid w-full grid-cols-5">
             <TabsTrigger value="overview" className="flex items-center gap-2">
               <List className="h-4 w-4" />
@@ -179,7 +213,13 @@ export default async function ProjectDetailPage({ params }) {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="overview" className="space-y-6">
+          <TabsContent 
+            value="overview" 
+            className="space-y-6"
+            role="tabpanel"
+            aria-label="Project overview with SWOT analysis and tasks"
+            data-tool-context="project,overview,tasks"
+          >
 
             {/* SWOT Analysis */}
             {swotAnalysis.length > 0 && (

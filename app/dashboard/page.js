@@ -18,29 +18,36 @@ export default async function DashboardPage() {
     redirect('/auth/login')
   }
 
-  // Fetch real data from user database
+  // Fetch real data from unified task architecture
   const userDb = tadaDb.user(session.user.id)
-  const projects = userDb.select('projects', {})
-  const allTasks = userDb.select('tasks', {})
+  const allTasks = userDb.select('tasks', {}).map(task => ({
+    ...task,
+    tags: JSON.parse(task.tags || '[]'),
+    checklist: JSON.parse(task.checklist || '[]'),
+    settings: JSON.parse(task.settings || '{}'),
+    metadata: JSON.parse(task.metadata || '{}')
+  }))
+  const projects = allTasks.filter(task => task.is_project)
 
   // Calculate stats
-  const totalTasks = allTasks.length
-  const completedTasks = allTasks.filter(task => task.status === 'completed').length
+  const totalTasks = allTasks.filter(task => !task.is_project).length
+  const completedTasks = allTasks.filter(task => !task.is_project && task.status === 'completed').length
   const todayTasks = allTasks.filter(task => {
-    if (!task.due_date) return false
+    if (task.is_project || !task.due_date) return false
     const today = new Date().toDateString()
     return new Date(task.due_date).toDateString() === today
   }).length
   const projectCount = projects.length
 
-  // Recent tasks (last 3 completed or updated)
+  // Recent tasks (last 3 completed or updated, excluding projects)
   const recentTasks = allTasks
+    .filter(task => !task.is_project)
     .sort((a, b) => new Date(b.updated_at) - new Date(a.updated_at))
     .slice(0, 3)
 
-  // Starred tasks (high priority tasks due soon)
+  // Starred tasks (high priority tasks due soon, excluding projects)
   const starredTasks = allTasks
-    .filter(task => task.priority === 'high' && task.status !== 'completed')
+    .filter(task => !task.is_project && task.priority === 'high' && task.status !== 'completed')
     .sort((a, b) => {
       if (!a.due_date && !b.due_date) return 0
       if (!a.due_date) return 1
