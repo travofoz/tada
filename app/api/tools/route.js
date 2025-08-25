@@ -23,6 +23,11 @@ export async function GET(request) {
     return NextResponse.json({
       categories: Object.keys(registry.categories),
       routes: registry.routes?.slice(0, 10).map(r => r.path) || [],
+      dynamic_routes: registry.routes?.filter(r => r.dynamic).map(r => ({
+        path: r.path,
+        params: r.params,
+        example: r.path.replace(/\[(\w+)\]/g, '{$1}')
+      })) || [],
       total_tools: Object.values(registry.categories).flat().length
     })
 

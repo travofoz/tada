@@ -93,6 +93,18 @@ export function AIAssistantChat({ isOpen, onClose }) {
             return response.json()
           }
         },
+        // Navigation tool
+        {
+          name: 'navigate_to_route',
+          description: 'Navigate to application route. Use routes from get_available_tool_categories response.',
+          parameters: {
+            path: { type: 'string', required: true, description: 'Route path from available routes list' }
+          },
+          implementation: async ({ path }) => {
+            router.push(path)
+            return { success: true, navigated_to: path }
+          }
+        },
         // Meta tools - inline functions
         {
           name: 'wait_timer',
@@ -145,23 +157,21 @@ export function AIAssistantChat({ isOpen, onClose }) {
     setAvailableTools(currentTools);
     
     // Build conversation with system prompt for tools
-    const systemPrompt = `You are a helpful AI assistant for TADA project management. You MUST use the provided tools to answer questions. Do NOT make up or simulate tool results.
+    const systemPrompt = `STRICT TOOL USAGE RULES:
+- ONLY use tools that exist in the available tools list
+- NEVER invent or guess tool parameters  
+- For navigation: Use routes and dynamic_routes from get_available_tool_categories
+- Dynamic routes require real data: /projects/[id] needs actual project ID
 
-MANDATORY WORKFLOW:
-1) ALWAYS call get_available_tool_categories first
-2) Call get_tools_for_category with the relevant category for the user's question
-3) Use the newly discovered API tools to get actual data
-4) Call end when finished
+WORKFLOW:
+1. get_available_tool_categories (gets routes + dynamic_routes + categories)
+2. get_tools_for_category with relevant category if needed
+3. Use discovered tools to get required data
+4. For dynamic routes: replace {id} with actual ID from data
+5. navigate_to_route with final path
+6. end with answer
 
-CRITICAL RULES:
-- NEVER make up or guess IDs, names, or data - ONLY use actual data from API responses
-- Use EXACT values returned from API calls, don't invent new ones
-- You MUST call the 'end' tool with your final answer when done
-
-Available discovery tools:
-${currentTools.map(tool => `- ${tool.name}: ${tool.description}`).join('\n')}
-
-You must actually call these tools - do not simulate results. Continue calling tools until you can answer completely, then call 'end'.`;
+Available tools: ${currentTools.map(t => t.name).join(', ')}`;
 
     // Clean messages - remove any extra fields that Mistral doesn't accept
     const cleanPreviousMessages = previousMessages.map(msg => ({
@@ -197,7 +207,7 @@ You must actually call these tools - do not simulate results. Continue calling t
               parameters: tool.parameters || {}
             })),
             model: '@cf/mistralai/mistral-small-3.1-24b-instruct',
-            temperature: 0.1
+            temperature: 0.0
           }
         )
       });

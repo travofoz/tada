@@ -406,4 +406,4 @@ export function BoardView({ projectId, initialTasks = [], projectConfig = {} }) 
   );
 }
 
-export default KanbanBoard;
+export default BoardView;
