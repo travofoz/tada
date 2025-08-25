@@ -27,10 +27,9 @@ export function AIAssistantChat({ isOpen, onClose }) {
     scrollToBottom()
   }, [messages])
 
-  // Load tools dynamically based on context
+  // Load minimal discovery tools only
   const loadTools = async () => {
     try {
-      // Start with discovery tools
       const discoveryTools = [
         {
           name: 'get_available_tool_categories',
@@ -51,7 +50,7 @@ export function AIAssistantChat({ isOpen, onClose }) {
             const response = await fetch(`/api/tools/${category}`)
             const result = await response.json()
             
-            // Add the discovered tools to availableTools for next AI call
+            // Replace tools for this category only - keep baseline + current category
             if (result.tools) {
               const newTools = result.tools.map(tool => ({
                 name: tool.name,
@@ -67,74 +66,38 @@ export function AIAssistantChat({ isOpen, onClose }) {
                 }
               }))
               
-              // Add new tools to state and ref
-              setAvailableTools(prev => {
-                const existingNames = prev.map(t => t.name)
-                const uniqueNewTools = newTools.filter(t => !existingNames.includes(t.name))
-                const updatedTools = [...prev, ...uniqueNewTools]
-                toolsRef.current = updatedTools
-                return updatedTools
-              })
+              // Keep only baseline discovery tools + new category tools
+              const baselineTools = toolsRef.current.filter(t => 
+                ['get_available_tool_categories', 'get_tools_for_category', 'navigate_to_route', 'end'].includes(t.name)
+              )
+              const updatedTools = [...baselineTools, ...newTools]
               
-              console.log(`🔧 Added ${result.tools.length} new tools: ${result.tools.map(t => t.name).join(', ')}`)
+              toolsRef.current = updatedTools
+              setAvailableTools(updatedTools)
             }
             
-            return result
+            return { tools_updated: true, category, count: result.tools?.length || 0 }
           }
         },
-        {
-          name: 'get_ui_tools_for_route',
-          description: 'Get UI tools available for current route',
-          parameters: {
-            route: { type: 'string', required: true, description: 'Route path' }
-          },
-          implementation: async ({ route }) => {
-            const response = await fetch(`/api/tools/ui${route}`)
-            return response.json()
-          }
-        },
-        // Navigation tool
         {
           name: 'navigate_to_route',
-          description: 'Navigate to application route. Use routes from get_available_tool_categories response.',
+          description: 'Navigate to application route',
           parameters: {
-            path: { type: 'string', required: true, description: 'Route path from available routes list' }
+            path: { type: 'string', required: true, description: 'Route path' }
           },
           implementation: async ({ path }) => {
             router.push(path)
             return { success: true, navigated_to: path }
           }
         },
-        // Meta tools - inline functions
-        {
-          name: 'wait_timer',
-          description: 'Wait for specified duration before continuing',
-          parameters: {
-            seconds: { type: 'number', required: true, description: 'Duration to wait' },
-            reason: { type: 'string', required: false, description: 'Reason for waiting' }
-          },
-          implementation: async ({ seconds = 1, reason = 'timing' }) => {
-            const duration = Math.min(Math.max(seconds, 0.1), 10)
-            const startTime = Date.now()
-            
-            await new Promise(resolve => setTimeout(resolve, duration * 1000))
-            
-            return {
-              waited: duration,
-              elapsed: (Date.now() - startTime) / 1000,
-              reason,
-              completed_at: new Date().toISOString()
-            }
-          }
-        },
         {
           name: 'end',
-          description: 'Signal completion of task with final message',
+          description: 'Complete task with final message',
           parameters: {
-            message: { type: 'string', required: true, description: 'Final completion message' }
+            message: { type: 'string', required: true, description: 'Final message' }
           },
           implementation: async ({ message }) => {
-            return { message, completed: true, timestamp: new Date().toISOString() }
+            return { message, completed: true }
           }
         }
       ]
@@ -157,19 +120,22 @@ export function AIAssistantChat({ isOpen, onClose }) {
     setAvailableTools(currentTools);
     
     // Build conversation with system prompt for tools
-    const systemPrompt = `STRICT TOOL USAGE RULES:
-- ONLY use tools that exist in the available tools list
-- NEVER invent or guess tool parameters  
-- For navigation: Use routes and dynamic_routes from get_available_tool_categories
-- Dynamic routes require real data: /projects/[id] needs actual project ID
+    const systemPrompt = `You MUST use tools to get real data. NEVER make up or simulate data.
+
+TOOL MANAGEMENT:
+- You have baseline discovery tools always available
+- Call get_tools_for_category to load tools for a specific area (projects, tasks, etc.)
+- This REPLACES previous category tools with new ones - keeps context focused
+- If you need different tools, call get_tools_for_category again with different category
 
 WORKFLOW:
-1. get_available_tool_categories (gets routes + dynamic_routes + categories)
-2. get_tools_for_category with relevant category if needed
-3. Use discovered tools to get required data
-4. For dynamic routes: replace {id} with actual ID from data
-5. navigate_to_route with final path
-6. end with answer
+1. Call get_available_tool_categories if needed
+2. Call get_tools_for_category for relevant category (projects, tasks, etc.)
+3. Use the loaded tools to get ACTUAL data from APIs  
+4. Only navigate if user asks to "go to" somewhere
+5. Call end with final answer using REAL data
+
+FORBIDDEN: Never make up data, simulate results, or show "[TOOL_CALLS]" text.
 
 Available tools: ${currentTools.map(t => t.name).join(', ')}`;
 
@@ -207,7 +173,7 @@ Available tools: ${currentTools.map(t => t.name).join(', ')}`;
               parameters: tool.parameters || {}
             })),
             model: '@cf/mistralai/mistral-small-3.1-24b-instruct',
-            temperature: 0.0
+            temperature: 0.1
           }
         )
       });
@@ -241,7 +207,14 @@ Available tools: ${currentTools.map(t => t.name).join(', ')}`;
               }
 
               // Format results for display
-              let resultMessage = `🔧 Used ${toolCall.name}:\n\n`;
+              let resultMessage;
+              
+              // Discovery tools: show status, not data (real value is side effect)
+              if (toolCall.name === 'get_available_tool_categories' || toolCall.name === 'get_tools_for_category') {
+                resultMessage = `${toolCall.name === 'get_tools_for_category' ? 'Category tools' : 'Tool categories'} loaded.`;
+              } else {
+                resultMessage = `🔧 Used ${toolCall.name}:\n\n`;
+              }
               
               if (toolCall.name === 'getProjects' && toolResult.projects) {
                 resultMessage += `Found ${toolResult.projects.length} project(s):\n`;
@@ -305,10 +278,17 @@ Available tools: ${currentTools.map(t => t.name).join(', ')}`;
               }
               
               // Add tool execution to conversation history
-              messages.push({
-                role: 'assistant',
-                content: `I used ${toolCall.name} and got: ${JSON.stringify(toolResult)}`
-              });
+              if (toolCall.name === 'get_available_tool_categories' || toolCall.name === 'get_tools_for_category') {
+                messages.push({
+                  role: 'assistant',
+                  content: `${toolCall.name} completed. Tools are now available for use.`
+                });
+              } else {
+                messages.push({
+                  role: 'assistant',
+                  content: `I used ${toolCall.name} and got: ${JSON.stringify(toolResult)}`
+                });
+              }
               
               // Check if this was the 'end' tool
               if (toolCall.name === 'end') {
