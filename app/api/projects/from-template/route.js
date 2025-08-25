@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { projectService } from '@/lib/services/projects';
-import { taskService } from '@/lib/services/tasks';
+import { tadaDb } from '@/lib/database/tada-db';
 
 // Template definitions with detailed task structures
 const TEMPLATE_DEFINITIONS = {

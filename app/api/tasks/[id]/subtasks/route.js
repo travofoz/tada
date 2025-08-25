@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { taskService } from '@/lib/services/tasks';
+import { tadaDb } from '@/lib/database/tada-db';
 
 /**
  * @tool getSubtasks
@@ -36,18 +36,38 @@ export async function GET(request, { params }) {
       limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')) : null
     };
 
+    // Get subtasks using unified architecture
+    const userDb = tadaDb.user(session.user.id);
+    
     // Verify parent task exists and user has access
-    const parentTask = await taskService.getTask(session.user.id, parentId, {
-      teamId: options.teamId,
-      orgId: options.orgId
-    });
-
+    const parentTask = userDb.selectOne('tasks', { where: { id: parentId } });
     if (!parentTask) {
       return NextResponse.json({ error: 'Parent task not found or access denied' }, { status: 404 });
     }
 
-    // Get subtasks
-    const subtasks = await taskService.getTasks(session.user.id, parentTask.project_id, options);
+    // Hydrate parent task JSON fields
+    parentTask.tags = JSON.parse(parentTask.tags || '[]');
+    parentTask.checklist = JSON.parse(parentTask.checklist || '[]');
+    parentTask.settings = JSON.parse(parentTask.settings || '{}');
+    parentTask.metadata = JSON.parse(parentTask.metadata || '{}');
+
+    // Build where conditions for subtasks
+    const where = { parent_id: parentId };
+    if (options.status) where.status = options.status;
+    if (options.priority) where.priority = options.priority;
+
+    // Get direct child tasks (subtasks)
+    const subtasks = userDb.select('tasks', {
+      where,
+      orderBy: { [options.orderBy]: options.direction },
+      limit: options.limit
+    }).map(task => ({
+      ...task,
+      tags: JSON.parse(task.tags || '[]'),
+      checklist: JSON.parse(task.checklist || '[]'),
+      settings: JSON.parse(task.settings || '{}'),
+      metadata: JSON.parse(task.metadata || '{}')
+    }));
 
     return NextResponse.json({
       subtasks,
@@ -96,20 +116,58 @@ export async function POST(request, { params }) {
     const { teamId, orgId, ...taskData } = body;
     const options = { teamId, orgId };
 
+    // Create subtask using unified architecture
+    const userDb = tadaDb.user(session.user.id);
+    
     // Verify parent task exists and user has access
-    const parentTask = await taskService.getTask(session.user.id, parentId, options);
+    const parentTask = userDb.selectOne('tasks', { where: { id: parentId } });
     if (!parentTask) {
       return NextResponse.json({ error: 'Parent task not found or access denied' }, { status: 404 });
     }
 
-    // Create subtask with parent info
-    const subtaskData = {
-      ...taskData,
-      parentId,
-      projectId: parentTask.project_id
+    // Create new subtask
+    const subtaskId = crypto.randomUUID();
+    const newSubtask = {
+      id: subtaskId,
+      parent_id: parentId,
+      title: taskData.title,
+      description: taskData.description || null,
+      is_project: false,
+      status: taskData.status || 'pending',
+      priority: taskData.priority || 'medium',
+      due_date: taskData.dueDate || null,
+      estimated_hours: taskData.estimatedHours || null,
+      hourly_rate: taskData.hourlyRate || null,
+      track_time: taskData.trackTime || false,
+      tags: JSON.stringify(taskData.tags || []),
+      checklist: JSON.stringify(taskData.checklist || []),
+      settings: JSON.stringify(taskData.settings || {}),
+      metadata: JSON.stringify(taskData.metadata || {}),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
     };
 
-    const subtask = await taskService.createTask(session.user.id, subtaskData, options);
+    if (!newSubtask.title?.trim()) {
+      return NextResponse.json({ error: 'Title is required' }, { status: 400 });
+    }
+
+    // Insert subtask
+    userDb.insert('tasks', newSubtask);
+
+    // Get created subtask with hydrated fields
+    const subtask = {
+      ...newSubtask,
+      tags: JSON.parse(newSubtask.tags),
+      checklist: JSON.parse(newSubtask.checklist),
+      settings: JSON.parse(newSubtask.settings),
+      metadata: JSON.parse(newSubtask.metadata)
+    };
+
+    // Hydrate parent task for response
+    parentTask.tags = JSON.parse(parentTask.tags || '[]');
+    parentTask.checklist = JSON.parse(parentTask.checklist || '[]');
+    parentTask.settings = JSON.parse(parentTask.settings || '{}');
+    parentTask.metadata = JSON.parse(parentTask.metadata || '{}');
 
     return NextResponse.json({
       subtask,

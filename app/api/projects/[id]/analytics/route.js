@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { projectService } from '@/lib/services/projects';
-import { taskService } from '@/lib/services/tasks';
+import { tadaDb } from '@/lib/database/tada-db';
 import { timeTrackingService } from '@/lib/services/timetracking';
 
 /**
@@ -29,19 +28,34 @@ export async function GET(request, { params }) {
 
     const options = { teamId, orgId };
 
+    // Get project analytics using unified architecture
+    const userDb = tadaDb.user(session.user.id);
+    
     // Get project with access check
-    const project = await projectService.getProject(session.user.id, projectId, options);
+    const project = userDb.selectOne('tasks', {
+      where: { id: projectId, is_project: true }
+    });
     
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
 
-    // Get all tasks for this project
-    const tasks = await taskService.getProjectTasks(session.user.id, projectId, {
-      ...options,
-      includeCompleted: true,
-      includeArchived: true
-    });
+    // Hydrate project JSON fields
+    project.tags = JSON.parse(project.tags || '[]');
+    project.settings = JSON.parse(project.settings || '{}');
+    project.metadata = JSON.parse(project.metadata || '{}');
+
+    // Get all tasks for this project (including completed and archived)
+    const tasks = userDb.select('tasks', {
+      where: { parent_id: projectId },
+      orderBy: { created_at: 'ASC' }
+    }).map(task => ({
+      ...task,
+      tags: JSON.parse(task.tags || '[]'),
+      checklist: JSON.parse(task.checklist || '[]'),
+      settings: JSON.parse(task.settings || '{}'),
+      metadata: JSON.parse(task.metadata || '{}')
+    }));
 
     // Get time tracking data
     const timeStats = await timeTrackingService.getTimeStats(session.user.id, {

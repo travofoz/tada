@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { taskService } from '@/lib/services/tasks';
+import { tadaDb } from '@/lib/database/tada-db';
 
 /**
  * @tool getTaskHierarchy
@@ -27,7 +27,36 @@ export async function GET(request, { params }) {
       maxDepth: searchParams.get('maxDepth') ? parseInt(searchParams.get('maxDepth')) : null
     };
 
-    const hierarchy = await taskService.getTaskHierarchy(session.user.id, taskId, options);
+    // Get task hierarchy from unified architecture
+    const userDb = tadaDb.user(session.user.id);
+    
+    const buildHierarchy = (taskId, currentDepth = 0) => {
+      if (options.maxDepth && currentDepth >= options.maxDepth) {
+        return null;
+      }
+      
+      const task = userDb.selectOne('tasks', { where: { id: taskId } });
+      if (!task) return null;
+      
+      // Hydrate JSON fields
+      task.tags = JSON.parse(task.tags || '[]');
+      task.checklist = JSON.parse(task.checklist || '[]');
+      task.settings = JSON.parse(task.settings || '{}');
+      task.metadata = JSON.parse(task.metadata || '{}');
+      
+      // Get direct children
+      const children = userDb.select('tasks', {
+        where: { parent_id: taskId },
+        orderBy: { created_at: 'ASC' }
+      }).map(child => buildHierarchy(child.id, currentDepth + 1)).filter(Boolean);
+      
+      return {
+        ...task,
+        children
+      };
+    };
+    
+    const hierarchy = buildHierarchy(taskId);
     
     if (!hierarchy) {
       return NextResponse.json({ error: 'Task not found or access denied' }, { status: 404 });

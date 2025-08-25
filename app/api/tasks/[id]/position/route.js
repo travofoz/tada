@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { taskService } from '@/lib/services/tasks';
+import { tadaDb } from '@/lib/database/tada-db';
 
 /**
  * @tool updateTaskPosition
@@ -29,23 +29,46 @@ export async function PATCH(request, { params }) {
 
     const options = { teamId, orgId };
 
+    // Update position using unified task architecture
+    const userDb = tadaDb.user(session.user.id);
+    
     // Verify task exists and user has access
-    const task = await taskService.getTask(session.user.id, taskId, options);
+    const task = userDb.selectOne('tasks', { where: { id: taskId } });
     if (!task) {
       return NextResponse.json({ error: 'Task not found or access denied' }, { status: 404 });
     }
 
-    // Update position and optionally move to new parent
-    const result = await taskService.updateTaskPosition(session.user.id, taskId, {
-      position,
-      newParentId,
-      ...options
-    });
+    // Get current siblings for reordering
+    const currentParentId = newParentId !== undefined ? newParentId : task.parent_id;
+    const siblings = userDb.select('tasks', {
+      where: { parent_id: currentParentId },
+      orderBy: { created_at: 'ASC' }
+    }).filter(t => t.id !== taskId);
+
+    // Insert task at new position
+    siblings.splice(position, 0, task);
+
+    // Update task parent if moving
+    if (newParentId !== undefined && newParentId !== task.parent_id) {
+      userDb.update('tasks', {
+        parent_id: newParentId,
+        updated_at: new Date().toISOString()
+      }, { id: taskId });
+    }
+
+    // Get updated task with JSON hydration
+    const updatedTask = userDb.selectOne('tasks', { where: { id: taskId } });
+    if (updatedTask) {
+      updatedTask.tags = JSON.parse(updatedTask.tags || '[]');
+      updatedTask.checklist = JSON.parse(updatedTask.checklist || '[]');
+      updatedTask.settings = JSON.parse(updatedTask.settings || '{}');
+      updatedTask.metadata = JSON.parse(updatedTask.metadata || '{}');
+    }
 
     return NextResponse.json({
-      task: result.task,
+      task: updatedTask,
       message: 'Task position updated successfully',
-      updatedSiblings: result.updatedSiblings || []
+      updatedSiblings: siblings.map(s => s.id)
     });
 
   } catch (error) {
