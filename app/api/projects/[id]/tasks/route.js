@@ -1,8 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { taskService } from '@/lib/services/tasks';
-import { projectService } from '@/lib/services/projects';
+import { tadaDb } from '@/lib/database/tada-db';
 
 /**
  * @tool getProjectTasks
@@ -37,19 +36,36 @@ export async function GET(request, { params }) {
       limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')) : null
     };
 
-    // Verify project access
-    const project = await projectService.getProject(session.user.id, projectId, {
-      teamId: options.teamId,
-      orgId: options.orgId
+    // Get project tasks from unified architecture
+    const userDb = tadaDb.user(session.user.id);
+    
+    // Verify project exists and user has access
+    const project = userDb.selectOne('tasks', { 
+      where: { id: projectId, is_project: true }
     });
     
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
-
-    // Get all tasks for this project
-    const tasks = await taskService.getProjectTasks(session.user.id, projectId, options);
-
+    
+    // Build where conditions for tasks
+    const where = { parent_id: projectId };
+    if (options.status) where.status = options.status;
+    if (options.priority) where.priority = options.priority;
+    
+    // Get tasks under this project
+    const tasks = userDb.select('tasks', {
+      where,
+      orderBy: { [options.orderBy]: options.direction },
+      limit: options.limit
+    }).map(task => ({
+      ...task,
+      tags: JSON.parse(task.tags || '[]'),
+      checklist: JSON.parse(task.checklist || '[]'),
+      settings: JSON.parse(task.settings || '{}'),
+      metadata: JSON.parse(task.metadata || '{}')
+    }));
+    
     return NextResponse.json({ tasks });
 
   } catch (error) {

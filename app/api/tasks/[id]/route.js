@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { taskService } from '@/lib/services/tasks';
+import { tadaDb } from '@/lib/database/tada-db';
 
 /**
  * @tool getTask
@@ -26,7 +26,17 @@ export async function GET(request, context) {
       orgId: searchParams.get('orgId')
     };
 
-    const task = await taskService.getTask(session.user.id, id, options);
+    // Get task from unified architecture
+    const userDb = tadaDb.user(session.user.id);
+    const task = userDb.selectOne('tasks', { where: { id } });
+    
+    if (task) {
+      // Hydrate JSON fields
+      task.tags = JSON.parse(task.tags || '[]');
+      task.checklist = JSON.parse(task.checklist || '[]');
+      task.settings = JSON.parse(task.settings || '{}');
+      task.metadata = JSON.parse(task.metadata || '{}');
+    }
 
     if (!task) {
       return NextResponse.json({ error: 'Task not found' }, { status: 404 });
@@ -74,7 +84,28 @@ export async function PUT(request, context) {
     const { teamId, orgId, ...taskUpdates } = body;
     const options = { teamId, orgId };
 
-    const task = await taskService.updateTask(session.user.id, id, taskUpdates, options);
+    // Update task in unified architecture
+    const userDb = tadaDb.user(session.user.id);
+    
+    // Prepare update data
+    const updateData = { ...taskUpdates, updated_at: new Date().toISOString() };
+    
+    // Handle JSON fields
+    if (taskUpdates.tags) updateData.tags = JSON.stringify(taskUpdates.tags);
+    if (taskUpdates.checklist) updateData.checklist = JSON.stringify(taskUpdates.checklist);
+    if (taskUpdates.settings) updateData.settings = JSON.stringify(taskUpdates.settings);
+    if (taskUpdates.metadata) updateData.metadata = JSON.stringify(taskUpdates.metadata);
+    
+    userDb.update('tasks', updateData, { id });
+    
+    // Get updated task
+    const task = userDb.selectOne('tasks', { where: { id } });
+    if (task) {
+      task.tags = JSON.parse(task.tags || '[]');
+      task.checklist = JSON.parse(task.checklist || '[]');
+      task.settings = JSON.parse(task.settings || '{}');
+      task.metadata = JSON.parse(task.metadata || '{}');
+    }
 
     return NextResponse.json({ 
       task,
@@ -123,9 +154,19 @@ export async function DELETE(request, context) {
       orgId: searchParams.get('orgId')
     };
 
-    const result = await taskService.deleteTask(session.user.id, id, options);
+    // Delete task from unified architecture
+    const userDb = tadaDb.user(session.user.id);
     
-    if (!result.deleted) {
+    // Check if task exists first
+    const existingTask = userDb.selectOne('tasks', { where: { id } });
+    if (!existingTask) {
+      return NextResponse.json({ error: 'Task not found' }, { status: 404 });
+    }
+    
+    // Delete task (CASCADE will handle children)
+    const result = userDb.delete('tasks', { id });
+    
+    if (result.changes === 0) {
       return NextResponse.json({ error: 'Task not found' }, { status: 404 });
     }
 

@@ -82,7 +82,32 @@ export async function PUT(request, { params }) {
     const { teamId, orgId, ...projectUpdates } = body;
     const options = { teamId, orgId };
 
-    const project = await projectService.updateProject(session.user.id, id, projectUpdates, options);
+    // Update project in unified architecture
+    const userDb = tadaDb.user(session.user.id);
+    
+    // Prepare update data
+    const updateData = { ...projectUpdates, updated_at: new Date().toISOString() };
+    
+    // Handle name -> title mapping
+    if (projectUpdates.name) {
+      updateData.title = projectUpdates.name;
+      delete updateData.name;
+    }
+    
+    // Handle JSON fields
+    if (projectUpdates.tags) updateData.tags = JSON.stringify(projectUpdates.tags);
+    if (projectUpdates.settings) updateData.settings = JSON.stringify(projectUpdates.settings);
+    if (projectUpdates.metadata) updateData.metadata = JSON.stringify(projectUpdates.metadata);
+    
+    userDb.update('tasks', updateData, { id });
+    
+    // Get updated project
+    const project = userDb.selectOne('tasks', { where: { id, is_project: true } });
+    if (project) {
+      project.tags = JSON.parse(project.tags || '[]');
+      project.settings = JSON.parse(project.settings || '{}');
+      project.metadata = JSON.parse(project.metadata || '{}');
+    }
 
     return NextResponse.json({ 
       project,
@@ -129,9 +154,19 @@ export async function DELETE(request, { params }) {
       orgId: searchParams.get('orgId')
     };
 
-    const result = await projectService.deleteProject(session.user.id, id, options);
+    // Delete project from unified architecture
+    const userDb = tadaDb.user(session.user.id);
     
-    if (!result.deleted) {
+    // Check if project exists first
+    const existingProject = userDb.selectOne('tasks', { where: { id, is_project: true } });
+    if (!existingProject) {
+      return NextResponse.json({ error: 'Project not found' }, { status: 404 });
+    }
+    
+    // Delete project (CASCADE will handle children)
+    const result = userDb.delete('tasks', { id });
+    
+    if (result.changes === 0) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });
     }
 
