@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { notificationService } from '@/lib/services/notifications';
+import { notificationsService } from '@/lib/services/notifications';
 import { broadcast } from '@/lib/websocket/server';
 
 /**
@@ -32,8 +32,8 @@ export async function GET(request) {
       limit
     };
 
-    const notifications = await notificationService.getUserNotifications(session.user.id, options);
-    const unreadCounts = await notificationService.getUnreadCounts(session.user.id, { orgId });
+    const notifications = await notificationsService.getUserNotifications(session.user.id, options);
+    const unreadCounts = await notificationsService.getUnreadCounts(session.user.id, { orgId });
 
     return NextResponse.json({ 
       notifications,
@@ -89,7 +89,7 @@ export async function POST(request) {
       action_url
     };
 
-    const notification = await notificationService.createUserNotification(userId, notificationData);
+    const notification = await notificationsService.createUserNotification(userId, notificationData);
 
     // Broadcast to user via WebSocket
     if (broadcast?.notification) {

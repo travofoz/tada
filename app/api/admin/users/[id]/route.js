@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { userService } from '@/lib/services/users';
+import { usersService } from '@/lib/services/users';
 
 /**
  * @tool updateUserAdmin
@@ -22,7 +22,7 @@ export async function PUT(request, { params }) {
     }
 
     // Check if user is admin
-    const currentUser = await userService.getUserById(session.user.id);
+    const currentUser = await usersService.getUserById(session.user.id);
     if (!currentUser || currentUser.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
@@ -40,8 +40,8 @@ export async function PUT(request, { params }) {
     if (hourlyRate !== undefined) updates.hourlyRate = hourlyRate;
     if (timezone !== undefined) updates.timezone = timezone;
     
-    // Use userService to update with validation and conflict checking
-    const updatedUser = await userService.updateUserAdmin(session.user.id, id, updates);
+    // Use usersService to update with validation and conflict checking
+    const updatedUser = await usersService.updateUserAdmin(session.user.id, id, updates);
 
     return NextResponse.json({
       user: updatedUser,
@@ -68,7 +68,7 @@ export async function DELETE(request, { params }) {
     }
 
     // Check if user is admin
-    const currentUser = await userService.getUserById(session.user.id);
+    const currentUser = await usersService.getUserById(session.user.id);
     if (!currentUser || currentUser.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
@@ -80,8 +80,8 @@ export async function DELETE(request, { params }) {
       return NextResponse.json({ error: 'Cannot delete your own account' }, { status: 400 });
     }
 
-    // Use userService to delete user with proper validation
-    const result = await userService.deleteUser(id);
+    // Use usersService to delete user with proper validation
+    const result = await usersService.deleteUser(id);
     
     if (!result.deleted) {
       return NextResponse.json({ error: 'User not found' }, { status: 404 });

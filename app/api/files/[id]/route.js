@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { fileService } from '@/lib/services/files';
+import { filesService } from '@/lib/services/files';
 import { unlink, readFile } from 'fs/promises';
 import path from 'path';
 
@@ -27,7 +27,7 @@ export async function GET(request, { params }) {
       orgId: searchParams.get('orgId')
     };
 
-    const file = await fileService.getFile(session.user.id, id, options);
+    const file = await filesService.getFile(session.user.id, id, options);
 
     if (!file) {
       return NextResponse.json({ error: 'File not found' }, { status: 404 });
@@ -84,7 +84,7 @@ export async function DELETE(request, { params }) {
       orgId: searchParams.get('orgId')
     };
 
-    const result = await fileService.deleteFile(session.user.id, id, options);
+    const result = await filesService.deleteFile(session.user.id, id, options);
 
     if (!result.deleted) {
       return NextResponse.json({ error: 'File not found' }, { status: 404 });

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { fileService } from '@/lib/services/files';
+import { filesService } from '@/lib/services/files';
 import { uuidv7 } from 'uuidv7';
 import { writeFile, mkdir } from 'fs/promises';
 import path from 'path';
@@ -35,7 +35,7 @@ export async function POST(request) {
     }
 
     // Validate file upload
-    const validation = fileService.validateFileUpload({
+    const validation = filesService.validateFileUpload({
       file_size: file.size,
       mime_type: file.type,
       original_filename: file.name
@@ -61,7 +61,7 @@ export async function POST(request) {
 
     // Create file record in database
     const options = { teamId, orgId };
-    const fileRecord = await fileService.createFile(
+    const fileRecord = await filesService.createFile(
       session.user.id,
       resourceType,
       resourceId,
@@ -121,10 +121,10 @@ export async function GET(request) {
 
     if (resourceType && resourceId) {
       // Get files for specific resource
-      files = await fileService.getFiles(session.user.id, resourceType, resourceId, options);
+      files = await filesService.getFiles(session.user.id, resourceType, resourceId, options);
     } else {
       // Get recent uploads for user
-      files = await fileService.getRecentUploads(session.user.id, options);
+      files = await filesService.getRecentUploads(session.user.id, options);
     }
 
     return NextResponse.json({ files, total: files.length });

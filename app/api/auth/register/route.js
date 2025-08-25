@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server'
-import { userService } from '@/lib/services/users';
+import { usersService } from '@/lib/services/users';
 
 /**
  * @tool registerUser
@@ -31,7 +31,7 @@ export async function POST(request) {
     }
 
     // Create user and their database
-    const user = await userService.createUser({ name, email, password });
+    const user = await usersService.createUser({ name, email, password });
 
     return NextResponse.json({
       user,

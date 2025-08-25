@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { notificationService } from '@/lib/services/notifications';
+import { notificationsService } from '@/lib/services/notifications';
 
 /**
  * PUT /api/notifications/[id]
@@ -26,7 +26,7 @@ export async function PUT(request, { params }) {
     const { read = true } = body;
 
     if (read) {
-      const result = await notificationService.markUserNotificationRead(session.user.id, id);
+      const result = await notificationsService.markUserNotificationRead(session.user.id, id);
       
       if (!result.marked) {
         return NextResponse.json({ error: 'Notification not found' }, { status: 404 });
@@ -67,7 +67,7 @@ export async function DELETE(request, { params }) {
 
     const { id } = params;
 
-    const result = await notificationService.deleteUserNotification(session.user.id, id);
+    const result = await notificationsService.deleteUserNotification(session.user.id, id);
     
     if (!result.deleted) {
       return NextResponse.json({ error: 'Notification not found' }, { status: 404 });

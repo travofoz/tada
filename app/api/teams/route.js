@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { teamService } from '@/lib/services/teams';
+import { teamsService } from '@/lib/services/teams';
 
 /**
  * @tool getTeams
@@ -27,14 +27,14 @@ export async function GET(request) {
 
     let teams;
     if (type === 'personal') {
-      teams = await teamService.getPersonalTeams(session.user.id, options);
+      teams = await teamsService.getPersonalTeams(session.user.id, options);
     } else if (type === 'memberships') {
-      teams = await teamService.getTeamMemberships(session.user.id, options);
+      teams = await teamsService.getTeamMemberships(session.user.id, options);
     } else {
       // Get both personal teams and memberships
       const [personalTeams, membershipTeams] = await Promise.all([
-        teamService.getPersonalTeams(session.user.id, options),
-        teamService.getTeamMemberships(session.user.id, options)
+        teamsService.getPersonalTeams(session.user.id, options),
+        teamsService.getTeamMemberships(session.user.id, options)
       ]);
       teams = [...personalTeams, ...membershipTeams];
     }
@@ -64,7 +64,7 @@ export async function POST(request) {
     }
 
     const teamData = await request.json();
-    const team = await teamService.createTeam(session.user.id, teamData);
+    const team = await teamsService.createTeam(session.user.id, teamData);
 
     return NextResponse.json({
       team,

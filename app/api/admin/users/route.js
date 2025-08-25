@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { userService } from '@/lib/services/users';
+import { usersService } from '@/lib/services/users';
 
 /**
  * @tool getAllUsers
@@ -20,7 +20,7 @@ export async function GET(request) {
     }
 
     // Check if user is admin
-    const currentUser = await userService.getUserById(session.user.id);
+    const currentUser = await usersService.getUserById(session.user.id);
     if (!currentUser || currentUser.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
@@ -33,7 +33,7 @@ export async function GET(request) {
       direction: searchParams.get('direction') || 'desc'
     };
 
-    const users = await userService.getAllUsers(options);
+    const users = await usersService.getAllUsers(options);
 
     return NextResponse.json({ users, total: users.length });
   } catch (error) {
@@ -64,7 +64,7 @@ export async function POST(request) {
     }
 
     // Check if user is admin
-    const currentUser = await userService.getUserById(session.user.id);
+    const currentUser = await usersService.getUserById(session.user.id);
     if (!currentUser || currentUser.role !== 'admin') {
       return NextResponse.json({ error: 'Forbidden - Admin access required' }, { status: 403 });
     }
@@ -78,7 +78,7 @@ export async function POST(request) {
       userData.password = tempPassword;
     }
 
-    const user = await userService.createUser(userData);
+    const user = await usersService.createUser(userData);
 
     const response = {
       user,
