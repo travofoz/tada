@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '../../../lib/auth.js';
-import { projectService } from '../../../lib/services/projects.js';
+import { tadaDb } from '../../../lib/database/tada-db.js';
 
 /**
  * @tool getProjects
@@ -31,7 +31,25 @@ export async function GET(request) {
       limit: searchParams.get('limit') ? parseInt(searchParams.get('limit')) : null
     };
 
-    const projects = await projectService.getProjects(session.user.id, options);
+    // Get projects from unified task architecture
+    const userDb = tadaDb.user(session.user.id);
+    
+    // Build where conditions
+    const where = { is_project: true };
+    if (options.status) where.status = options.status;
+    
+    // Get projects (tasks with is_project = true)
+    const projects = userDb.select('tasks', {
+      where,
+      orderBy: { [options.orderBy]: options.direction },
+      limit: options.limit
+    }).map(project => ({
+      ...project,
+      tags: JSON.parse(project.tags || '[]'),
+      settings: JSON.parse(project.settings || '{}'),
+      metadata: JSON.parse(project.metadata || '{}')
+    }));
+    
     return NextResponse.json({ projects, total: projects.length });
 
   } catch (error) {
@@ -69,7 +87,34 @@ export async function POST(request) {
     const { teamId, orgId, ...projectData } = body;
     
     const options = { teamId, orgId };
-    const project = await projectService.createProject(session.user.id, projectData, options);
+    // Create project using unified task architecture
+    const userDb = tadaDb.user(session.user.id);
+    
+    const projectTask = {
+      id: crypto.randomUUID(),
+      parent_id: null, // Root level
+      title: projectData.name,
+      description: projectData.description || null,
+      status: 'active',
+      priority: projectData.priority || 'medium',
+      due_date: projectData.dueDate || null,
+      estimated_hours: null,
+      actual_hours: 0,
+      position: 0,
+      tags: JSON.stringify([]),
+      is_project: true, // This makes it a project
+      slug: projectData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''),
+      color: projectData.color || '#3b82f6',
+      methodology: projectData.methodology || 'board',
+      checklist: JSON.stringify([]),
+      settings: JSON.stringify({}),
+      metadata: JSON.stringify({}),
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    };
+    
+    userDb.insert('tasks', projectTask);
+    const project = userDb.selectOne('tasks', { where: { id: projectTask.id } });
 
     return NextResponse.json({
       project,

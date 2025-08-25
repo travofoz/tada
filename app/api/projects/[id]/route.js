@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { projectService } from '@/lib/services/projects';
+import { tadaDb } from '@/lib/database/tada-db';
 
 /**
  * @tool getProject
@@ -25,7 +25,18 @@ export async function GET(request, { params }) {
       orgId: searchParams.get('orgId')
     };
 
-    const project = await projectService.getProject(session.user.id, id, options);
+    // Get project from unified task architecture
+    const userDb = tadaDb.user(session.user.id);
+    const project = userDb.selectOne('tasks', { 
+      where: { id, is_project: true }
+    });
+    
+    if (project) {
+      // Hydrate JSON fields
+      project.tags = JSON.parse(project.tags || '[]');
+      project.settings = JSON.parse(project.settings || '{}');
+      project.metadata = JSON.parse(project.metadata || '{}');
+    }
 
     if (!project) {
       return NextResponse.json({ error: 'Project not found' }, { status: 404 });

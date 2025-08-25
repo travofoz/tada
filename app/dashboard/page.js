@@ -7,7 +7,7 @@ import { CheckSquare, Calendar, Tag, Star, Plus, TrendingUp, Zap } from 'lucide-
 import { Button } from '@/components/ui/button'
 import { Timer } from '@/components/tasks/timer-widget'
 import { ActivityFeed } from '@/components/activity/activity-feed'
-import { projectDb, todoDb } from '@/lib/database/db'
+import { tadaDb } from '@/lib/database/tada-db'
 import Link from 'next/link'
 
 export default async function DashboardPage() {
@@ -18,15 +18,10 @@ export default async function DashboardPage() {
     redirect('/auth/login')
   }
 
-  // Fetch real data
-  const projects = projectDb.getForUser(session.user.id)
-  const allTasks = []
-  
-  // Get all tasks for user's projects
-  projects.forEach(project => {
-    const projectTasks = todoDb.getByUser(session.user.id).filter(task => task.project_id === project.id)
-    allTasks.push(...projectTasks)
-  })
+  // Fetch real data from user database
+  const userDb = tadaDb.user(session.user.id)
+  const projects = userDb.select('projects', {})
+  const allTasks = userDb.select('tasks', {})
 
   // Calculate stats
   const totalTasks = allTasks.length
@@ -55,22 +50,44 @@ export default async function DashboardPage() {
     .slice(0, 3)
 
   return (
-    <DashboardLayout title="Dashboard">
+    <DashboardLayout 
+      title="Dashboard"
+      aria-label="Main dashboard with project and task overview"
+      data-tool-context="dashboard,overview,tasks,projects"
+    >
       <div className="space-y-6">
         {/* Welcome section */}
-        <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Welcome to tada</h1>
+        <div 
+          className="space-y-2"
+          role="banner"
+          aria-label="Dashboard welcome section"
+        >
+          <h1 
+            className="text-3xl font-bold tracking-tight"
+            aria-label="Dashboard title"
+          >
+            Welcome to tada
+          </h1>
           <p className="text-muted-foreground">
-            Manage your tasks and stay organized.
+            Manage your hierarchical tasks and projects with AI assistance.
           </p>
         </div>
 
         {/* Quick stats */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-          <Card>
+        <div 
+          className="grid gap-4 md:grid-cols-2 lg:grid-cols-4"
+          role="region"
+          aria-label="Dashboard statistics overview"
+          data-tool-context="dashboard,stats,metrics"
+        >
+          <Card
+            role="status"
+            aria-label="Total tasks metric"
+            data-tool-context="tasks,count"
+          >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Tasks</CardTitle>
-              <CheckSquare className="h-4 w-4 text-muted-foreground" />
+              <CheckSquare className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{totalTasks}</div>
@@ -80,10 +97,14 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
           
-          <Card>
+          <Card
+            role="status"
+            aria-label="Completed tasks metric"
+            data-tool-context="tasks,completed"
+          >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Completed</CardTitle>
-              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+              <TrendingUp className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{completedTasks}</div>
@@ -93,10 +114,14 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
           
-          <Card>
+          <Card
+            role="status"
+            aria-label="Tasks due today metric"
+            data-tool-context="tasks,due,today"
+          >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Due Today</CardTitle>
-              <Calendar className="h-4 w-4 text-muted-foreground" />
+              <Calendar className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{todayTasks}</div>
@@ -106,10 +131,14 @@ export default async function DashboardPage() {
             </CardContent>
           </Card>
           
-          <Card>
+          <Card
+            role="status"
+            aria-label="Active projects metric"
+            data-tool-context="projects,count"
+          >
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Categories</CardTitle>
-              <Tag className="h-4 w-4 text-muted-foreground" />
+              <Tag className="h-4 w-4 text-muted-foreground" aria-hidden="true" />
             </CardHeader>
             <CardContent>
               <div className="text-2xl font-bold">{projectCount}</div>
@@ -154,13 +183,27 @@ export default async function DashboardPage() {
                 )}
               </div>
               <div className="space-y-2">
-                <Button className="w-full" variant="outline">
-                  <Plus className="h-4 w-4 mr-2" />
-                  Add New Task
-                </Button>
+                <Link href="/projects">
+                  <Button 
+                    className="w-full" 
+                    variant="outline"
+                    aria-label="Add new task to project"
+                    aria-describedby="Navigate to projects to add hierarchical tasks"
+                    data-tool-action="tasks.addNew"
+                  >
+                    <Plus className="h-4 w-4 mr-2" aria-hidden="true" />
+                    Add New Task
+                  </Button>
+                </Link>
                 <Link href="/ai/estimation">
-                  <Button className="w-full" variant="outline">
-                    <Zap className="h-4 w-4 mr-2" />
+                  <Button 
+                    className="w-full" 
+                    variant="outline"
+                    aria-label="AI project estimation tool"
+                    aria-describedby="Create projects with AI-generated task breakdowns and time estimates"
+                    data-tool-action="ai.estimateProject"
+                  >
+                    <Zap className="h-4 w-4 mr-2" aria-hidden="true" />
                     AI Estimate Project
                   </Button>
                 </Link>

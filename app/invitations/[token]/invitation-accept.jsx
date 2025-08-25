@@ -150,7 +150,12 @@ export default function InvitationAcceptPage({ token }) {
   const roleColor = roleColors[invitation.role] || 'bg-blue-500';
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4">
+    <div 
+      className="min-h-screen flex items-center justify-center p-4"
+      role="application"
+      aria-label="Team invitation acceptance interface"
+      data-tool-context="invitation,team,acceptance"
+    >
       <Card className="max-w-lg w-full">
         <CardHeader className="text-center">
           <div className="flex justify-center mb-4">
@@ -178,7 +183,12 @@ export default function InvitationAcceptPage({ token }) {
             )}
           </div>
 
-          <div className="bg-muted p-4 rounded-lg space-y-3">
+          <div 
+            className="bg-muted p-4 rounded-lg space-y-3"
+            role="region"
+            aria-label="Invitation details"
+            data-tool-context="invitation,details"
+          >
             <div className="flex items-center gap-2 text-sm">
               <Mail className="w-4 h-4" />
               <span>Invited:</span>
@@ -210,6 +220,10 @@ export default function InvitationAcceptPage({ token }) {
               onClick={handleAccept} 
               disabled={processing}
               className="w-full"
+              aria-label="Accept team invitation"
+              aria-describedby="Join the team and gain access to their projects and resources"
+              data-tool-action="invitation.accept"
+              data-tool-params="token"
             >
               {processing ? (
                 <Clock className="w-4 h-4 mr-2 animate-spin" />
@@ -224,6 +238,10 @@ export default function InvitationAcceptPage({ token }) {
               disabled={processing}
               variant="outline" 
               className="w-full"
+              aria-label="Decline team invitation"
+              aria-describedby="Reject the team invitation and return to dashboard"
+              data-tool-action="invitation.decline"
+              data-tool-params="token"
             >
               <UserX className="w-4 h-4 mr-2" />
               Decline

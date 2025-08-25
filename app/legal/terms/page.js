@@ -9,7 +9,12 @@ export const metadata = {
 
 export default function TermsOfServicePage() {
   return (
-    <div className="min-h-screen bg-background py-8 px-4">
+    <div 
+      className="min-h-screen bg-background py-8 px-4"
+      role="main"
+      aria-label="Terms of service document"
+      data-tool-context="legal,terms,service"
+    >
       <div className="max-w-4xl mx-auto">
         <div className="mb-8">
           <Link href="/auth/login">
@@ -17,7 +22,13 @@ export default function TermsOfServicePage() {
               ← Back to Login
             </Button>
           </Link>
-          <h1 className="text-4xl font-bold text-foreground mb-2">Terms of Service</h1>
+          <h1 
+            className="text-4xl font-bold text-foreground mb-2"
+            role="heading"
+            aria-level="1"
+          >
+            Terms of Service
+          </h1>
           <p className="text-muted-foreground">Last updated: {new Date().toLocaleDateString()}</p>
         </div>
 

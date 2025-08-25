@@ -12,5 +12,13 @@ export default async function InvitationPage({ params }) {
     redirect(`/auth/login?callbackUrl=${encodeURIComponent(callbackUrl)}`);
   }
 
-  return <InvitationAcceptPage token={params.token} />;
+  return (
+    <div
+      role="main"
+      aria-label="Team invitation acceptance page"
+      data-tool-context="invitations,teams,acceptance"
+    >
+      <InvitationAcceptPage token={params.token} />
+    </div>
+  );
 }

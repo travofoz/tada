@@ -17,8 +17,19 @@ export default async function TemplatesPage() {
   };
 
   return (
-    <DashboardLayout title="Project Templates">
-      <ProjectTemplateWizard onCreateProject={handleCreateProject} />
+    <DashboardLayout 
+      title="Project Templates"
+      aria-label="Project template wizard for creating structured projects"
+      data-tool-context="templates,projects,wizard"
+    >
+      <div
+        role="main"
+        aria-label="Project template creation interface"
+        data-tool-action="templates.createProject"
+        data-tool-params="template,structure,tasks"
+      >
+        <ProjectTemplateWizard onCreateProject={handleCreateProject} />
+      </div>
     </DashboardLayout>
   )
 }

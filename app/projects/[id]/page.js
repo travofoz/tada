@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { DashboardLayout } from '@/components/layout/dashboard-layout'
-import { database, swotDb } from '@/lib/database/db'
+import { tadaDb } from '@/lib/database/tada-db'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -23,31 +23,27 @@ export default async function ProjectDetailPage({ params }) {
     redirect('/auth/login')
   }
 
-  // Get project details
-  const project = database.selectOne(
-    'SELECT * FROM projects WHERE id = ? AND (owner_user_id = ? OR team_id IN (SELECT team_id FROM team_memberships WHERE user_id = ?))',
-    [id, session.user.id, session.user.id]
-  )
+  // Get project details from user database
+  const userDb = tadaDb.user(session.user.id)
+  const project = userDb.selectOne('projects', {
+    where: { id: id }
+  })
 
   if (!project) {
     redirect('/projects')
   }
 
-  // Get project SWOT analysis
-  const swotAnalysis = swotDb.getForProject(id)
-
-  // Get project lists and tasks
-  const lists = database.select(
-    project.methodology === 'waterfall' 
-      ? 'SELECT * FROM lists WHERE project_id = ? ORDER BY phase_order, position, created_at'
-      : 'SELECT * FROM lists WHERE project_id = ? ORDER BY position, created_at',
-    [id]
-  )
-
-  const tasks = database.select(
-    'SELECT * FROM todos WHERE project_id = ? ORDER BY status, priority DESC, created_at',
-    [id]
-  )
+  // Get hierarchical tasks for this project
+  const tasks = userDb.select('tasks', {
+    where: { project_id: id },
+    orderBy: { status: 'ASC', priority: 'DESC', created_at: 'ASC' }
+  })
+  
+  // Get SWOT analysis
+  const swotAnalysis = userDb.select('project_swot', {
+    where: { project_id: id },
+    orderBy: { category: 'ASC', created_at: 'ASC' }
+  }) || []
 
   // Group SWOT by category
   const swotByCategory = {
@@ -72,7 +68,11 @@ export default async function ProjectDetailPage({ params }) {
   }
 
   return (
-    <DashboardLayout title={project.name}>
+    <DashboardLayout 
+      title={project.name}
+      aria-label={`Project details for ${project.name}`}
+      data-tool-context="project,details,management"
+    >
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center gap-4">
@@ -112,12 +112,19 @@ export default async function ProjectDetailPage({ params }) {
             </CardContent>
           </Card>
           
-          <Card>
+          <Card
+            role="status"
+            aria-label="Hierarchical tasks count"
+            data-tool-context="tasks,count"
+          >
             <CardHeader className="pb-2">
-              <CardTitle className="text-sm font-medium">Lists</CardTitle>
+              <CardTitle className="text-sm font-medium">Hierarchical Tasks</CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{lists.length}</div>
+              <div className="text-2xl font-bold">{tasks.filter(t => !t.parent_id).length}</div>
+              <p className="text-xs text-muted-foreground">
+                {tasks.length} total tasks
+              </p>
             </CardContent>
           </Card>
           
@@ -214,82 +221,94 @@ export default async function ProjectDetailPage({ params }) {
             {/* Lists and Tasks */}
             <div className="space-y-4">
               <h2 className="text-2xl font-bold">
-                {project.methodology === 'waterfall' ? 'Project Phases' : 'Lists & Tasks'}
+                Hierarchical Task Structure
               </h2>
-              {lists.length > 0 ? (
+              {tasks.length > 0 ? (
                 <div className="space-y-4">
-                  {lists.map((list, index) => (
-                    <Card key={list.id}>
-                      <CardHeader>
-                        <CardTitle className="flex items-center gap-2">
-                          {project.methodology === 'waterfall' && (
-                            <Badge variant="outline" className="text-xs">
-                              Phase {list.phase_order + 1}
-                            </Badge>
+                  {tasks.filter(task => !task.parent_id).map((task) => {
+                    const childTasks = tasks.filter(t => t.parent_id === task.id)
+                    return (
+                      <Card key={task.id} className="overflow-hidden">
+                        <CardHeader>
+                          <CardTitle className="flex items-center justify-between">
+                            <div className="flex items-center gap-2">
+                              <span>{task.title}</span>
+                              {childTasks.length > 0 && (
+                                <Badge variant="outline" className="text-xs">
+                                  {childTasks.length} subtasks
+                                </Badge>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              <Badge variant={
+                                task.priority === 'high' ? 'destructive' :
+                                task.priority === 'medium' ? 'default' : 'secondary'
+                              }>
+                                {task.priority}
+                              </Badge>
+                              <Badge variant={
+                                task.status === 'completed' ? 'outline' :
+                                task.status === 'in_progress' ? 'default' : 'secondary'
+                              }>
+                                {task.status}
+                              </Badge>
+                            </div>
+                          </CardTitle>
+                          {task.description && (
+                            <CardDescription>{task.description}</CardDescription>
                           )}
-                          {list.name}
-                        </CardTitle>
-                        <CardDescription>{list.description}</CardDescription>
-                      </CardHeader>
-                      <CardContent>
-                        {(() => {
-                          const listTasks = tasks.filter(task => task.list_id === list.id)
-                          return listTasks.length > 0 ? (
-                            <div className="space-y-2">
-                              {listTasks.map((task) => (
-                                <div key={task.id} className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
+                        </CardHeader>
+                        {childTasks.length > 0 && (
+                          <CardContent>
+                            <div className="space-y-2 border-l-2 border-muted ml-4 pl-4">
+                              {childTasks.map((childTask) => (
+                                <div key={childTask.id} className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
                                   <div className="flex-1">
-                                    <h4 className="font-medium">{task.title}</h4>
-                                    {task.description && (
-                                      <p className="text-sm text-muted-foreground">{task.description}</p>
+                                    <h4 className="font-medium text-sm">{childTask.title}</h4>
+                                    {childTask.description && (
+                                      <p className="text-xs text-muted-foreground">{childTask.description}</p>
                                     )}
                                   </div>
                                   <div className="flex items-center gap-2">
                                     <Badge variant={
-                                      task.priority === 'high' ? 'destructive' :
-                                      task.priority === 'medium' ? 'default' : 'secondary'
-                                    }>
-                                      {task.priority}
+                                      childTask.priority === 'high' ? 'destructive' :
+                                      childTask.priority === 'medium' ? 'default' : 'secondary'
+                                    } className="text-xs">
+                                      {childTask.priority}
                                     </Badge>
                                     <Badge variant={
-                                      task.status === 'completed' ? 'outline' :
-                                      task.status === 'in_progress' ? 'default' : 'secondary'
-                                    }>
-                                      {task.status}
+                                      childTask.status === 'completed' ? 'outline' :
+                                      childTask.status === 'in_progress' ? 'default' : 'secondary'
+                                    } className="text-xs">
+                                      {childTask.status}
                                     </Badge>
                                   </div>
                                 </div>
                               ))}
                             </div>
-                          ) : (
-                            <div className="text-sm text-muted-foreground">
-                              No tasks in this list yet
-                            </div>
-                          )
-                        })()}
-                      </CardContent>
-                    </Card>
-                  ))}
+                          </CardContent>
+                        )}
+                      </Card>
+                    )
+                  })
                 </div>
               ) : (
                 <Card>
                   <CardContent className="text-center py-8">
-                    <p className="text-muted-foreground">No lists created for this project yet.</p>
+                    <p className="text-muted-foreground">No tasks created for this project yet.</p>
                   </CardContent>
                 </Card>
               )}
             </div>
           </TabsContent>
 
-          {project.methodology === 'board' ? (
-            <TabsContent value="board">
-              <BoardView projectId={id} initialTasks={tasks} />
-            </TabsContent>
-          ) : (
-            <TabsContent value="waterfall">
-              <WaterfallTimeline projectId={id} initialTasks={tasks} methodology="waterfall" />
-            </TabsContent>
-          )}
+          <TabsContent value="board">
+            <BoardView projectId={id} initialTasks={tasks} />
+          </TabsContent>
+
+          <TabsContent value="waterfall">
+            <WaterfallTimeline projectId={id} initialTasks={tasks} methodology="waterfall" />
+          </TabsContent>
 
           <TabsContent value="gantt">
             <Card>
@@ -298,7 +317,6 @@ export default async function ProjectDetailPage({ params }) {
                   projectId={id} 
                   methodology={project.methodology}
                   tasks={tasks}
-                  lists={lists}
                 />
               </CardContent>
             </Card>

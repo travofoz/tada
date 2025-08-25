@@ -263,7 +263,12 @@ Project: ${taskDescription}`
   };
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
+    <div 
+      className="max-w-7xl mx-auto space-y-8"
+      role="application"
+      aria-label="AI project estimation tool"
+      data-tool-context="ai,estimation"
+    >
       {/* Header */}
       <div className="space-y-2">
         <div className="flex items-center gap-3">
@@ -308,6 +313,10 @@ Project: ${taskDescription}`
                       estimateTask();
                     }
                   }}
+                  aria-label="Project description for AI estimation"
+                  aria-describedby="Input project details to get AI-powered time estimates and task breakdown"
+                  data-tool-action="ai.inputDescription"
+                  data-tool-params="description"
                 />
                 <p className="text-xs text-muted-foreground">
                   💡 Pro tip: Be specific! Include tech stack preferences, features, and the inevitable scope creep.
@@ -358,6 +367,10 @@ Project: ${taskDescription}`
                 disabled={loading || !taskDescription.trim()}
                 className="w-full h-12 text-base"
                 size="lg"
+                aria-label="Generate AI project estimation"
+                aria-describedby="Analyzes project description and generates task breakdown with time estimates"
+                data-tool-action="ai.generateEstimate"
+                data-tool-params="description,temperature"
               >
                 {loading ? (
                   <>
@@ -451,8 +464,16 @@ Project: ${taskDescription}`
 
               {/* Quick Actions */}
               <div className="flex gap-3">
-                <Button onClick={createProjectTasks} className="flex-1" size="lg">
-                  <CheckCircle className="h-4 w-4 mr-2" />
+                <Button 
+                  onClick={createProjectTasks} 
+                  className="flex-1" 
+                  size="lg"
+                  aria-label="Create project from AI estimation"
+                  aria-describedby="Creates a new project with tasks, SWOT analysis, and time estimates from AI output"
+                  data-tool-action="ai.createProjectFromEstimation"
+                  data-tool-params="projectName,tasks,swot"
+                >
+                  <CheckCircle className="h-4 w-4 mr-2" aria-hidden="true" />
                   Create Project Tasks
                 </Button>
                 <Button 

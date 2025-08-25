@@ -334,7 +334,12 @@ export function ClipboardPanel() {
   }
 
   return (
-    <div className="space-y-4">
+    <div 
+      className="space-y-4"
+      role="application"
+      aria-label="Cloud clipboard management tool"
+      data-tool-context="clipboard,management"
+    >
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
@@ -343,8 +348,14 @@ export function ClipboardPanel() {
         </div>
         <div className="flex items-center gap-2">
           <ExportMenu items={items} type="clipboard" />
-          <Button onClick={handleAddFromClipboard} size="sm">
-            <Plus className="w-4 h-4 mr-2" />
+          <Button 
+            onClick={handleAddFromClipboard} 
+            size="sm"
+            aria-label="Add content from system clipboard"
+            aria-describedby="Reads content from system clipboard and adds it as a new item"
+            data-tool-action="clipboard.addFromSystem"
+          >
+            <Plus className="w-4 h-4 mr-2" aria-hidden="true" />
             Add from Clipboard
           </Button>
           <Dialog open={isAddDialogOpen} onOpenChange={setIsAddDialogOpen}>
@@ -368,6 +379,10 @@ export function ClipboardPanel() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="pl-10"
+              aria-label="Search clipboard items"
+              aria-describedby="Filter clipboard items by title, content, or tags"
+              data-tool-action="clipboard.search"
+              data-tool-params="query"
             />
           </div>
         </div>
@@ -458,8 +473,12 @@ export function ClipboardPanel() {
                         size="sm"
                         variant="ghost"
                         onClick={() => copyToClipboard(item)}
+                        aria-label={`Copy ${item.title || 'content'} to system clipboard`}
+                        aria-describedby="Copies content to system clipboard and tracks usage"
+                        data-tool-action="clipboard.copyToSystem"
+                        data-tool-params="itemId,content"
                       >
-                        <Copy className="w-4 h-4" />
+                        <Copy className="w-4 h-4" aria-hidden="true" />
                       </Button>
                       <Button
                         size="sm"

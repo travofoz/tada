@@ -13,8 +13,19 @@ export default async function AIEstimationPage() {
   }
 
   return (
-    <DashboardLayout title="AI Project Estimation">
-      <TaskEstimationPage />
+    <DashboardLayout 
+      title="AI Project Estimation"
+      aria-label="AI-powered project estimation and task breakdown interface"
+      data-tool-context="ai,estimation,projects"
+    >
+      <div
+        role="main"
+        aria-label="AI project estimation workspace"
+        data-tool-action="ai.estimateProject"
+        data-tool-params="description,temperature"
+      >
+        <TaskEstimationPage />
+      </div>
     </DashboardLayout>
   )
 }

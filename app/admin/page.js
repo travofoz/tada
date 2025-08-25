@@ -3,7 +3,7 @@ import { authOptions } from '@/lib/auth';
 import { redirect } from 'next/navigation';
 import { DashboardLayout } from '@/components/layout/dashboard-layout';
 import { UserManagement } from '@/components/admin/user-management';
-import { userDb } from '@/lib/database/db';
+import { systemDb } from '@/lib/database/system';
 
 export default async function AdminPage() {
   const session = await getServerSession(authOptions);
@@ -14,13 +14,18 @@ export default async function AdminPage() {
   }
 
   // Check if user is admin
-  const user = userDb.findById(session.user.id);
+  const user = await systemDb.users.findById(session.user.id);
   if (!user || user.role !== 'admin') {
     redirect('/dashboard');
   }
 
   return (
-    <DashboardLayout title="Admin Panel">
+    <DashboardLayout 
+      title="Admin Panel"
+      aria-label="Admin system management dashboard"
+      data-tool-action="admin.dashboard"
+      data-tool-context="admin,users,system"
+    >
       <UserManagement />
     </DashboardLayout>
   );

@@ -12,8 +12,19 @@ export default async function TasksPage() {
   }
 
   return (
-    <DashboardLayout title="Tasks">
-      <TaskTree />
+    <DashboardLayout 
+      title="Tasks"
+      aria-label="Hierarchical task tree view across all projects"
+      data-tool-context="tasks,tree,overview"
+    >
+      <div
+        role="main"
+        aria-label="Hierarchical task tree interface"
+        data-tool-action="tasks.viewTree"
+        data-tool-params="expand,filter,sort"
+      >
+        <TaskTree />
+      </div>
     </DashboardLayout>
   );
 }

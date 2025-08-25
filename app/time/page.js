@@ -12,18 +12,40 @@ export default async function TimePage() {
   }
 
   return (
-    <DashboardLayout title="Time Tracking">
-      <div className="space-y-6">
+    <DashboardLayout 
+      title="Time Tracking"
+      aria-label="Time tracking dashboard for productivity management"
+      data-tool-context="time,tracking,productivity"
+    >
+      <div 
+        className="space-y-6"
+        role="main"
+        aria-label="Time tracking interface"
+        data-tool-context="time,management"
+      >
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold">Time Tracking</h1>
+            <h1 
+              className="text-3xl font-bold"
+              role="heading"
+              aria-level="1"
+            >
+              Time Tracking
+            </h1>
             <p className="text-muted-foreground">
               Track your time and manage productivity across projects
             </p>
           </div>
         </div>
 
-        <TimeTracker userId={session.user.id} />
+        <div
+          role="application"
+          aria-label="Time tracking tools and timers"
+          data-tool-action="time.track"
+          data-tool-params="project,task,duration"
+        >
+          <TimeTracker userId={session.user.id} />
+        </div>
       </div>
     </DashboardLayout>
   )

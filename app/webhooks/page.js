@@ -12,8 +12,19 @@ export default async function WebhooksPage() {
   }
 
   return (
-    <DashboardLayout title="Webhooks">
-      <WebhookList />
+    <DashboardLayout 
+      title="Webhooks"
+      aria-label="Webhook management interface for external integrations"
+      data-tool-context="webhooks,integrations,management"
+    >
+      <div
+        role="main"
+        aria-label="Webhook configuration and management dashboard"
+        data-tool-action="webhooks.manage"
+        data-tool-params="url,events,headers"
+      >
+        <WebhookList />
+      </div>
     </DashboardLayout>
   );
 }

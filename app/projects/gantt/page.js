@@ -2,7 +2,7 @@ import { getServerSession } from 'next-auth/next'
 import { authOptions } from '@/lib/auth'
 import { redirect } from 'next/navigation'
 import { DashboardLayout } from '@/components/layout/dashboard-layout'
-import { database } from '@/lib/database/db'
+import { tadaDb } from '@/lib/database/tada-db'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -20,11 +20,11 @@ export default async function ProjectGanttPage({ searchParams }) {
 
   const { projectId } = await searchParams || {}
 
-  // Get all projects for the user
-  const projects = database.select(
-    'SELECT * FROM projects WHERE owner_user_id = ? OR team_id IN (SELECT team_id FROM team_memberships WHERE user_id = ?) ORDER BY created_at DESC',
-    [session.user.id, session.user.id]
-  )
+  // Get all projects from user database
+  const userDb = tadaDb.user(session.user.id)
+  const projects = userDb.select('projects', {
+    orderBy: { created_at: 'DESC' }
+  })
 
   // Get selected project or default to first one
   const selectedProject = projectId 
@@ -48,22 +48,23 @@ export default async function ProjectGanttPage({ searchParams }) {
     )
   }
 
-  // Get project tasks and lists
-  const tasks = database.select(
-    `SELECT t.*, l.name as list_name, l.phase_order 
-     FROM todos t 
-     LEFT JOIN lists l ON t.list_id = l.id 
-     WHERE t.project_id = ? 
-     ORDER BY l.phase_order, l.position, t.created_at`,
-    [selectedProject.id]
-  )
-
-  const lists = database.select(
-    selectedProject.methodology === 'waterfall' 
-      ? 'SELECT * FROM lists WHERE project_id = ? ORDER BY phase_order, position, created_at'
-      : 'SELECT * FROM lists WHERE project_id = ? ORDER BY position, created_at',
-    [selectedProject.id]
-  )
+  // Get hierarchical tasks for the project
+  const tasks = userDb.select('tasks', {
+    where: { project_id: selectedProject.id },
+    orderBy: { created_at: 'ASC' }
+  })
+  
+  // Build task hierarchy for Gantt display
+  const rootTasks = tasks.filter(t => !t.parent_id)
+  const buildTaskHierarchy = (parentId = null) => {
+    return tasks
+      .filter(t => t.parent_id === parentId)
+      .map(task => ({
+        ...task,
+        children: buildTaskHierarchy(task.id)
+      }))
+  }
+  const hierarchicalTasks = buildTaskHierarchy()
 
   // Calculate project stats
   const totalTasks = tasks.length
@@ -72,7 +73,11 @@ export default async function ProjectGanttPage({ searchParams }) {
   const completionPercentage = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0
 
   return (
-    <DashboardLayout title="Gantt View">
+    <DashboardLayout 
+      title="Gantt View"
+      aria-label="Gantt chart timeline view for project management"
+      data-tool-context="projects,gantt,timeline"
+    >
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
@@ -174,11 +179,14 @@ export default async function ProjectGanttPage({ searchParams }) {
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">
-                {selectedProject.methodology === 'waterfall' ? 'Phases' : 'Lists'}
+                Task Levels
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="text-2xl font-bold">{lists.length}</div>
+              <div className="text-2xl font-bold">{rootTasks.length}</div>
+              <p className="text-xs text-muted-foreground">
+                {tasks.length} total tasks
+              </p>
             </CardContent>
           </Card>
           
@@ -208,18 +216,14 @@ export default async function ProjectGanttPage({ searchParams }) {
               Project Timeline
             </CardTitle>
             <CardDescription>
-              {selectedProject.methodology === 'waterfall' 
-                ? 'Sequential phases with dependencies and timeline'
-                : 'Task timelines and dependencies across lists'
-              }
+              Hierarchical task timeline with dependencies and progress visualization
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6">
             <GanttChart 
               projectId={selectedProject.id} 
-              methodology={selectedProject.methodology}
-              tasks={tasks}
-              lists={lists}
+              methodology="hierarchical"
+              tasks={hierarchicalTasks}
             />
           </CardContent>
         </Card>

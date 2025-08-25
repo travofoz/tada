@@ -12,8 +12,19 @@ export default async function TeamsPage() {
   }
 
   return (
-    <DashboardLayout title="Teams">
-      <TeamsOverview />
+    <DashboardLayout 
+      title="Teams"
+      aria-label="Team management interface with member collaboration tools"
+      data-tool-context="teams,management,collaboration"
+    >
+      <div
+        role="main"
+        aria-label="Teams overview and management dashboard"
+        data-tool-action="teams.manage"
+        data-tool-params="team,members,invitations"
+      >
+        <TeamsOverview />
+      </div>
     </DashboardLayout>
   );
 }

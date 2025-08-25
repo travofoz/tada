@@ -35,11 +35,25 @@ export default function AuthErrorPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/20 p-4">
-      <Card className="w-full max-w-md">
+    <div 
+      className="min-h-screen flex items-center justify-center bg-gradient-to-br from-background via-background to-muted/20 p-4"
+      role="main"
+      aria-label="Authentication error page"
+      data-tool-context="auth,error"
+    >
+      <Card 
+        className="w-full max-w-md"
+        role="alert"
+        aria-label="Authentication error details"
+        data-tool-context="auth,error,alert"
+      >
         <CardHeader className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10">
-            <AlertCircle className="h-6 w-6 text-destructive" />
+          <div 
+            className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-destructive/10"
+            role="img"
+            aria-label="Error icon"
+          >
+            <AlertCircle className="h-6 w-6 text-destructive" aria-hidden="true" />
           </div>
           <CardTitle className="text-2xl">Authentication Error</CardTitle>
           <CardDescription>
@@ -49,13 +63,24 @@ export default function AuthErrorPage() {
         <CardContent className="space-y-4">
           <div className="space-y-2">
             <Link href="/auth/login">
-              <Button className="w-full">
-                <ArrowLeft className="mr-2 h-4 w-4" />
+              <Button 
+                className="w-full"
+                aria-label="Return to login page"
+                aria-describedby="Navigate back to authentication form"
+                data-tool-action="auth.backToLogin"
+              >
+                <ArrowLeft className="mr-2 h-4 w-4" aria-hidden="true" />
                 Back to Login
               </Button>
             </Link>
             <Link href="/">
-              <Button variant="outline" className="w-full">
+              <Button 
+                variant="outline" 
+                className="w-full"
+                aria-label="Return to homepage"
+                aria-describedby="Navigate to application home page"
+                data-tool-action="navigation.goHome"
+              >
                 Go Home
               </Button>
             </Link>

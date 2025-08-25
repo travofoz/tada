@@ -122,24 +122,42 @@ export function AdminDashboard() {
   }
 
   return (
-    <DashboardLayout title="System Administration">
+    <DashboardLayout 
+      title="System Administration"
+      aria-label="Administrative dashboard with system management tools"
+      data-tool-context="admin,dashboard,management"
+    >
       <div className="space-y-6">
         {/* Header */}
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold flex items-center gap-2">
-              <Shield className="h-8 w-8" />
+            <h1 
+              className="text-3xl font-bold flex items-center gap-2"
+              aria-label="Administrative dashboard main section"
+            >
+              <Shield className="h-8 w-8" aria-hidden="true" />
               Admin Dashboard
             </h1>
             <p className="text-muted-foreground">System management and configuration</p>
           </div>
           <div className="flex gap-2">
-            <Button variant="outline" size="sm">
-              <Activity className="h-4 w-4 mr-2" />
+            <Button 
+              variant="outline" 
+              size="sm"
+              aria-label="View system health status"
+              aria-describedby="Shows real-time system performance and service availability"
+              data-tool-action="admin.viewSystemHealth"
+            >
+              <Activity className="h-4 w-4 mr-2" aria-hidden="true" />
               System Health
             </Button>
-            <Button size="sm">
-              <Settings className="h-4 w-4 mr-2" />
+            <Button 
+              size="sm"
+              aria-label="Access system settings"
+              aria-describedby="Configure global system defaults and preferences"
+              data-tool-action="admin.openSettings"
+            >
+              <Settings className="h-4 w-4 mr-2" aria-hidden="true" />
               Settings
             </Button>
           </div>
@@ -201,10 +219,20 @@ export function AdminDashboard() {
         </div>
 
         {/* Admin Tabs */}
-        <Tabs defaultValue="users" className="space-y-6">
+        <Tabs 
+          defaultValue="users" 
+          className="space-y-6"
+          aria-label="Admin dashboard sections"
+          data-tool-context="admin,navigation"
+        >
           <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="users" className="flex items-center gap-2">
-              <Users className="h-4 w-4" />
+            <TabsTrigger 
+              value="users" 
+              className="flex items-center gap-2"
+              aria-label="User management section"
+              data-tool-action="admin.showUsers"
+            >
+              <Users className="h-4 w-4" aria-hidden="true" />
               Users
             </TabsTrigger>
             <TabsTrigger value="workflows" className="flex items-center gap-2">

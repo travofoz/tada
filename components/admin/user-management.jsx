@@ -116,12 +116,20 @@ export function UserManagement() {
   }
 
   return (
-    <div className="space-y-6">
+    <div 
+      className="space-y-6"
+      role="main"
+      aria-label="User management interface"
+      data-tool-context="admin,users"
+    >
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <Users className="w-6 h-6" />
+          <h1 
+          className="text-2xl font-bold flex items-center gap-2"
+          aria-label="User management section"
+        >
+            <Users className="w-6 h-6" aria-hidden="true" />
             User Management
           </h1>
           <p className="text-muted-foreground">
@@ -130,8 +138,13 @@ export function UserManagement() {
         </div>
         <Dialog open={showCreateForm} onOpenChange={setShowCreateForm}>
           <DialogTrigger asChild>
-            <Button>
-              <UserPlus className="w-4 h-4 mr-2" />
+            <Button
+              aria-label="Create new user account"
+              aria-describedby="Opens dialog to create a new user with role and permissions"
+              data-tool-action="admin.createUser"
+              data-tool-params="name,email,role,timezone"
+            >
+              <UserPlus className="w-4 h-4 mr-2" aria-hidden="true" />
               Add User
             </Button>
           </DialogTrigger>
@@ -154,6 +167,10 @@ export function UserManagement() {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
+              aria-label="Search users"
+              aria-describedby="Filter user list by name or email address"
+              data-tool-action="admin.searchUsers"
+              data-tool-params="searchTerm"
             />
           </div>
         </CardContent>
@@ -208,8 +225,15 @@ export function UserManagement() {
                       onOpenChange={(open) => setEditingUser(open ? user.id : null)}
                     >
                       <DialogTrigger asChild>
-                        <Button size="sm" variant="outline">
-                          <Edit className="w-4 h-4" />
+                        <Button 
+                          size="sm" 
+                          variant="outline"
+                          aria-label={`Edit user ${user.name}`}
+                          aria-describedby="Opens dialog to modify user details and permissions"
+                          data-tool-action="admin.editUser"
+                          data-tool-params="userId,name,email,role"
+                        >
+                          <Edit className="w-4 h-4" aria-hidden="true" />
                         </Button>
                       </DialogTrigger>
                       <DialogContent>
@@ -227,8 +251,13 @@ export function UserManagement() {
                       size="sm" 
                       variant="destructive" 
                       onClick={() => handleDeleteUser(user.id)}
+                      aria-label={`Delete user ${user.name}`}
+                      aria-describedby="Permanently delete user account and all associated data"
+                      data-tool-action="admin.deleteUser"
+                      data-tool-params="userId"
+                      data-tool-warning="destructive"
                     >
-                      <Trash2 className="w-4 h-4" />
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>

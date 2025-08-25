@@ -12,8 +12,19 @@ export default async function ProjectsPage() {
   }
 
   return (
-    <DashboardLayout title="Projects">
-      <ProjectDashboard />
+    <DashboardLayout 
+      title="Projects"
+      aria-label="Project management dashboard with hierarchical task views"
+      data-tool-context="projects,management,dashboard"
+    >
+      <div
+        role="main"
+        aria-label="Project dashboard with multiple view modes"
+        data-tool-action="projects.manage"
+        data-tool-params="view,project,task"
+      >
+        <ProjectDashboard />
+      </div>
     </DashboardLayout>
   );
 }

@@ -229,7 +229,12 @@ export default function Home() {
   ]
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20">
+    <div 
+      className="min-h-screen bg-gradient-to-br from-background via-background to-muted/20"
+      role="main"
+      aria-label="TADA project management platform homepage"
+      data-tool-context="homepage,demo,ai-estimation"
+    >
       {/* Animated background elements */}
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
         <div className="absolute -top-40 -right-40 w-80 h-80 bg-primary/5 rounded-full blur-3xl animate-pulse"></div>
@@ -304,6 +309,10 @@ export default function Home() {
                         onChange={(e) => setProjectDesc(e.target.value)}
                         rows={6}
                         className="text-base"
+                        aria-label="Project description for AI estimation"
+                        aria-describedby="Describe your project to get AI-powered time estimates and task breakdowns"
+                        data-tool-action="ai.inputProjectDescription"
+                        data-tool-params="description"
                       />
                       <SuggestionButtons onSuggestionClick={setProjectDesc} />
                       <p className="text-xs text-muted-foreground mt-2">The AI will analyze your description and generate a project name, timeline, and task breakdown</p>
@@ -337,6 +346,10 @@ export default function Home() {
                     onClick={handleEstimate} 
                     disabled={!projectDesc.trim() || estimating}
                     className="w-full text-lg py-6 bg-gradient-to-r from-primary via-accent to-primary bg-size-200 animate-gradient-x"
+                    aria-label="Generate AI project estimation"
+                    aria-describedby="Analyzes project complexity and generates detailed time estimates with task breakdown"
+                    data-tool-action="ai.generateEstimation"
+                    data-tool-params="description,creativity"
                   >
                     {estimating ? (
                       <>
@@ -598,8 +611,15 @@ export default function Home() {
 
                       {/* Quick Actions */}
                       <div className="flex gap-3">
-                        <Button onClick={handleCreateProject} className="flex-1 bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90">
-                          <CheckCircle className="mr-2 h-4 w-4" />
+                        <Button 
+                          onClick={handleCreateProject} 
+                          className="flex-1 bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90"
+                          aria-label="Create project from AI estimation"
+                          aria-describedby="Register and create a new project with AI-generated tasks and timeline"
+                          data-tool-action="project.createFromEstimation"
+                          data-tool-params="estimation,tasks,timeline"
+                        >
+                          <CheckCircle className="mr-2 h-4 w-4" aria-hidden="true" />
                           Create Project Tasks
                         </Button>
                         <Button 

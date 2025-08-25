@@ -12,13 +12,23 @@ function LoadingForm() {
 
 export default function LoginPage() {
   return (
-    <div className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10">
+    <div 
+      className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10"
+      role="main"
+      aria-label="User authentication page"
+      data-tool-context="auth,login"
+    >
       {/* Theme switcher in top-right corner */}
       <div className="absolute top-4 right-4 z-10">
         <ThemeSwitcher />
       </div>
       
-      <div className="w-full max-w-sm md:max-w-3xl">
+      <div 
+        className="w-full max-w-sm md:max-w-3xl"
+        role="region"
+        aria-label="Login form container"
+        data-tool-context="auth,form"
+      >
         <Suspense fallback={<LoadingForm />}>
           <LoginForm />
         </Suspense>

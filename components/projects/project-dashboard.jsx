@@ -70,7 +70,12 @@ export function ProjectDashboard() {
   const stats = getProjectStats();
 
   return (
-    <div className="space-y-6">
+    <div 
+      className="space-y-6"
+      role="application"
+      aria-label="Project management interface"
+      data-tool-context="projects,dashboard"
+    >
       {/* Quick Stats & Quick Task */}
       <div className="grid gap-4 md:grid-cols-4">
         <Card>
@@ -120,6 +125,9 @@ export function ProjectDashboard() {
               onClick={() => setShowQuickTask(true)}
               className="w-full"
               size="sm"
+              aria-label="Create quick task"
+              aria-describedby="Opens form to create a new task quickly"
+              data-tool-action="tasks.createQuick"
             >
               <Plus className="h-4 w-4 mr-2" />
               Quick Task
@@ -145,13 +153,28 @@ export function ProjectDashboard() {
 
       {/* Main Project Management Interface */}
       <Tabs defaultValue="overview" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-6">
-          <TabsTrigger value="overview" className="flex items-center gap-2">
-            <Grid className="h-4 w-4" />
+        <TabsList 
+          className="grid w-full grid-cols-6"
+          role="tablist"
+          aria-label="Project view modes"
+          data-tool-context="projects,views"
+        >
+          <TabsTrigger 
+            value="overview" 
+            className="flex items-center gap-2"
+            aria-label="Overview view"
+            data-tool-action="projects.viewOverview"
+          >
+            <Grid className="h-4 w-4" aria-hidden="true" />
             Overview
           </TabsTrigger>
-          <TabsTrigger value="tree" className="flex items-center gap-2">
-            <TreePine className="h-4 w-4" />
+          <TabsTrigger 
+            value="tree" 
+            className="flex items-center gap-2"
+            aria-label="Hierarchical tree view"
+            data-tool-action="projects.viewTree"
+          >
+            <TreePine className="h-4 w-4" aria-hidden="true" />
             Tree View
           </TabsTrigger>
           <TabsTrigger value="board" className="flex items-center gap-2">

@@ -93,7 +93,14 @@ export function LoginForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       <Card className="overflow-hidden p-0">
         <CardContent className="grid p-0 md:grid-cols-2">
-          <form className="p-6 md:p-8" onSubmit={handleSubmit}>
+          <form 
+            className="p-6 md:p-8" 
+            onSubmit={handleSubmit}
+            role="form"
+            aria-label={isRegister ? "User registration form" : "User login form"}
+            data-tool-action={isRegister ? "auth.register" : "auth.login"}
+            data-tool-params="email,password"
+          >
             <div className="flex flex-col gap-6">
               <div className="flex flex-col items-center text-center">
                 <h1 className="text-2xl font-bold">{isRegister ? 'Create Account' : 'Welcome back'}</h1>
@@ -121,6 +128,10 @@ export function LoginForm({
                   onChange={(e) => setEmail(e.target.value)}
                   disabled={isLoading}
                   required
+                  aria-label="Email address for authentication"
+                  aria-describedby="Enter your email address to sign in"
+                  data-tool-action="auth.inputEmail"
+                  data-tool-params="email"
                 />
               </div>
               
@@ -140,11 +151,23 @@ export function LoginForm({
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   disabled={isLoading}
-                  required 
+                  required
+                  aria-label="Password for authentication"
+                  aria-describedby="Enter your password to sign in"
+                  data-tool-action="auth.inputPassword"
+                  data-tool-params="password"
                 />
               </div>
               
-              <Button type="submit" className="w-full" disabled={isLoading}>
+              <Button 
+                type="submit" 
+                className="w-full" 
+                disabled={isLoading}
+                aria-label={isRegister ? "Create new account" : "Sign into account"}
+                aria-describedby={isRegister ? "Creates user account and redirects to dashboard" : "Authenticates user and redirects to dashboard"}
+                data-tool-action={isRegister ? "auth.submitRegistration" : "auth.submitLogin"}
+                data-tool-params="email,password"
+              >
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />

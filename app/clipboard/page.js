@@ -13,8 +13,19 @@ export default async function ClipboardPage() {
   }
 
   return (
-    <DashboardLayout title="Cloud Clipboard">
-      <ClipboardPanel />
+    <DashboardLayout 
+      title="Cloud Clipboard"
+      aria-label="Cloud clipboard for managing reusable text snippets and code"
+      data-tool-context="clipboard,storage,snippets"
+    >
+      <div
+        role="main"
+        aria-label="Cloud clipboard management interface"
+        data-tool-action="clipboard.manage"
+        data-tool-params="content,tags,type"
+      >
+        <ClipboardPanel />
+      </div>
     </DashboardLayout>
   )
 }

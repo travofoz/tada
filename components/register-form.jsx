@@ -345,7 +345,14 @@ export function RegisterForm({
         </CardHeader>
         
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-6">
+          <form 
+            onSubmit={handleSubmit} 
+            className="space-y-6"
+            role="form"
+            aria-label="User registration form"
+            data-tool-action="auth.register"
+            data-tool-params="name,email,password"
+          >
             {error && (
               <Alert variant="destructive">
                 <AlertCircle className="h-4 w-4" />
@@ -369,6 +376,10 @@ export function RegisterForm({
                     onChange={handleChange}
                     disabled={isLoading}
                     required
+                    aria-label="Full name for account"
+                    aria-describedby="Enter your full name for the account"
+                    data-tool-action="auth.inputName"
+                    data-tool-params="name"
                   />
                 </div>
 
@@ -383,6 +394,10 @@ export function RegisterForm({
                     onChange={handleChange}
                     disabled={isLoading}
                     required
+                    aria-label="Email address for account"
+                    aria-describedby="Enter your email address for the account"
+                    data-tool-action="auth.inputEmail"
+                    data-tool-params="email"
                   />
                 </div>
               </div>
@@ -594,7 +609,15 @@ export function RegisterForm({
               </div>
             </div>
 
-            <Button type="submit" className="w-full mt-8" disabled={isLoading}>
+            <Button 
+              type="submit" 
+              className="w-full mt-8" 
+              disabled={isLoading}
+              aria-label="Create new user account"
+              aria-describedby="Registers new account and creates user database"
+              data-tool-action="auth.submitRegistration"
+              data-tool-params="name,email,password"
+            >
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
