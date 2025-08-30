@@ -1,0 +1,15 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "tada-ai-model-tester"
+main = "ai-model-tester.js"
+compatibility_date = "2024-12-01"
+compatibility_flags = ["nodejs_compat"]
+
+# AI binding for Cloudflare Workers AI
+[ai]
+binding = "AI"
+
+account_id = "522e89b6cb881b5618b13ff3512eba9e"
+
+[vars]
+ENVIRONMENT = "production"
+LOG_LEVEL = "info"

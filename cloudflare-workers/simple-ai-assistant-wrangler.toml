@@ -1,0 +1,16 @@
+name = "simple-ai-assistant"
+main = "simple-ai-assistant.js"
+compatibility_date = "2024-12-01"
+
+[ai]
+binding = "AI"
+
+[[env.production.vars]]
+AUTH_SECRET = "tada-ai-2024"
+
+[env.production]
+name = "simple-ai-assistant"
+workers_dev = true
+
+[env.production.ai]
+binding = "AI"
