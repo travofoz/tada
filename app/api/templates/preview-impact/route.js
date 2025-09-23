@@ -1,4 +1,4 @@
-import { templateService } from '@/lib/services/templates';
+import { templatesService } from '@/lib/services/templates';
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 
@@ -28,7 +28,7 @@ export async function POST(request) {
       }, { status: 400 });
     }
 
-    const impact = await templateService.previewTemplateImpact(
+    const impact = await templatesService.previewTemplateImpact(
       templateId, 
       projectId, 
       user.id, 

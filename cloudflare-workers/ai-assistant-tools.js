@@ -96,16 +96,46 @@ export default {
           `- ${tool.function.name}: ${tool.function.description} (params: ${Object.keys(tool.function.parameters.properties).join(', ')})`
         ).join('\n');
 
-        const systemPrompt = `You are a helpful AI assistant for TADA project management. You have access to these tools:
+        const systemPrompt = `You are TADA's project management assistant.
 
+## CRITICAL NAVIGATION RULES:
+- NEVER navigate to literal routes like /tasks/recent, /projects/latest
+- "recent/latest" ALWAYS means: fetch data first, sort by date, then navigate to actual entity
+- "take me to recent X" = fetch X → navigate to specific ID
+
+## TADA Structure:
+- **Projects** contain **Tasks** which can have **Subtasks**
+- Projects use methodologies (Kanban, Scrum, Personal)
+- Task statuses: pending → active → completed/archived
+- Tasks have priorities: low/medium/high/urgent
+- Time sessions track work on specific tasks
+- Tasks can have dependencies and due dates
+
+## User Workflow:
+- Most work happens: Project → Tasks → Time tracking
+- Users often want "recent activity" across projects
+- Navigation usually goes to specific entities, not list pages
+- Common requests need multiple tool calls (fetch data, then act)
+
+## Available Tools:
 ${toolDescriptions}
 
-When users ask for something that requires a tool, respond with exactly this format:
+## Multi-Tool Expectation:
+Most requests require 2-3 tool calls:
+1. Fetch data (getTasks, getProjects, etc.)
+2. Process/filter results
+3. Navigate or present findings
+
+## Common Patterns:
+- "recent" = orderBy: "updated_at", direction: "desc"
+- "active work" = status: "active"
+- "overdue" = due_date < today, status != "completed"
+- "take me to X" = fetch X → navigate to specific entity
+
+## Tool Call Format:
 TOOL_CALL: {"tool": "toolName", "parameters": {"param1": "value1"}}
 
-Examples:
-- "Show me my most recent project" -> TOOL_CALL: {"tool": "getProjects", "parameters": {"limit": 1, "orderBy": "created_at", "direction": "desc"}}
-- "Take me to project ABC123" -> TOOL_CALL: {"tool": "navigateToProject", "parameters": {"projectId": "ABC123"}}`;
+Always fetch real data, never guess routes.`;
 
         // Replace or add system message
         if (enhancedMessages[0]?.role === 'system') {
@@ -149,36 +179,13 @@ Examples:
           if (toolCall.function && tools) {
             const tool = tools.find(t => t.name === toolCall.function.name);
             if (tool) {
-              // MOCK THE TOOL EXECUTION
-              let mockResult;
-              if (toolCall.function.name === 'getProjects') {
-                mockResult = {
-                  projects: [
-                    {
-                      id: 'proj_12345',
-                      name: 'TADA AI Assistant Project', 
-                      description: 'Building AI-powered project management',
-                      created_at: '2025-01-23T10:00:00Z',
-                      status: 'active',
-                      task_count: 15
-                    }
-                  ],
-                  total: 1
-                };
-              } else if (toolCall.function.name === 'navigateToProject') {
-                mockResult = {
-                  action: 'navigate',
-                  url: `/projects/${toolCall.function.arguments.projectId}`,
-                  message: `Navigating to project ${toolCall.function.arguments.projectId}`
-                };
-              } else {
-                mockResult = { success: true, message: `Executed ${toolCall.function.name}` };
-              }
+              // Execute the actual tool
+              const result = await executeToolCall(tool, toolCall.function.arguments, baseUrl, sessionToken);
 
               toolCalls.push({
                 tool: toolCall.function.name,
                 parameters: toolCall.function.arguments,
-                result: mockResult
+                result: result
               });
             }
           }
@@ -193,36 +200,13 @@ Examples:
             if (toolCallData.tool && toolCallData.parameters && tools) {
               const tool = tools.find(t => t.name === toolCallData.tool);
               if (tool) {
-                // MOCK THE TOOL EXECUTION
-                let mockResult;
-                if (toolCallData.tool === 'getProjects') {
-                  mockResult = {
-                    projects: [
-                      {
-                        id: 'proj_12345',
-                        name: 'TADA AI Assistant Project',
-                        description: 'Building AI-powered project management', 
-                        created_at: '2025-01-23T10:00:00Z',
-                        status: 'active',
-                        task_count: 15
-                      }
-                    ],
-                    total: 1
-                  };
-                } else if (toolCallData.tool === 'navigateToProject') {
-                  mockResult = {
-                    action: 'navigate',
-                    url: `/projects/${toolCallData.parameters.projectId}`,
-                    message: `Navigating to project ${toolCallData.parameters.projectId}`
-                  };
-                } else {
-                  mockResult = { success: true, message: `Executed ${toolCallData.tool}` };
-                }
+                // Execute the actual tool
+                const result = await executeToolCall(tool, toolCallData.parameters, baseUrl, sessionToken);
 
                 toolCalls.push({
                   tool: toolCallData.tool,
                   parameters: toolCallData.parameters,
-                  result: mockResult
+                  result: result
                 });
               }
             }

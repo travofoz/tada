@@ -19,8 +19,15 @@ export async function GET(request, { params }) {
 
     const { category } = await params
     
-    // Load AI tool registry
+    // Load AI tool registry - ensure correct path
     const registryPath = path.join(process.cwd(), 'public', 'manifests', 'ai-tool-registry.json')
+    console.log('Looking for registry at:', registryPath)
+    console.log('File exists:', fs.existsSync(registryPath))
+
+    if (!fs.existsSync(registryPath)) {
+      throw new Error(`Registry file not found at ${registryPath}`)
+    }
+
     const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'))
 
     const tools = registry.categories[category] || []

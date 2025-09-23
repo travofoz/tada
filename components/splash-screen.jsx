@@ -38,7 +38,7 @@ export function SplashScreen() {
       // Set up theme
       let customTheme = localStorage.getItem('custom-theme')
       if (!customTheme) {
-        customTheme = 'elegant-luxury-light'
+        customTheme = 'elegant-luxury'
         localStorage.setItem('custom-theme', customTheme)
       }
       document.documentElement.classList.add(customTheme)

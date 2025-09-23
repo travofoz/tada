@@ -1,4 +1,4 @@
-import { templateService } from '@/lib/services/templates';
+import { templatesService } from '@/lib/services/templates';
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 
@@ -17,26 +17,21 @@ import { authOptions } from "@/lib/auth"
  */
 
 export async function POST(request) {
-  const user = await getUserFromSession(request);
-  if (!user) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
-    const { templateId, projectId, teamId, orgId, safeOnly, forceApply, statusMapping } = await request.json();
+    const { templateId, projectData } = await request.json();
 
-    if (!templateId || !projectId) {
-      return Response.json({ 
-        error: 'Template ID and project ID are required' 
+    if (!templateId || !projectData) {
+      return Response.json({
+        error: 'Template ID and project data are required'
       }, { status: 400 });
     }
 
-    const result = await templateService.applyTemplateToProject(
-      templateId, 
-      projectId, 
-      user.id, 
-      { teamId, orgId, safeOnly, forceApply, statusMapping }
-    );
+    const result = await templatesService.applyTemplate(session.user.id, templateId, projectData);
 
     return Response.json(result);
   } catch (error) {

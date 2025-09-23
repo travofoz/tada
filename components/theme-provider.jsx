@@ -18,14 +18,14 @@ function CustomThemeManager({ children }) {
     
     // Handle mounting and localStorage restoration
     React.useEffect(() => {
-        setMounted(true);
         const savedTheme = localStorage.getItem('custom-theme');
-        if (savedTheme) {
-            setCustomTheme(savedTheme);
-        } else {
-            // Default to elegant-luxury-light for new visitors
-            setCustomTheme('elegant-luxury-light');
-        }
+        const themeToSet = savedTheme || 'elegant-luxury';
+
+        // Batch state updates to prevent multiple re-renders
+        React.startTransition(() => {
+            setMounted(true);
+            setCustomTheme(themeToSet);
+        });
     }, []);
     
     // Persist theme to localStorage when changed
@@ -41,20 +41,22 @@ function CustomThemeManager({ children }) {
     
     // Manage custom theme classes on HTML element
     React.useEffect(() => {
-        if (customTheme) {
-            console.log('🎨 Adding custom theme class:', customTheme);
-            
-            // Check if class is already applied by inline script
-            if (!document.documentElement.classList.contains(customTheme)) {
-                document.documentElement.classList.add(customTheme);
-            }
-            
-            return () => {
-                console.log('🗑️ Removing custom theme class:', customTheme);
-                document.documentElement.classList.remove(customTheme);
-            };
+        if (!customTheme || !mounted) {
+            return;
         }
-    }, [customTheme]);
+
+        console.log('🎨 Adding custom theme class:', customTheme);
+
+        // Check if class is already applied by inline script
+        if (!document.documentElement.classList.contains(customTheme)) {
+            document.documentElement.classList.add(customTheme);
+        }
+
+        return () => {
+            console.log('🗑️ Removing custom theme class:', customTheme);
+            document.documentElement.classList.remove(customTheme);
+        };
+    }, [customTheme, mounted]);
     
     return (
         <CustomThemeContext.Provider value={{ customTheme, setCustomTheme }}>
@@ -65,41 +67,43 @@ function CustomThemeManager({ children }) {
 
 function ThemeLoader() {
     const { customTheme } = useCustomTheme();
-    const [loadedTheme, setLoadedTheme] = React.useState(null);
+    const loadedThemeRef = React.useRef(null);
 
     // Handle CSS loading for custom themes
     React.useEffect(() => {
-        if (customTheme && customTheme !== loadedTheme) {
-            console.log('📥 Loading CSS for custom theme:', customTheme);
-            
-            // Check if CSS is already loaded by inline script
-            const existingLink = document.querySelector(`link[data-theme="${customTheme}"]`);
-            
-            if (!existingLink) {
-                // Create link element for CSS
-                const link = document.createElement('link');
-                link.rel = 'stylesheet';
-                link.href = `/styles/themes/${customTheme}.css`;
-                link.setAttribute('data-theme', customTheme);
-                document.head.appendChild(link);
-                
-                console.log(`✅ Theme ${customTheme} CSS link added`);
-            } else {
-                console.log(`✅ Theme ${customTheme} CSS already loaded by inline script`);
-            }
-            
-            setLoadedTheme(customTheme);
+        if (!customTheme || customTheme === loadedThemeRef.current) {
+            return;
         }
-        
+
+        console.log('📦 Loading CSS for custom theme:', customTheme);
+
         // Clean up previous theme CSS if theme changed
-        if (loadedTheme && customTheme !== loadedTheme) {
-            const previousLink = document.querySelector(`link[data-theme="${loadedTheme}"]`);
+        if (loadedThemeRef.current) {
+            const previousLink = document.querySelector(`link[data-theme="${loadedThemeRef.current}"]`);
             if (previousLink && document.head.contains(previousLink)) {
-                console.log('🗑️ Removing CSS link for previous theme:', loadedTheme);
+                console.log('🗑️ Removing CSS link for previous theme:', loadedThemeRef.current);
                 document.head.removeChild(previousLink);
             }
         }
-    }, [customTheme, loadedTheme]);
+
+        // Check if CSS is already loaded by inline script
+        const existingLink = document.querySelector(`link[data-theme="${customTheme}"]`);
+
+        if (!existingLink) {
+            // Create link element for CSS
+            const link = document.createElement('link');
+            link.rel = 'stylesheet';
+            link.href = `/styles/themes/${customTheme}.css`;
+            link.setAttribute('data-theme', customTheme);
+            document.head.appendChild(link);
+
+            console.log(`✅ Theme ${customTheme} CSS link added`);
+        } else {
+            console.log(`✅ Theme ${customTheme} CSS already loaded by inline script`);
+        }
+
+        loadedThemeRef.current = customTheme;
+    }, [customTheme]);
 
     return null;
 }

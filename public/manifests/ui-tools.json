@@ -1,0 +1,515 @@
+{
+  "generated": "2025-09-16T02:25:15.070Z",
+  "total_tools": 23,
+  "routes": [
+    "/auth/register",
+    "/auth/login",
+    "/",
+    "/projects",
+    "/clipboard",
+    "/ai/estimation",
+    "/admin",
+    "/admin/dashboard"
+  ],
+  "tools_by_route": {
+    "/auth/register": [
+      {
+        "name": "auth_register",
+        "action": "auth.register",
+        "description": "User registration form",
+        "file": "components/register-form.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/auth/register"
+        ],
+        "component": "register-form"
+      },
+      {
+        "name": "auth_inputName",
+        "action": "auth.inputName",
+        "description": "Perform auth.inputName action",
+        "file": "components/register-form.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/auth/register"
+        ],
+        "component": "register-form"
+      },
+      {
+        "name": "auth_inputEmail",
+        "action": "auth.inputEmail",
+        "description": "Email address for account",
+        "file": "components/register-form.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/auth/register"
+        ],
+        "component": "register-form"
+      },
+      {
+        "name": "auth_submitRegistration",
+        "action": "auth.submitRegistration",
+        "description": "Perform auth.submitRegistration action",
+        "file": "components/register-form.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/auth/register"
+        ],
+        "component": "register-form"
+      }
+    ],
+    "/auth/login": [
+      {
+        "name": "auth_inputEmail",
+        "action": "auth.inputEmail",
+        "description": "Email address for authentication",
+        "file": "components/login-form.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/auth/login"
+        ],
+        "component": "login-form"
+      },
+      {
+        "name": "auth_inputPassword",
+        "action": "auth.inputPassword",
+        "description": "Perform auth.inputPassword action",
+        "file": "components/login-form.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/auth/login"
+        ],
+        "component": "login-form"
+      }
+    ],
+    "/": [
+      {
+        "name": "create_project",
+        "action": "create.project",
+        "description": "Create new project",
+        "file": "components/projects/project-list.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/"
+        ],
+        "component": "project-list"
+      }
+    ],
+    "/projects": [
+      {
+        "name": "tasks_createQuick",
+        "action": "tasks.createQuick",
+        "description": "Create quick task",
+        "file": "components/projects/project-dashboard.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/projects"
+        ],
+        "component": "project-dashboard"
+      },
+      {
+        "name": "projects_viewOverview",
+        "action": "projects.viewOverview",
+        "description": "Overview view",
+        "file": "components/projects/project-dashboard.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/projects"
+        ],
+        "component": "project-dashboard"
+      },
+      {
+        "name": "projects_viewTree",
+        "action": "projects.viewTree",
+        "description": "Perform projects.viewTree action",
+        "file": "components/projects/project-dashboard.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/projects"
+        ],
+        "component": "project-dashboard"
+      }
+    ],
+    "/clipboard": [
+      {
+        "name": "clipboard_addFromSystem",
+        "action": "clipboard.addFromSystem",
+        "description": "Add content from system clipboard",
+        "file": "components/clipboard/clipboard-panel.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/clipboard"
+        ],
+        "component": "clipboard-panel"
+      },
+      {
+        "name": "clipboard_search",
+        "action": "clipboard.search",
+        "description": "Perform clipboard.search action",
+        "file": "components/clipboard/clipboard-panel.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/clipboard"
+        ],
+        "component": "clipboard-panel"
+      },
+      {
+        "name": "clipboard_copyToSystem",
+        "action": "clipboard.copyToSystem",
+        "description": "Perform clipboard.copyToSystem action",
+        "file": "components/clipboard/clipboard-panel.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/clipboard"
+        ],
+        "component": "clipboard-panel"
+      }
+    ],
+    "/ai/estimation": [
+      {
+        "name": "ai_inputDescription",
+        "action": "ai.inputDescription",
+        "description": "Project description for AI estimation",
+        "file": "components/ai/task-estimation-page.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/ai/estimation"
+        ],
+        "component": "task-estimation-page"
+      },
+      {
+        "name": "ai_generateEstimate",
+        "action": "ai.generateEstimate",
+        "description": "Perform ai.generateEstimate action",
+        "file": "components/ai/task-estimation-page.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/ai/estimation"
+        ],
+        "component": "task-estimation-page"
+      },
+      {
+        "name": "ai_createProjectFromEstimation",
+        "action": "ai.createProjectFromEstimation",
+        "description": "Create project from AI estimation",
+        "file": "components/ai/task-estimation-page.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/ai/estimation"
+        ],
+        "component": "task-estimation-page"
+      }
+    ],
+    "/admin": [
+      {
+        "name": "admin_createUser",
+        "action": "admin.createUser",
+        "description": "Create new user account",
+        "file": "components/admin/user-management.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/admin"
+        ],
+        "component": "user-management"
+      },
+      {
+        "name": "admin_searchUsers",
+        "action": "admin.searchUsers",
+        "description": "Perform admin.searchUsers action",
+        "file": "components/admin/user-management.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/admin"
+        ],
+        "component": "user-management"
+      },
+      {
+        "name": "admin_editUser",
+        "action": "admin.editUser",
+        "description": "Perform admin.editUser action",
+        "file": "components/admin/user-management.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/admin"
+        ],
+        "component": "user-management"
+      },
+      {
+        "name": "admin_deleteUser",
+        "action": "admin.deleteUser",
+        "description": "Perform admin.deleteUser action",
+        "file": "components/admin/user-management.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/admin"
+        ],
+        "component": "user-management"
+      }
+    ],
+    "/admin/dashboard": [
+      {
+        "name": "admin_viewSystemHealth",
+        "action": "admin.viewSystemHealth",
+        "description": "View system health status",
+        "file": "components/admin/admin-dashboard.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/admin/dashboard"
+        ],
+        "component": "admin-dashboard"
+      },
+      {
+        "name": "admin_openSettings",
+        "action": "admin.openSettings",
+        "description": "Perform admin.openSettings action",
+        "file": "components/admin/admin-dashboard.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/admin/dashboard"
+        ],
+        "component": "admin-dashboard"
+      },
+      {
+        "name": "admin_showUsers",
+        "action": "admin.showUsers",
+        "description": "User management section",
+        "file": "components/admin/admin-dashboard.jsx",
+        "type": "ui_semantic",
+        "routes": [
+          "/admin/dashboard"
+        ],
+        "component": "admin-dashboard"
+      }
+    ]
+  },
+  "component_map": {
+    "/": [
+      "theme-switcher",
+      "button",
+      "card",
+      "input",
+      "textarea",
+      "slider",
+      "ThemeSwitcher",
+      "Button",
+      "Link",
+      "Sparkles",
+      "Card",
+      "CardHeader",
+      "CardTitle",
+      "Bot",
+      "CardContent",
+      "Textarea",
+      "SuggestionButtons",
+      "Slider",
+      "Brain",
+      "Clock",
+      "CheckCircle",
+      "Zap",
+      "BarChart",
+      "Users",
+      "Shield",
+      "Smartphone",
+      "Palette"
+    ],
+    "/webhooks": [
+      "dashboard-layout",
+      "webhook-list",
+      "DashboardLayout",
+      "WebhookList"
+    ],
+    "/time": [
+      "dashboard-layout",
+      "time-tracker",
+      "DashboardLayout",
+      "TimeTracker"
+    ],
+    "/templates": [
+      "dashboard-layout",
+      "project-template-wizard",
+      "DashboardLayout",
+      "ProjectTemplateWizard"
+    ],
+    "/teams": [
+      "dashboard-layout",
+      "teams-overview",
+      "DashboardLayout",
+      "TeamsOverview"
+    ],
+    "/projects": [
+      "dashboard-layout",
+      "project-dashboard",
+      "DashboardLayout",
+      "ProjectDashboard"
+    ],
+    "/dashboard": [
+      "dashboard-layout",
+      "card",
+      "button",
+      "timer-widget",
+      "activity-feed",
+      "DashboardLayout",
+      "Card",
+      "CardHeader",
+      "CardTitle",
+      "CheckSquare",
+      "CardContent",
+      "TrendingUp",
+      "Calendar",
+      "Tag",
+      "CardDescription",
+      "Link",
+      "Button",
+      "Plus",
+      "Zap",
+      "Timer",
+      "Star",
+      "ActivityFeed"
+    ],
+    "/clipboard": [
+      "dashboard-layout",
+      "clipboard-panel",
+      "DashboardLayout",
+      "ClipboardPanel"
+    ],
+    "/admin": [
+      "dashboard-layout",
+      "user-management",
+      "DashboardLayout",
+      "UserManagement"
+    ],
+    "/projects/tasks": [
+      "dashboard-layout",
+      "task-tree",
+      "DashboardLayout",
+      "TaskTree"
+    ],
+    "/projects/gantt": [
+      "dashboard-layout",
+      "card",
+      "badge",
+      "button",
+      "select",
+      "gantt-chart",
+      "DashboardLayout",
+      "FolderOpen",
+      "Button",
+      "Link",
+      "BarChart3",
+      "Select",
+      "SelectTrigger",
+      "SelectValue",
+      "SelectContent",
+      "SelectItem",
+      "Card",
+      "CardHeader",
+      "CardTitle",
+      "CardDescription",
+      "Badge",
+      "CardContent",
+      "Clock",
+      "Calendar",
+      "GanttChart"
+    ],
+    "/projects/[id]": [
+      "dashboard-layout",
+      "card",
+      "badge",
+      "button",
+      "tabs",
+      "board-view",
+      "waterfall-timeline",
+      "gantt-chart",
+      "project-analytics",
+      "advanced-metrics",
+      "DashboardLayout",
+      "Link",
+      "Button",
+      "ArrowLeft",
+      "Card",
+      "CardHeader",
+      "CardTitle",
+      "CardContent",
+      "Badge",
+      "Tabs",
+      "TabsList",
+      "TabsTrigger",
+      "List",
+      "Kanban",
+      "Timer",
+      "BarChart3",
+      "TrendingUp",
+      "Target",
+      "TabsContent",
+      "Icon",
+      "CardDescription",
+      "BoardView",
+      "WaterfallTimeline",
+      "GanttChart",
+      "ProjectAnalytics",
+      "AdvancedMetrics"
+    ],
+    "/legal/terms": [
+      "card",
+      "button",
+      "Link",
+      "Button",
+      "Card",
+      "CardHeader",
+      "CardTitle",
+      "CardContent"
+    ],
+    "/legal/privacy": [
+      "card",
+      "button",
+      "Link",
+      "Button",
+      "Card",
+      "CardHeader",
+      "CardTitle",
+      "CardContent"
+    ],
+    "/invitations/[token]": [
+      "InvitationAcceptPage"
+    ],
+    "/auth/login": [
+      "login-form",
+      "theme-switcher",
+      "ThemeSwitcher",
+      "Suspense",
+      "LoadingForm",
+      "LoginForm"
+    ],
+    "/auth/register": [
+      "register-form",
+      "theme-switcher",
+      "ThemeSwitcher",
+      "Suspense",
+      "LoadingForm",
+      "RegisterForm"
+    ],
+    "/auth/error": [
+      "card",
+      "button",
+      "Card",
+      "CardHeader",
+      "AlertCircle",
+      "CardTitle",
+      "CardDescription",
+      "CardContent",
+      "Link",
+      "Button",
+      "ArrowLeft"
+    ],
+    "/ai/estimation": [
+      "dashboard-layout",
+      "task-estimation-page",
+      "DashboardLayout",
+      "TaskEstimationPage"
+    ],
+    "/admin/dashboard": [
+      "admin-dashboard",
+      "AdminDashboard"
+    ]
+  }
+}

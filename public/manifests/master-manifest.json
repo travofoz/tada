@@ -1,0 +1,18 @@
+{
+  "generated": "2025-09-16T02:26:06.117Z",
+  "version": "1.0.0",
+  "summary": {
+    "api_tools": 125,
+    "ui_tools": 23,
+    "routes": 20,
+    "meta_tools": 0,
+    "static_tools": 14
+  },
+  "manifests": {
+    "api": "api-tools.json",
+    "ui": "ui-tools.json",
+    "router": "router-tools.json",
+    "meta": "meta-tools.json",
+    "static": "static-tools.json"
+  }
+}

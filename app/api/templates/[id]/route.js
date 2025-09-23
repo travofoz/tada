@@ -1,4 +1,4 @@
-import { templateService } from '@/lib/services/templates';
+import { templatesService } from '@/lib/services/templates';
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 
@@ -48,7 +48,7 @@ export async function GET(request, { params }) {
   const { id } = params;
 
   try {
-    const template = await templateService.getTemplate(id);
+    const template = await templatesService.getTemplate(id);
     
     if (!template) {
       return Response.json({ error: 'Template not found' }, { status: 404 });
@@ -72,7 +72,7 @@ export async function PUT(request, { params }) {
   try {
     const updates = await request.json();
     
-    const updatedTemplate = await templateService.updateTemplate(id, updates, user.id);
+    const updatedTemplate = await templatesService.updateTemplate(id, updates, user.id);
     return Response.json(updatedTemplate);
   } catch (error) {
     console.error('Template update error:', error);
@@ -89,7 +89,7 @@ export async function DELETE(request, { params }) {
   const { id } = params;
 
   try {
-    const result = await templateService.deleteTemplate(id, user.id);
+    const result = await templatesService.deleteTemplate(id, user.id);
     return Response.json(result);
   } catch (error) {
     console.error('Template delete error:', error);
@@ -109,7 +109,7 @@ export async function POST(request, { params }) {
     const { action, newName } = await request.json();
     
     if (action === 'clone') {
-      const clonedTemplate = await templateService.cloneTemplate(id, newName, user.id);
+      const clonedTemplate = await templatesService.cloneTemplate(id, newName, user.id);
       return Response.json(clonedTemplate, { status: 201 });
     } else {
       return Response.json({ error: 'Invalid action' }, { status: 400 });

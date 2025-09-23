@@ -1,4 +1,4 @@
-import { templateService } from '@/lib/services/templates';
+import { templatesService } from '@/lib/services/templates';
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 
@@ -47,7 +47,7 @@ export async function POST(request, { params }) {
     }
 
     // Find system template by name
-    const systemTemplate = await templateService.getSystemTemplate(mappedName);
+    const systemTemplate = await templatesService.getSystemTemplate(mappedName);
     if (!systemTemplate) {
       return Response.json({ 
         error: `System template '${templateName}' not found` 
@@ -55,7 +55,7 @@ export async function POST(request, { params }) {
     }
 
     // Apply the system template
-    const result = await templateService.applyTemplateToProject(
+    const result = await templatesService.applyTemplateToProject(
       systemTemplate.id,
       projectId,
       user.id,

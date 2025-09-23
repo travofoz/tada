@@ -345,7 +345,7 @@ export function TaskTree() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => setEditingItem({ type: 'tasks', id: project.id, data: project }))
+              onClick={() => setEditingItem({ type: 'tasks', id: project.id, data: project })}
               title="Edit project"
             >
               <Edit3 className="h-3 w-3" />
@@ -353,7 +353,7 @@ export function TaskTree() {
             <Button
               variant="ghost"
               size="sm"
-              onClick={() => handleDelete('tasks', project.id))
+              onClick={() => handleDelete('tasks', project.id)}
               title="Delete project and all tasks"
             >
               <Trash2 className="h-3 w-3" />
@@ -501,7 +501,7 @@ export function TaskTree() {
       {editingItem && (
         <TaskForm
           task={editingItem.data}
-          onSubmit={(updates) => handleUpdate('tasks', editingItem.id, updates))
+          onSubmit={(updates) => handleUpdate('tasks', editingItem.id, updates)}
           onCancel={() => setEditingItem(null)}
           isEditing
         />

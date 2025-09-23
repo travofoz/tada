@@ -1,4 +1,4 @@
-import { templateService } from '@/lib/services/templates';
+import { templatesService } from '@/lib/services/templates';
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 
@@ -26,28 +26,13 @@ import { authOptions } from "@/lib/auth"
  */
 
 export async function GET(request) {
-  const user = await getUserFromSession(request);
-  if (!user) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
-    const { searchParams } = new URL(request.url);
-    const type = searchParams.get('type');
-    const category = searchParams.get('category');
-    const includeUsage = searchParams.get('includeUsage') === 'true';
-    const limit = searchParams.get('limit') ? parseInt(searchParams.get('limit')) : undefined;
-    
-    if (!type) {
-      return Response.json({ error: 'Template type is required' }, { status: 400 });
-    }
-
-    const templates = await templateService.getTemplatesByType(type, {
-      category,
-      includeUsage,
-      limit
-    });
-
+    const templates = await templatesService.getTemplates(session.user.id);
     return Response.json(templates);
   } catch (error) {
     console.error('Templates API error:', error);
@@ -56,31 +41,25 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  const user = await getUserFromSession(request);
-  if (!user) {
+  const session = await getServerSession(authOptions);
+  if (!session) {
     return Response.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {
-    const { name, type, config_json, description, category } = await request.json();
+    const { templateId, projectData } = await request.json();
 
-    if (!name || !type || !config_json) {
-      return Response.json({ 
-        error: 'Template name, type, and config_json are required' 
+    if (!templateId || !projectData) {
+      return Response.json({
+        error: 'Template ID and project data are required'
       }, { status: 400 });
     }
 
-    const newTemplate = await templateService.createTemplate({
-      name,
-      type,
-      config_json,
-      description,
-      category
-    }, user.id);
+    const result = await templatesService.applyTemplate(session.user.id, templateId, projectData);
 
-    return Response.json(newTemplate, { status: 201 });
+    return Response.json(result, { status: 201 });
   } catch (error) {
-    console.error('Template creation error:', error);
+    console.error('Template application error:', error);
     return Response.json({ error: error.message }, { status: 500 });
   }
 }

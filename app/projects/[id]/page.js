@@ -330,7 +330,7 @@ export default async function ProjectDetailPage({ params }) {
                         )}
                       </Card>
                     )
-                  })
+                  })}
                 </div>
               ) : (
                 <Card>

@@ -3,8 +3,8 @@ module.exports = {
     {
       name: 'tada',
       script: 'npm',
-      args: 'start',
-      cwd: '/var/www/tada',
+      args: 'start -- -p 3700',
+      cwd: '/var/www/meatspace.lol/tada',
       env: {
         NODE_ENV: 'production',
         PORT: 3700

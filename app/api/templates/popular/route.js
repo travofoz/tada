@@ -1,4 +1,4 @@
-import { templateService } from '@/lib/services/templates';
+import { templatesService } from '@/lib/services/templates';
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 
@@ -26,7 +26,7 @@ export async function GET(request) {
       return Response.json({ error: 'Template type is required' }, { status: 400 });
     }
 
-    const popularTemplates = await templateService.getPopularTemplates(type, limit);
+    const popularTemplates = await templatesService.getPopularTemplates(type, limit);
 
     return Response.json(popularTemplates);
   } catch (error) {

@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth/next';
 import { authOptions } from '@/lib/auth';
-import { webhookService } from '@/lib/services/webhooks';
+import { webhooksService } from '@/lib/services/webhooks';
 
 /**
  * @tool getWebhooks
@@ -23,7 +23,7 @@ export async function GET(request) {
       isActive: searchParams.get('isActive') ? searchParams.get('isActive') === 'true' : undefined
     };
 
-    const webhooks = await webhookService.getUserWebhooks(session.user.id, options);
+    const webhooks = await webhooksService.getUserWebhooks(session.user.id, options);
     return NextResponse.json({ webhooks, total: webhooks.length });
     
   } catch (error) {
@@ -51,7 +51,7 @@ export async function POST(request) {
     }
 
     const webhookData = await request.json();
-    const webhook = await webhookService.createWebhook(session.user.id, webhookData);
+    const webhook = await webhooksService.createWebhook(session.user.id, webhookData);
     
     return NextResponse.json({
       webhook,

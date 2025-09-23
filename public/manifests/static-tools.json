@@ -1,0 +1,121 @@
+{
+  "generated": "2025-09-16T02:25:14.709Z",
+  "categories": {
+    "storage": [
+      {
+        "name": "get_local_storage",
+        "description": "Get value from localStorage",
+        "parameters": [
+          "key"
+        ],
+        "returns": "string | null",
+        "example": "get_local_storage('user_preferences')"
+      },
+      {
+        "name": "set_local_storage",
+        "description": "Set value in localStorage",
+        "parameters": [
+          "key",
+          "value"
+        ],
+        "example": "set_local_storage('theme', 'dark')"
+      },
+      {
+        "name": "remove_local_storage",
+        "description": "Remove key from localStorage",
+        "parameters": [
+          "key"
+        ],
+        "example": "remove_local_storage('temp_data')"
+      },
+      {
+        "name": "clear_local_storage",
+        "description": "Clear all localStorage data",
+        "parameters": [],
+        "example": "clear_local_storage()"
+      }
+    ],
+    "auth": [
+      {
+        "name": "check_session",
+        "description": "Check if user is authenticated",
+        "parameters": [],
+        "returns": "boolean",
+        "example": "check_session()"
+      },
+      {
+        "name": "get_current_user",
+        "description": "Get current user information",
+        "parameters": [],
+        "returns": "User | null",
+        "example": "get_current_user()"
+      },
+      {
+        "name": "sign_out",
+        "description": "Sign out current user",
+        "parameters": [],
+        "example": "sign_out()"
+      }
+    ],
+    "theme": [
+      {
+        "name": "toggle_theme",
+        "description": "Switch between light and dark theme",
+        "parameters": [],
+        "example": "toggle_theme()"
+      },
+      {
+        "name": "set_theme",
+        "description": "Set specific theme",
+        "parameters": [
+          "theme"
+        ],
+        "example": "set_theme('dark')"
+      },
+      {
+        "name": "get_current_theme",
+        "description": "Get current theme setting",
+        "parameters": [],
+        "returns": "string",
+        "example": "get_current_theme()"
+      }
+    ],
+    "notifications": [
+      {
+        "name": "show_toast",
+        "description": "Display toast notification using Sonner",
+        "parameters": [
+          "message",
+          "type?",
+          "options?"
+        ],
+        "example": "show_toast('Task created successfully', 'success')"
+      },
+      {
+        "name": "show_alert",
+        "description": "Display alert dialog for confirmation",
+        "parameters": [
+          "message",
+          "title?",
+          "confirmText?"
+        ],
+        "returns": "Promise<boolean>",
+        "example": "show_alert('Delete this task?', 'Confirm', 'Delete')"
+      },
+      {
+        "name": "show_loading",
+        "description": "Display loading indicator",
+        "parameters": [
+          "message?"
+        ],
+        "example": "show_loading('Saving changes...')"
+      },
+      {
+        "name": "hide_loading",
+        "description": "Hide loading indicator",
+        "parameters": [],
+        "example": "hide_loading()"
+      }
+    ]
+  }
+}

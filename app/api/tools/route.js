@@ -16,8 +16,15 @@ export async function GET(request) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
-    // Load AI tool registry
+    // Load AI tool registry - ensure correct path
     const registryPath = path.join(process.cwd(), 'public', 'manifests', 'ai-tool-registry.json')
+    console.log('Looking for registry at:', registryPath)
+    console.log('File exists:', fs.existsSync(registryPath))
+
+    if (!fs.existsSync(registryPath)) {
+      throw new Error(`Registry file not found at ${registryPath}`)
+    }
+
     const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'))
 
     return NextResponse.json({
