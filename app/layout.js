@@ -8,6 +8,7 @@ import { Toaster } from 'sonner'
 import * as allFonts from '@/lib/themes'
 import { cn } from '@/lib/utils'
 import { SplashScreen } from '@/components/splash-screen'
+import { DevTools } from '@/components/dev-tools'
 
 const inter = Inter({
   variable: "--font-inter",
@@ -113,6 +114,7 @@ export default async function RootLayout({ children }) {
             </ThemeProvider>
           </SessionProvider>
         </div>
+        <DevTools />
       </body>
     </html>
   );

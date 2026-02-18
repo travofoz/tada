@@ -51,6 +51,7 @@
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/better-sqlite3": "^7.6.11",
+    "errplay": "^1.0.3",
     "eslint": "^9",
     "eslint-config-next": "15.4.6",
     "glob": "^11.0.3",
