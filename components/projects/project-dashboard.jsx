@@ -71,7 +71,7 @@ export function ProjectDashboard() {
       data-tool-context="projects,dashboard"
     >
       {/* Quick Stats & Quick Task */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
@@ -148,14 +148,14 @@ export function ProjectDashboard() {
       {/* Main Project Management Interface */}
       <Tabs defaultValue="overview" className="space-y-6">
         <TabsList 
-          className="flex w-full justify-start overflow-x-auto"
+          className="flex w-full justify-start overflow-x-auto md:grid md:grid-cols-6"
           role="tablist"
           aria-label="Project view modes"
           data-tool-context="projects,views"
         >
           <TabsTrigger 
             value="overview" 
-            className="flex shrink-0 items-center gap-2"
+            className="flex flex-none items-center gap-2"
             aria-label="Overview view"
             data-tool-action="projects.viewOverview"
           >
@@ -164,26 +164,26 @@ export function ProjectDashboard() {
           </TabsTrigger>
           <TabsTrigger 
             value="tree" 
-            className="flex shrink-0 items-center gap-2"
+            className="flex flex-none items-center gap-2"
             aria-label="Hierarchical tree view"
             data-tool-action="projects.viewTree"
           >
             <TreePine className="h-4 w-4" aria-hidden="true" />
             Tree View
           </TabsTrigger>
-          <TabsTrigger value="board" className="flex shrink-0 items-center gap-2">
+          <TabsTrigger value="board" className="flex flex-none items-center gap-2">
             <Kanban className="h-4 w-4" />
             Board
           </TabsTrigger>
-          <TabsTrigger value="list" className="flex shrink-0 items-center gap-2">
+          <TabsTrigger value="list" className="flex flex-none items-center gap-2">
             <List className="h-4 w-4" />
             List View
           </TabsTrigger>
-          <TabsTrigger value="timeline" className="flex shrink-0 items-center gap-2">
+          <TabsTrigger value="timeline" className="flex flex-none items-center gap-2">
             <Calendar className="h-4 w-4" />
             Timeline
           </TabsTrigger>
-          <TabsTrigger value="analytics" className="flex shrink-0 items-center gap-2">
+          <TabsTrigger value="analytics" className="flex flex-none items-center gap-2">
             <BarChart3 className="h-4 w-4" />
             Analytics
           </TabsTrigger>
@@ -281,7 +281,7 @@ export function ProjectDashboard() {
                     return (
                       <div key={status} className="flex items-center justify-between">
                         <span className="capitalize">{status.replace('_', ' ')}</span>
-                        <div className="flex shrink-0 items-center gap-2">
+                        <div className="flex flex-none items-center gap-2">
                           <div className="w-20 bg-gray-200 rounded-full h-2">
                             <div 
                               className={`h-2 rounded-full ${
@@ -313,7 +313,7 @@ export function ProjectDashboard() {
                     return (
                       <div key={priority} className="flex items-center justify-between">
                         <span className="capitalize">{priority}</span>
-                        <div className="flex shrink-0 items-center gap-2">
+                        <div className="flex flex-none items-center gap-2">
                           <div className="w-20 bg-gray-200 rounded-full h-2">
                             <div 
                               className={`h-2 rounded-full ${

@@ -1,21 +1,21 @@
 {
-  "generated": "2025-09-16T02:26:06.114Z",
+  "generated": "2027-01-01T21:57:36.521Z",
   "total_tools": 125,
   "categories": [
     "webhooks",
     "tools",
     "time",
-    "teams",
     "templates",
     "tasks",
+    "teams",
     "system-config",
     "swot",
     "support",
-    "search",
     "settings",
+    "search",
     "projects",
-    "organizations",
     "notifications",
+    "organizations",
     "notes",
     "files",
     "comments",
@@ -33,7 +33,7 @@
   ],
   "category_descriptions": {
     "webhooks": {
-      "description": "GET endpoints retrieve webhooks for the authenticated user, and POST endpoint creates a new webhook with URL and event parameters.",
+      "description": "GET and POST endpoints for webhook entities, retrieving webhooks for the authenticated user and creating new webhooks.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 2,
       "tools_summary": [
@@ -42,7 +42,7 @@
       ]
     },
     "tools": {
-      "description": "GET endpoints list available tool categories, retrieve all tools for a specified category, and fetch UI/ARIA tools for a given route.",
+      "description": "GET endpoints for tool entities, providing available tool categories, tools within a specified category, and UI/ARIA tools for a given route.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 3,
       "tools_summary": [
@@ -52,7 +52,7 @@
       ]
     },
     "time": {
-      "description": "GET endpoints fetch time sessions with optional date or project filters, retrieve the currently running timer, while POST endpoints create manual time sessions, start a timer for a task, and stop the running timer.",
+      "description": "GET, POST, and PUT endpoints for time‑tracking entities, allowing retrieval of time sessions with filter parameters, creation of manual sessions, fetching the active timer, and starting or stopping timers for tasks.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 5,
       "tools_summary": [
@@ -63,21 +63,8 @@
         "stopTimer"
       ]
     },
-    "teams": {
-      "description": "GET endpoints return the authenticated user's personal teams and memberships, pending team invitations (admin/owner), and team chat channels; POST endpoints create a new personal team, send a team invitation, and create a new chat channel.",
-      "generated_by": "gpt-oss-120b",
-      "tool_count": 6,
-      "tools_summary": [
-        "getTeams",
-        "createTeam",
-        "getTeamInvitations",
-        "sendTeamInvitation",
-        "getTeamChannels",
-        "createTeamChannel"
-      ]
-    },
     "templates": {
-      "description": "GET endpoints browse configuration templates by type with filters, list popular templates, retrieve a specific template's details, preview template impact, and fetch analytics; POST endpoints create new templates, apply a template to a project, clone an existing template, and reset a project to a system template; PUT endpoint updates a template (creator only); DELETE endpoint removes a template (creator only).",
+      "description": "GET, POST, PUT, and DELETE endpoints for configuration template entities, supporting browsing by type with filters, creating new templates, previewing impact, discovering popular templates, applying templates to projects with safety checks, retrieving, updating, deleting, cloning templates, and resetting projects to system templates.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 10,
       "tools_summary": [
@@ -94,7 +81,7 @@
       ]
     },
     "tasks": {
-      "description": "GET endpoints retrieve tasks for the user, a specific task by ID, subtasks of a parent, complete task hierarchy, and task dependencies; POST endpoints create tasks, subtasks, add task dependencies, and update task position; PUT endpoint updates a task; DELETE endpoints remove tasks or task dependencies.",
+      "description": "GET, POST, PUT, and DELETE endpoints for task entities, covering task listing for the authenticated user, creation, retrieval by ID, updates, deletion, subtask management, dependency handling, hierarchy reordering, and full hierarchy retrieval.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 12,
       "tools_summary": [
@@ -105,15 +92,28 @@
         "deleteTask",
         "getSubtasks",
         "createSubtask",
-        "updateTaskPosition",
-        "getTaskHierarchy",
         "getTaskDependencies",
         "createTaskDependency",
+        "updateTaskPosition",
+        "getTaskHierarchy",
         "removeTaskDependency"
       ]
     },
+    "teams": {
+      "description": "GET and POST endpoints for team entities, enabling retrieval of a user's teams, creation of personal teams, management of team chat channels, and handling of team invitations.",
+      "generated_by": "gpt-oss-120b",
+      "tool_count": 6,
+      "tools_summary": [
+        "getTeams",
+        "createTeam",
+        "getTeamChannels",
+        "createTeamChannel",
+        "getTeamInvitations",
+        "sendTeamInvitation"
+      ]
+    },
     "system-config": {
-      "description": "GET endpoint fetches system configuration values, and PUT endpoint updates system configuration (admin only).",
+      "description": "GET and PUT endpoints for system configuration values, with admin‑only access for updates.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 2,
       "tools_summary": [
@@ -122,7 +122,7 @@
       ]
     },
     "swot": {
-      "description": "GET endpoint retrieves SWOT analysis items for a project or task, while POST, PUT, and DELETE endpoints create, update, and delete SWOT analysis items respectively.",
+      "description": "GET, POST, PUT, and DELETE endpoints for SWOT analysis items linked to projects or tasks, allowing retrieval, creation, modification, and removal of individual SWOT entries.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 4,
       "tools_summary": [
@@ -133,7 +133,7 @@
       ]
     },
     "support": {
-      "description": "GET endpoint lists support tickets for the current user, GET endpoint retrieves a ticket by ID, POST endpoint creates a new ticket, PUT endpoint updates a ticket, and POST endpoint adds a reply to a ticket.",
+      "description": "GET, POST, and PUT endpoints for support ticket entities, including listing user tickets, creating new tickets, retrieving by ID, updating ticket details, and adding replies.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 5,
       "tools_summary": [
@@ -144,16 +144,8 @@
         "add_support_reply"
       ]
     },
-    "search": {
-      "description": "GET endpoint performs a universal search across tasks, projects, and teams.",
-      "generated_by": "gpt-oss-120b",
-      "tool_count": 1,
-      "tools_summary": [
-        "universalSearch"
-      ]
-    },
     "settings": {
-      "description": "GET endpoint fetches user, team, or organization settings, and PUT endpoint updates those settings.",
+      "description": "GET and PUT endpoints for settings entities, providing retrieval and update of user, team, or organization settings.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 2,
       "tools_summary": [
@@ -161,8 +153,16 @@
         "update_settings"
       ]
     },
+    "search": {
+      "description": "GET endpoint for universalSearch, enabling keyword search across tasks, projects, and teams.",
+      "generated_by": "gpt-oss-120b",
+      "tool_count": 1,
+      "tools_summary": [
+        "universalSearch"
+      ]
+    },
     "projects": {
-      "description": "GET endpoint returns projects with filtering and sorting options, GET endpoint retrieves a specific project by ID, GET endpoint lists all tasks for a project, and GET endpoint provides project analytics; POST endpoints create a new project and create a project from a predefined template; PUT endpoint updates a project; DELETE endpoint deletes a project.",
+      "description": "GET, POST, PUT, and DELETE endpoints for project entities, supporting filtered and sorted listing, creation (including from predefined templates), retrieval by ID, updates, deletion, fetching associated tasks, and obtaining project analytics.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 8,
       "tools_summary": [
@@ -176,8 +176,19 @@
         "getProjectAnalytics"
       ]
     },
+    "notifications": {
+      "description": "GET, POST, PUT, and DELETE endpoints for user notification entities, allowing retrieval of notifications, creation of internal notifications, marking as read, and deletion.",
+      "generated_by": "gpt-oss-120b",
+      "tool_count": 4,
+      "tools_summary": [
+        "getUserNotifications",
+        "createUserNotification",
+        "markNotificationRead",
+        "deleteNotification"
+      ]
+    },
     "organizations": {
-      "description": "GET endpoints list organizations for the current user, retrieve an organization by ID with membership info, list organization members, and get a specific member; POST endpoints create a new organization, add a member, and create a new organization; PUT endpoint updates organization details or a member's role/permissions; DELETE endpoint soft-deletes an organization or removes a member.",
+      "description": "GET, POST, PUT, and DELETE endpoints for organization entities, covering organization listing, creation, detailed retrieval with membership info, updates, soft deletion, and full member management (list, add, get, update, remove).",
       "generated_by": "gpt-oss-120b",
       "tool_count": 10,
       "tools_summary": [
@@ -193,19 +204,8 @@
         "removeOrganizationMember"
       ]
     },
-    "notifications": {
-      "description": "GET endpoint retrieves notifications for the authenticated user, POST endpoint creates a new notification, PUT endpoint marks a notification as read, and DELETE endpoint deletes a notification.",
-      "generated_by": "gpt-oss-120b",
-      "tool_count": 4,
-      "tools_summary": [
-        "getUserNotifications",
-        "createUserNotification",
-        "markNotificationRead",
-        "deleteNotification"
-      ]
-    },
     "notes": {
-      "description": "GET endpoint lists notes/updates for a specific resource, and POST endpoint creates a new note for that resource.",
+      "description": "GET and POST endpoints for note entities attached to resources, enabling listing of notes and creation of new notes/updates.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 2,
       "tools_summary": [
@@ -214,7 +214,7 @@
       ]
     },
     "files": {
-      "description": "POST endpoint uploads a file and attaches it to a resource, GET endpoint lists files for a resource or user, GET endpoint downloads a file by ID, and DELETE endpoint removes a file by ID.",
+      "description": "POST, GET, and DELETE endpoints for file entities, supporting file upload and attachment to resources, retrieval of files for a resource or user, downloading by file ID, and deletion by ID.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 4,
       "tools_summary": [
@@ -225,7 +225,7 @@
       ]
     },
     "comments": {
-      "description": "GET endpoint lists comments for a resource, GET endpoint fetches a specific comment by ID, POST endpoint creates a comment, PUT endpoint updates a comment, and DELETE endpoint deletes a comment.",
+      "description": "GET, POST, PUT, and DELETE endpoints for comment entities on resources, providing listing, creation, retrieval by ID, updating, and deletion.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 5,
       "tools_summary": [
@@ -237,7 +237,7 @@
       ]
     },
     "clipboard": {
-      "description": "GET endpoint retrieves all clipboard items for a user with optional filters, POST endpoint creates a new clipboard item, GET endpoint fetches a single item by ID, PUT endpoint updates an item, DELETE endpoint deletes an item, and POST endpoint records usage of an item (increments counter and updates last used timestamp).",
+      "description": "GET, POST, PUT, and DELETE endpoints for clipboard item entities, with filtering options, creation, retrieval, updating, deletion, and usage recording that increments counters and updates timestamps.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 6,
       "tools_summary": [
@@ -250,7 +250,7 @@
       ]
     },
     "categories": {
-      "description": "GET endpoint lists all categories in the current context, GET endpoint retrieves a category by ID, POST endpoint creates a new category, PUT endpoint updates an existing category, and DELETE endpoint deletes a category by ID.",
+      "description": "GET, POST, PUT, and DELETE endpoints for category entities in the current context, allowing listing, creation, retrieval by ID, updating, and deletion.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 5,
       "tools_summary": [
@@ -262,7 +262,7 @@
       ]
     },
     "analytics": {
-      "description": "GET endpoint returns analytics dashboard data including task completion rates, time tracking, and project progress.",
+      "description": "GET endpoint for analytics dashboard data, delivering task completion rates, time tracking metrics, and project progress.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 1,
       "tools_summary": [
@@ -270,7 +270,7 @@
       ]
     },
     "ai-conversations": {
-      "description": "GET endpoints list AI assistant conversations and fetch conversation statistics, GET endpoint retrieves a specific conversation with full history, POST endpoint creates or saves a new conversation, PUT endpoint updates a conversation (e.g., appends messages or changes name), DELETE endpoint permanently deletes a conversation, and POST endpoint archives a conversation (soft delete).",
+      "description": "GET, POST, PUT, and DELETE endpoints for AI conversation entities, including listing conversations, creating/saving new ones, retrieving statistics, fetching full conversation history by ID, updating (append messages or rename), deleting permanently, and archiving (soft delete).",
       "generated_by": "gpt-oss-120b",
       "tool_count": 7,
       "tools_summary": [
@@ -284,7 +284,7 @@
       ]
     },
     "activities": {
-      "description": "GET endpoint retrieves activities for a user, team, or organization.",
+      "description": "GET endpoint for activity entities, returning activities for a user, team, or organization.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 1,
       "tools_summary": [
@@ -292,7 +292,7 @@
       ]
     },
     "messages": {
-      "description": "GET endpoint fetches a specific chat message by ID, POST endpoint adds a reaction to a message, GET endpoint lists reactions for a message, PUT endpoint edits a chat message, and DELETE endpoint removes a chat message.",
+      "description": "GET, POST, PUT, and DELETE endpoints for chat message entities, enabling retrieval of specific messages, sending new messages, editing content, deleting messages, and managing reactions (add and list).",
       "generated_by": "gpt-oss-120b",
       "tool_count": 5,
       "tools_summary": [
@@ -304,7 +304,7 @@
       ]
     },
     "invitations": {
-      "description": "GET endpoint obtains invitation details by token, POST endpoint accepts a team invitation, and POST endpoint rejects a team invitation.",
+      "description": "GET and POST endpoints for invitation entities, providing retrieval of invitation details by token, acceptance of team invitations, and rejection of invitations.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 3,
       "tools_summary": [
@@ -314,7 +314,7 @@
       ]
     },
     "chat": {
-      "description": "GET endpoint lists chat channels for a team or organization, POST endpoint creates a new channel, GET endpoint retrieves messages for a channel, POST endpoint sends a message to a channel, PUT endpoint updates a chat message, and DELETE endpoint deletes a chat message.",
+      "description": "GET, POST, PUT, and DELETE endpoints for chat channel and message entities, supporting channel listing and creation, message retrieval, sending, updating, and deletion.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 6,
       "tools_summary": [
@@ -327,7 +327,7 @@
       ]
     },
     "auth": {
-      "description": "POST endpoint registers a new user account and creates their database record.",
+      "description": "POST endpoint for user registration, creating a new user account and associated database record.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 1,
       "tools_summary": [
@@ -335,7 +335,7 @@
       ]
     },
     "ai": {
-      "description": "POST endpoint estimates task effort using AI-powered calculation via Cloudflare Workers AI.",
+      "description": "POST endpoint for AI‑powered task estimation, invoking Cloudflare Workers AI to estimate task effort.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 1,
       "tools_summary": [
@@ -343,7 +343,7 @@
       ]
     },
     "admin": {
-      "description": "GET endpoint retrieves all users in the system (admin only), POST endpoint creates a new user (admin only), PUT endpoint updates a user (admin only), and DELETE endpoint deletes a user (admin only).",
+      "description": "GET, POST, PUT, and DELETE endpoints for user management, admin‑only operations to list all users, create new users, update user details, and delete users.",
       "generated_by": "gpt-oss-120b",
       "tool_count": 4,
       "tools_summary": [
@@ -402,13 +402,13 @@
           },
           {
             "name": "events",
-            "type": "Array",
+            "type": "array",
             "description": "Events to listen for (array of strings)",
             "required": false
           },
           {
             "name": "config",
-            "type": "Object",
+            "type": "object",
             "description": "Webhook configuration (headers, etc.)",
             "required": false
           },
@@ -694,164 +694,6 @@
         "type": "api"
       }
     ],
-    "teams": [
-      {
-        "name": "getTeams",
-        "description": "Get teams for authenticated user (personal teams and memberships)",
-        "parameters": [
-          {
-            "name": "type",
-            "type": "string",
-            "description": "Filter by type ('personal' for owned teams, 'memberships' for joined teams)",
-            "required": false
-          },
-          {
-            "name": "orderBy",
-            "type": "string",
-            "description": "Sort by field (created_at, updated_at, name)",
-            "required": false
-          },
-          {
-            "name": "direction",
-            "type": "string",
-            "description": "Sort direction (asc, desc)",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { teams: Array, total: number }",
-        "context": "",
-        "file": "app/api/teams/route.js",
-        "type": "api"
-      },
-      {
-        "name": "createTeam",
-        "description": "Create a new personal team",
-        "parameters": [
-          {
-            "name": "name",
-            "type": "string",
-            "description": "Team name (required)",
-            "required": true
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "description": "Team description",
-            "required": false
-          },
-          {
-            "name": "slug",
-            "type": "string",
-            "description": "Team slug (required, must be unique)",
-            "required": true
-          },
-          {
-            "name": "isPublic",
-            "type": "boolean",
-            "description": "Whether team is public",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { team: Object, message: string }",
-        "context": "",
-        "file": "app/api/teams/route.js",
-        "type": "api"
-      },
-      {
-        "name": "getTeamInvitations",
-        "description": "Get pending invitations for a team (admin/owner only)",
-        "parameters": [
-          {
-            "name": "slug",
-            "type": "string",
-            "description": "Team slug (from URL path)",
-            "required": true
-          }
-        ],
-        "returns": "",
-        "context": "",
-        "file": "app/api/teams/[slug]/invitations/route.js",
-        "type": "api"
-      },
-      {
-        "name": "sendTeamInvitation",
-        "description": "Send invitation to join a team",
-        "parameters": [
-          {
-            "name": "slug",
-            "type": "string",
-            "description": "Team slug (from URL path)",
-            "required": true
-          },
-          {
-            "name": "email",
-            "type": "string",
-            "description": "Email address to invite (required)",
-            "required": true
-          },
-          {
-            "name": "role",
-            "type": "string",
-            "description": "Member role (member, admin) - default: member",
-            "required": false
-          }
-        ],
-        "returns": "",
-        "context": "",
-        "file": "app/api/teams/[slug]/invitations/route.js",
-        "type": "api"
-      },
-      {
-        "name": "getTeamChannels",
-        "description": "Get chat channels for a team",
-        "parameters": [
-          {
-            "name": "slug",
-            "type": "string",
-            "description": "Team slug (from URL path)",
-            "required": true
-          }
-        ],
-        "returns": "{Object} { channels: Array }",
-        "context": "",
-        "file": "app/api/teams/[slug]/channels/route.js",
-        "type": "api"
-      },
-      {
-        "name": "createTeamChannel",
-        "description": "Create a new chat channel for a team",
-        "parameters": [
-          {
-            "name": "slug",
-            "type": "string",
-            "description": "Team slug (from URL path)",
-            "required": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "description": "Channel name (required)",
-            "required": true
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "description": "Channel description",
-            "required": false
-          },
-          {
-            "name": "isPrivate",
-            "type": "boolean",
-            "description": "Whether channel is private (default: false)",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { channel: Object, message: string }",
-        "context": "",
-        "file": "app/api/teams/[slug]/channels/route.js",
-        "type": "api"
-      }
-    ],
     "templates": [
       {
         "name": "browse_configuration_templates",
@@ -872,8 +714,8 @@
           {
             "name": "includeUsage",
             "type": "boolean",
-            "description": "=false] - Include usage statistics in response",
-            "required": true
+            "description": "Include usage statistics in response",
+            "required": false
           },
           {
             "name": "limit",
@@ -905,7 +747,7 @@
           },
           {
             "name": "config_json",
-            "type": "Object",
+            "type": "object",
             "description": "JSON configuration object containing workflow settings",
             "required": true
           },
@@ -918,8 +760,8 @@
           {
             "name": "category",
             "type": "string",
-            "description": "=user] - Template category (user, ai_generated, shared)",
-            "required": true
+            "description": "Template category (user, ai_generated, shared)",
+            "required": false
           }
         ],
         "returns": "{Object} Created template object with generated ID and metadata",
@@ -974,8 +816,8 @@
           {
             "name": "limit",
             "type": "number",
-            "description": "=10] - Maximum number of popular templates to return",
-            "required": true
+            "description": "Maximum number of popular templates to return",
+            "required": false
           }
         ],
         "returns": "{Object[]} Array of popular templates sorted by usage_count descending",
@@ -1014,18 +856,18 @@
           {
             "name": "safeOnly",
             "type": "boolean",
-            "description": "=false] - Only apply safe changes (UI/display settings), ignore breaking changes",
-            "required": true
+            "description": "Only apply safe changes (UI/display settings), ignore breaking changes",
+            "required": false
           },
           {
             "name": "forceApply",
             "type": "boolean",
-            "description": "=false] - Apply all changes including breaking ones (requires statusMapping if tasks affected)",
-            "required": true
+            "description": "Apply all changes including breaking ones (requires statusMapping if tasks affected)",
+            "required": false
           },
           {
             "name": "statusMapping",
-            "type": "Object",
+            "type": "object",
             "description": "Map old task statuses to new ones (e.g., {\"old_status\": \"new_status\"})",
             "required": false
           }
@@ -1069,7 +911,7 @@
           },
           {
             "name": "config_json",
-            "type": "Object",
+            "type": "object",
             "description": "Updated JSON configuration object",
             "required": false
           },
@@ -1289,7 +1131,10 @@
           },
           {
             "name": "tags",
-            "type": "string[]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "description": "Task tags",
             "required": false
           },
@@ -1399,7 +1244,7 @@
           },
           {
             "name": "tags",
-            "type": "Array",
+            "type": "array",
             "description": "Task tags",
             "required": false
           },
@@ -1567,7 +1412,10 @@
           },
           {
             "name": "tags",
-            "type": "string[]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "description": "Task tags",
             "required": false
           },
@@ -1593,6 +1441,74 @@
         "returns": "{Object} { subtask: Object, parentTask: Object, message: string }",
         "context": "",
         "file": "app/api/tasks/[id]/subtasks/route.js",
+        "type": "api"
+      },
+      {
+        "name": "getTaskDependencies",
+        "description": "Get task dependencies and blocking relationships",
+        "parameters": [
+          {
+            "name": "taskId",
+            "type": "string",
+            "description": "Task ID (from URL path)",
+            "required": true
+          },
+          {
+            "name": "teamId",
+            "type": "string",
+            "description": "Team ID for team tasks",
+            "required": false
+          },
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID for org tasks",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { dependencies: Array, blockedBy: Array, canStart: boolean }",
+        "context": "",
+        "file": "app/api/tasks/[id]/dependencies/route.js",
+        "type": "api"
+      },
+      {
+        "name": "createTaskDependency",
+        "description": "Add a new task dependency (blocking relationship)",
+        "parameters": [
+          {
+            "name": "taskId",
+            "type": "string",
+            "description": "Blocking task ID (from URL path)",
+            "required": true
+          },
+          {
+            "name": "dependsOnTaskId",
+            "type": "string",
+            "description": "Task ID that will be blocked",
+            "required": true
+          },
+          {
+            "name": "type",
+            "type": "string",
+            "description": "Dependency type (default: 'blocks')",
+            "required": false
+          },
+          {
+            "name": "teamId",
+            "type": "string",
+            "description": "Team ID for team tasks",
+            "required": false
+          },
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID for org tasks",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { id: string, message: string }",
+        "context": "",
+        "file": "app/api/tasks/[id]/dependencies/route.js",
         "type": "api"
       },
       {
@@ -1670,74 +1586,6 @@
         "type": "api"
       },
       {
-        "name": "getTaskDependencies",
-        "description": "Get task dependencies and blocking relationships",
-        "parameters": [
-          {
-            "name": "taskId",
-            "type": "string",
-            "description": "Task ID (from URL path)",
-            "required": true
-          },
-          {
-            "name": "teamId",
-            "type": "string",
-            "description": "Team ID for team tasks",
-            "required": false
-          },
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID for org tasks",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { dependencies: Array, blockedBy: Array, canStart: boolean }",
-        "context": "",
-        "file": "app/api/tasks/[id]/dependencies/route.js",
-        "type": "api"
-      },
-      {
-        "name": "createTaskDependency",
-        "description": "Add a new task dependency (blocking relationship)",
-        "parameters": [
-          {
-            "name": "taskId",
-            "type": "string",
-            "description": "Blocking task ID (from URL path)",
-            "required": true
-          },
-          {
-            "name": "dependsOnTaskId",
-            "type": "string",
-            "description": "Task ID that will be blocked",
-            "required": true
-          },
-          {
-            "name": "type",
-            "type": "string",
-            "description": "Dependency type (default: 'blocks')",
-            "required": false
-          },
-          {
-            "name": "teamId",
-            "type": "string",
-            "description": "Team ID for team tasks",
-            "required": false
-          },
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID for org tasks",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { id: string, message: string }",
-        "context": "",
-        "file": "app/api/tasks/[id]/dependencies/route.js",
-        "type": "api"
-      },
-      {
         "name": "removeTaskDependency",
         "description": "Remove a task dependency (unblock a task)",
         "parameters": [
@@ -1769,6 +1617,164 @@
         "returns": "{Object} { message: string }",
         "context": "",
         "file": "app/api/tasks/[id]/dependencies/[dependencyId]/route.js",
+        "type": "api"
+      }
+    ],
+    "teams": [
+      {
+        "name": "getTeams",
+        "description": "Get teams for authenticated user (personal teams and memberships)",
+        "parameters": [
+          {
+            "name": "type",
+            "type": "string",
+            "description": "Filter by type ('personal' for owned teams, 'memberships' for joined teams)",
+            "required": false
+          },
+          {
+            "name": "orderBy",
+            "type": "string",
+            "description": "Sort by field (created_at, updated_at, name)",
+            "required": false
+          },
+          {
+            "name": "direction",
+            "type": "string",
+            "description": "Sort direction (asc, desc)",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { teams: Array, total: number }",
+        "context": "",
+        "file": "app/api/teams/route.js",
+        "type": "api"
+      },
+      {
+        "name": "createTeam",
+        "description": "Create a new personal team",
+        "parameters": [
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Team name (required)",
+            "required": true
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Team description",
+            "required": false
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "description": "Team slug (required, must be unique)",
+            "required": true
+          },
+          {
+            "name": "isPublic",
+            "type": "boolean",
+            "description": "Whether team is public",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { team: Object, message: string }",
+        "context": "",
+        "file": "app/api/teams/route.js",
+        "type": "api"
+      },
+      {
+        "name": "getTeamChannels",
+        "description": "Get chat channels for a team",
+        "parameters": [
+          {
+            "name": "slug",
+            "type": "string",
+            "description": "Team slug (from URL path)",
+            "required": true
+          }
+        ],
+        "returns": "{Object} { channels: Array }",
+        "context": "",
+        "file": "app/api/teams/[slug]/channels/route.js",
+        "type": "api"
+      },
+      {
+        "name": "createTeamChannel",
+        "description": "Create a new chat channel for a team",
+        "parameters": [
+          {
+            "name": "slug",
+            "type": "string",
+            "description": "Team slug (from URL path)",
+            "required": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Channel name (required)",
+            "required": true
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Channel description",
+            "required": false
+          },
+          {
+            "name": "isPrivate",
+            "type": "boolean",
+            "description": "Whether channel is private (default: false)",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { channel: Object, message: string }",
+        "context": "",
+        "file": "app/api/teams/[slug]/channels/route.js",
+        "type": "api"
+      },
+      {
+        "name": "getTeamInvitations",
+        "description": "Get pending invitations for a team (admin/owner only)",
+        "parameters": [
+          {
+            "name": "slug",
+            "type": "string",
+            "description": "Team slug (from URL path)",
+            "required": true
+          }
+        ],
+        "returns": "",
+        "context": "",
+        "file": "app/api/teams/[slug]/invitations/route.js",
+        "type": "api"
+      },
+      {
+        "name": "sendTeamInvitation",
+        "description": "Send invitation to join a team",
+        "parameters": [
+          {
+            "name": "slug",
+            "type": "string",
+            "description": "Team slug (from URL path)",
+            "required": true
+          },
+          {
+            "name": "email",
+            "type": "string",
+            "description": "Email address to invite (required)",
+            "required": true
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "description": "Member role (member, admin) - default: member",
+            "required": false
+          }
+        ],
+        "returns": "",
+        "context": "",
+        "file": "app/api/teams/[slug]/invitations/route.js",
         "type": "api"
       }
     ],
@@ -1925,7 +1931,7 @@
           },
           {
             "name": "swotData",
-            "type": "Object",
+            "type": "object",
             "description": "Bulk SWOT data from AI analysis",
             "required": false
           }
@@ -2170,6 +2176,76 @@
         "type": "api"
       }
     ],
+    "settings": [
+      {
+        "name": "get_settings",
+        "description": "Get user/team/org settings",
+        "parameters": [
+          {
+            "name": "context",
+            "type": "string",
+            "description": "Context (user, team, org, system)",
+            "required": false
+          },
+          {
+            "name": "team_id",
+            "type": "string",
+            "description": "Team ID for team settings",
+            "required": false
+          },
+          {
+            "name": "org_id",
+            "type": "string",
+            "description": "Organization ID for org settings",
+            "required": false
+          },
+          {
+            "name": "key",
+            "type": "string",
+            "description": "Specific setting key to retrieve",
+            "required": false
+          }
+        ],
+        "returns": "{Object} Settings object or specific setting value",
+        "context": "",
+        "file": "app/api/settings/route.js",
+        "type": "api"
+      },
+      {
+        "name": "update_settings",
+        "description": "Update user/team/org settings",
+        "parameters": [
+          {
+            "name": "settings",
+            "type": "object",
+            "description": "Settings object with key-value pairs",
+            "required": true
+          },
+          {
+            "name": "context",
+            "type": "string",
+            "description": "Context (user, team, org)",
+            "required": false
+          },
+          {
+            "name": "team_id",
+            "type": "string",
+            "description": "Team ID for team settings",
+            "required": false
+          },
+          {
+            "name": "org_id",
+            "type": "string",
+            "description": "Organization ID for org settings",
+            "required": false
+          }
+        ],
+        "returns": "{Object} Updated settings",
+        "context": "",
+        "file": "app/api/settings/route.js",
+        "type": "api"
+      }
+    ],
     "search": [
       {
         "name": "universalSearch",
@@ -2239,76 +2315,6 @@
         "returns": "{Object} { query: string, totalResults: number, results: Object }",
         "context": "",
         "file": "app/api/search/route.js",
-        "type": "api"
-      }
-    ],
-    "settings": [
-      {
-        "name": "get_settings",
-        "description": "Get user/team/org settings",
-        "parameters": [
-          {
-            "name": "context",
-            "type": "string",
-            "description": "Context (user, team, org, system)",
-            "required": false
-          },
-          {
-            "name": "team_id",
-            "type": "string",
-            "description": "Team ID for team settings",
-            "required": false
-          },
-          {
-            "name": "org_id",
-            "type": "string",
-            "description": "Organization ID for org settings",
-            "required": false
-          },
-          {
-            "name": "key",
-            "type": "string",
-            "description": "Specific setting key to retrieve",
-            "required": false
-          }
-        ],
-        "returns": "{Object} Settings object or specific setting value",
-        "context": "",
-        "file": "app/api/settings/route.js",
-        "type": "api"
-      },
-      {
-        "name": "update_settings",
-        "description": "Update user/team/org settings",
-        "parameters": [
-          {
-            "name": "settings",
-            "type": "Object",
-            "description": "Settings object with key-value pairs",
-            "required": true
-          },
-          {
-            "name": "context",
-            "type": "string",
-            "description": "Context (user, team, org)",
-            "required": false
-          },
-          {
-            "name": "team_id",
-            "type": "string",
-            "description": "Team ID for team settings",
-            "required": false
-          },
-          {
-            "name": "org_id",
-            "type": "string",
-            "description": "Organization ID for org settings",
-            "required": false
-          }
-        ],
-        "returns": "{Object} Updated settings",
-        "context": "",
-        "file": "app/api/settings/route.js",
         "type": "api"
       }
     ],
@@ -2429,38 +2435,8 @@
           },
           {
             "name": "customizations",
-            "type": "Object",
+            "type": "object",
             "description": "Template customizations",
-            "required": true
-          },
-          {
-            "name": "customizations",
-            "type": "string",
-            "description": ".projectName - Custom project name",
-            "required": true
-          },
-          {
-            "name": "customizations",
-            "type": "string",
-            "description": ".description] - Custom project description",
-            "required": true
-          },
-          {
-            "name": "customizations",
-            "type": "string",
-            "description": ".startDate] - Project start date (ISO string)",
-            "required": true
-          },
-          {
-            "name": "customizations",
-            "type": "boolean",
-            "description": ".includeDependencies] - Whether to create task dependencies",
-            "required": true
-          },
-          {
-            "name": "customizations",
-            "type": "boolean",
-            "description": ".includePhases] - Whether to create project phases",
             "required": true
           },
           {
@@ -2706,270 +2682,6 @@
         "type": "api"
       }
     ],
-    "organizations": [
-      {
-        "name": "getOrganizations",
-        "description": "Get organizations for current user",
-        "parameters": [
-          {
-            "name": "role",
-            "type": "string",
-            "description": "Filter by user role (owner, admin, member)",
-            "required": false
-          },
-          {
-            "name": "limit",
-            "type": "number",
-            "description": "Maximum number of organizations to return",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { organizations: Array, total: number }",
-        "context": "",
-        "file": "app/api/organizations/route.js",
-        "type": "api"
-      },
-      {
-        "name": "createOrganization",
-        "description": "Create new organization",
-        "parameters": [
-          {
-            "name": "name",
-            "type": "string",
-            "description": "Organization name (required)",
-            "required": true
-          },
-          {
-            "name": "slug",
-            "type": "string",
-            "description": "URL-friendly slug (auto-generated if not provided)",
-            "required": false
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "description": "Organization description",
-            "required": false
-          },
-          {
-            "name": "settings",
-            "type": "Object",
-            "description": "Organization settings object",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { organization: Object, message: string }",
-        "context": "",
-        "file": "app/api/organizations/route.js",
-        "type": "api"
-      },
-      {
-        "name": "getOrganization",
-        "description": "Get organization by ID with membership info",
-        "parameters": [
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID (from URL path)",
-            "required": true
-          }
-        ],
-        "returns": "{Object} { organization: Object, membership: Object, stats: Object }",
-        "context": "",
-        "file": "app/api/organizations/[id]/route.js",
-        "type": "api"
-      },
-      {
-        "name": "updateOrganization",
-        "description": "Update organization details",
-        "parameters": [
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID (from URL path)",
-            "required": true
-          },
-          {
-            "name": "name",
-            "type": "string",
-            "description": "Updated organization name",
-            "required": false
-          },
-          {
-            "name": "description",
-            "type": "string",
-            "description": "Updated description",
-            "required": false
-          },
-          {
-            "name": "settings",
-            "type": "Object",
-            "description": "Updated settings object",
-            "required": false
-          },
-          {
-            "name": "is_active",
-            "type": "boolean",
-            "description": "Active status",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { organization: Object, message: string }",
-        "context": "",
-        "file": "app/api/organizations/[id]/route.js",
-        "type": "api"
-      },
-      {
-        "name": "deleteOrganization",
-        "description": "Delete organization (soft delete)",
-        "parameters": [
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID (from URL path)",
-            "required": true
-          }
-        ],
-        "returns": "{Object} { message: string, deleted: boolean }",
-        "context": "",
-        "file": "app/api/organizations/[id]/route.js",
-        "type": "api"
-      },
-      {
-        "name": "getOrganizationMembers",
-        "description": "Get organization members list",
-        "parameters": [
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID (from URL path)",
-            "required": true
-          },
-          {
-            "name": "role",
-            "type": "string",
-            "description": "Filter by role (owner, admin, member)",
-            "required": false
-          },
-          {
-            "name": "limit",
-            "type": "number",
-            "description": "Maximum number of members to return",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { members: Array, total: number }",
-        "context": "",
-        "file": "app/api/organizations/[id]/members/route.js",
-        "type": "api"
-      },
-      {
-        "name": "addOrganizationMember",
-        "description": "Add member to organization",
-        "parameters": [
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID (from URL path)",
-            "required": true
-          },
-          {
-            "name": "userId",
-            "type": "string",
-            "description": "User ID to add as member (required)",
-            "required": true
-          },
-          {
-            "name": "role",
-            "type": "string",
-            "description": "Member role (owner, admin, member) - defaults to member",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { member: Object, message: string }",
-        "context": "",
-        "file": "app/api/organizations/[id]/members/route.js",
-        "type": "api"
-      },
-      {
-        "name": "getOrganizationMember",
-        "description": "Get specific organization member details",
-        "parameters": [
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID (from URL path)",
-            "required": true
-          },
-          {
-            "name": "userId",
-            "type": "string",
-            "description": "User ID (from URL path)",
-            "required": true
-          }
-        ],
-        "returns": "{Object} { member: Object }",
-        "context": "",
-        "file": "app/api/organizations/[id]/members/[userId]/route.js",
-        "type": "api"
-      },
-      {
-        "name": "updateOrganizationMember",
-        "description": "Update organization member role or permissions",
-        "parameters": [
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID (from URL path)",
-            "required": true
-          },
-          {
-            "name": "userId",
-            "type": "string",
-            "description": "User ID (from URL path)",
-            "required": true
-          },
-          {
-            "name": "role",
-            "type": "string",
-            "description": "Updated role (owner, admin, member)",
-            "required": false
-          },
-          {
-            "name": "permissions",
-            "type": "Object",
-            "description": "Updated permissions object",
-            "required": false
-          }
-        ],
-        "returns": "{Object} { member: Object, message: string }",
-        "context": "",
-        "file": "app/api/organizations/[id]/members/[userId]/route.js",
-        "type": "api"
-      },
-      {
-        "name": "removeOrganizationMember",
-        "description": "Remove member from organization",
-        "parameters": [
-          {
-            "name": "orgId",
-            "type": "string",
-            "description": "Organization ID (from URL path)",
-            "required": true
-          },
-          {
-            "name": "userId",
-            "type": "string",
-            "description": "User ID (from URL path)",
-            "required": true
-          }
-        ],
-        "returns": "{Object} { message: string, removed: boolean }",
-        "context": "",
-        "file": "app/api/organizations/[id]/members/[userId]/route.js",
-        "type": "api"
-      }
-    ],
     "notifications": [
       {
         "name": "getUserNotifications",
@@ -3108,6 +2820,270 @@
         "type": "api"
       }
     ],
+    "organizations": [
+      {
+        "name": "getOrganizations",
+        "description": "Get organizations for current user",
+        "parameters": [
+          {
+            "name": "role",
+            "type": "string",
+            "description": "Filter by user role (owner, admin, member)",
+            "required": false
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "description": "Maximum number of organizations to return",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { organizations: Array, total: number }",
+        "context": "",
+        "file": "app/api/organizations/route.js",
+        "type": "api"
+      },
+      {
+        "name": "createOrganization",
+        "description": "Create new organization",
+        "parameters": [
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Organization name (required)",
+            "required": true
+          },
+          {
+            "name": "slug",
+            "type": "string",
+            "description": "URL-friendly slug (auto-generated if not provided)",
+            "required": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Organization description",
+            "required": false
+          },
+          {
+            "name": "settings",
+            "type": "object",
+            "description": "Organization settings object",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { organization: Object, message: string }",
+        "context": "",
+        "file": "app/api/organizations/route.js",
+        "type": "api"
+      },
+      {
+        "name": "getOrganization",
+        "description": "Get organization by ID with membership info",
+        "parameters": [
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID (from URL path)",
+            "required": true
+          }
+        ],
+        "returns": "{Object} { organization: Object, membership: Object, stats: Object }",
+        "context": "",
+        "file": "app/api/organizations/[id]/route.js",
+        "type": "api"
+      },
+      {
+        "name": "updateOrganization",
+        "description": "Update organization details",
+        "parameters": [
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID (from URL path)",
+            "required": true
+          },
+          {
+            "name": "name",
+            "type": "string",
+            "description": "Updated organization name",
+            "required": false
+          },
+          {
+            "name": "description",
+            "type": "string",
+            "description": "Updated description",
+            "required": false
+          },
+          {
+            "name": "settings",
+            "type": "object",
+            "description": "Updated settings object",
+            "required": false
+          },
+          {
+            "name": "is_active",
+            "type": "boolean",
+            "description": "Active status",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { organization: Object, message: string }",
+        "context": "",
+        "file": "app/api/organizations/[id]/route.js",
+        "type": "api"
+      },
+      {
+        "name": "deleteOrganization",
+        "description": "Delete organization (soft delete)",
+        "parameters": [
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID (from URL path)",
+            "required": true
+          }
+        ],
+        "returns": "{Object} { message: string, deleted: boolean }",
+        "context": "",
+        "file": "app/api/organizations/[id]/route.js",
+        "type": "api"
+      },
+      {
+        "name": "getOrganizationMembers",
+        "description": "Get organization members list",
+        "parameters": [
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID (from URL path)",
+            "required": true
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "description": "Filter by role (owner, admin, member)",
+            "required": false
+          },
+          {
+            "name": "limit",
+            "type": "number",
+            "description": "Maximum number of members to return",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { members: Array, total: number }",
+        "context": "",
+        "file": "app/api/organizations/[id]/members/route.js",
+        "type": "api"
+      },
+      {
+        "name": "addOrganizationMember",
+        "description": "Add member to organization",
+        "parameters": [
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID (from URL path)",
+            "required": true
+          },
+          {
+            "name": "userId",
+            "type": "string",
+            "description": "User ID to add as member (required)",
+            "required": true
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "description": "Member role (owner, admin, member) - defaults to member",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { member: Object, message: string }",
+        "context": "",
+        "file": "app/api/organizations/[id]/members/route.js",
+        "type": "api"
+      },
+      {
+        "name": "getOrganizationMember",
+        "description": "Get specific organization member details",
+        "parameters": [
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID (from URL path)",
+            "required": true
+          },
+          {
+            "name": "userId",
+            "type": "string",
+            "description": "User ID (from URL path)",
+            "required": true
+          }
+        ],
+        "returns": "{Object} { member: Object }",
+        "context": "",
+        "file": "app/api/organizations/[id]/members/[userId]/route.js",
+        "type": "api"
+      },
+      {
+        "name": "updateOrganizationMember",
+        "description": "Update organization member role or permissions",
+        "parameters": [
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID (from URL path)",
+            "required": true
+          },
+          {
+            "name": "userId",
+            "type": "string",
+            "description": "User ID (from URL path)",
+            "required": true
+          },
+          {
+            "name": "role",
+            "type": "string",
+            "description": "Updated role (owner, admin, member)",
+            "required": false
+          },
+          {
+            "name": "permissions",
+            "type": "object",
+            "description": "Updated permissions object",
+            "required": false
+          }
+        ],
+        "returns": "{Object} { member: Object, message: string }",
+        "context": "",
+        "file": "app/api/organizations/[id]/members/[userId]/route.js",
+        "type": "api"
+      },
+      {
+        "name": "removeOrganizationMember",
+        "description": "Remove member from organization",
+        "parameters": [
+          {
+            "name": "orgId",
+            "type": "string",
+            "description": "Organization ID (from URL path)",
+            "required": true
+          },
+          {
+            "name": "userId",
+            "type": "string",
+            "description": "User ID (from URL path)",
+            "required": true
+          }
+        ],
+        "returns": "{Object} { message: string, removed: boolean }",
+        "context": "",
+        "file": "app/api/organizations/[id]/members/[userId]/route.js",
+        "type": "api"
+      }
+    ],
     "notes": [
       {
         "name": "list_notes",
@@ -3185,7 +3161,7 @@
           },
           {
             "name": "metadata",
-            "type": "Object",
+            "type": "object",
             "description": "Optional metadata (old_value, new_value for changes)",
             "required": false
           },
@@ -3221,7 +3197,7 @@
         "parameters": [
           {
             "name": "file",
-            "type": "File",
+            "type": "string",
             "description": "The file to upload (required)",
             "required": true
           },
@@ -3583,7 +3559,10 @@
           },
           {
             "name": "tags",
-            "type": "string[]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "description": "Array of tags for organization",
             "required": false
           },
@@ -3663,7 +3642,10 @@
           },
           {
             "name": "tags",
-            "type": "string[]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "description": "Updated tags array",
             "required": false
           },
@@ -3973,7 +3955,7 @@
           },
           {
             "name": "conversation_history",
-            "type": "Array",
+            "type": "array",
             "description": "Array of conversation messages",
             "required": true
           },
@@ -3985,7 +3967,7 @@
           },
           {
             "name": "token_usage",
-            "type": "Object",
+            "type": "object",
             "description": "Token usage statistics",
             "required": false
           }
@@ -4038,7 +4020,7 @@
           },
           {
             "name": "conversation_history",
-            "type": "Array",
+            "type": "array",
             "description": "Updated conversation history",
             "required": false
           },
@@ -4050,7 +4032,7 @@
           },
           {
             "name": "token_usage",
-            "type": "Object",
+            "type": "object",
             "description": "Updated token usage statistics",
             "required": false
           },
@@ -4558,7 +4540,10 @@
           },
           {
             "name": "similarTasks",
-            "type": "string[]",
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
             "description": "Array of similar task descriptions",
             "required": false
           }

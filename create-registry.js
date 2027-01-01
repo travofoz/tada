@@ -1,11 +1,16 @@
 import fs from 'fs';
 import { generatedTools } from './lib/generated-ai-tools.js';
+import toolSchema from './lib/tool-schema.js';
+
+const { normalizeTools, assertValidToolSchemas } = toolSchema;
+const normalizedTools = normalizeTools(generatedTools);
+assertValidToolSchemas(normalizedTools, 'create-registry');
 
 // Group tools by category based on their endpoints
 const categories = {};
 const routes = [];
 
-generatedTools.forEach(tool => {
+normalizedTools.forEach(tool => {
   const endpoint = tool.endpoint;
   
   // Extract category from endpoint (e.g., /api/projects -> projects)
@@ -33,7 +38,7 @@ const registry = {
   generated: new Date().toISOString(),
   categories,
   routes,
-  total_tools: generatedTools.length
+  total_tools: normalizedTools.length
 };
 
 // Ensure directory exists

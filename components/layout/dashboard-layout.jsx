@@ -63,7 +63,7 @@ export function DashboardLayout({
           />
 
           {/* Main content */}
-          <main className={`min-w-0 flex-1 p-3 sm:p-4 md:p-6 ${className}`}>
+          <main className={`min-w-0 flex-1 overflow-x-auto p-3 sm:p-4 md:p-6 ${className}`}>
             <div className="min-w-0 max-w-full">
               {children}
             </div>

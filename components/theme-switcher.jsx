@@ -16,7 +16,7 @@ import { useCustomTheme } from "@/components/theme-provider";
  * Supports both light/dark mode and custom theme selection
  * @returns {JSX.Element} Theme switcher component
  */
-export function ThemeSwitcher({ showLabel = false }) {
+export function ThemeSwitcher() {
   const { setTheme, resolvedTheme } = useTheme(); // For light/dark/system
   const { customTheme, setCustomTheme } = useCustomTheme(); // For custom themes
   const { data: session } = useSession();
@@ -54,7 +54,7 @@ export function ThemeSwitcher({ showLabel = false }) {
     return (
       <Button variant="outline" size="sm" className="gap-2" disabled aria-label="Select theme">
         <Palette className="h-4 w-4" />
-        <span className={showLabel ? "inline-block" : "hidden xl:inline-block"}>Theme</span>
+        <span className="hidden sm:inline-block">Theme</span>
       </Button>
     );
   }
@@ -65,11 +65,11 @@ export function ThemeSwitcher({ showLabel = false }) {
         <Button
           variant="outline"
           size="sm"
-          className={showLabel ? "gap-2" : "gap-2 xl:min-w-[100px]"}
+          className="gap-2 sm:min-w-[100px]"
           aria-label="Select theme"
         >
           {resolvedTheme === 'dark' ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
-          <span className={`${showLabel ? "inline-block" : "hidden xl:inline-block"} truncate`}>
+          <span className="hidden sm:inline-block truncate">
             {customTheme
               ? customThemesMeta.find(t => t.name === customTheme)?.label || customTheme
               : 'Theme'

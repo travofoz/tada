@@ -329,7 +329,7 @@ export function ChatInterface({ teamSlug }) {
                 })()}
                 <h2 className="font-semibold">{activeChannel.name}</h2>
                 {activeChannel.description && (
-                  <span className="hidden truncate text-sm text-muted-foreground sm:inline">
+                  <span className="min-w-0 text-sm text-muted-foreground">
                     • {activeChannel.description}
                   </span>
                 )}

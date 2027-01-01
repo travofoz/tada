@@ -3,6 +3,11 @@
 const fs = require('fs');
 const path = require('path');
 const { glob } = require('glob');
+const {
+  jsDocTypeToJsonSchema,
+  normalizeSchemaValue,
+  assertValidToolSchemas
+} = require('../lib/tool-schema');
 
 // AI Worker configuration
 const AI_WORKER_URL = 'https://simple-ai.travis-522.workers.dev';
@@ -74,6 +79,8 @@ async function generateAPIToolsManifest() {
     tools: apiTools
   };
   
+  assertValidToolSchemas(Object.values(apiTools).flat(), 'api-tools');
+
   fs.writeFileSync(
     path.join(MANIFEST_DIR, 'api-tools.json'),
     JSON.stringify(manifest, null, 2)
@@ -619,19 +626,30 @@ function extractDocValue(docBlock, key) {
 
 function extractDocParams(docBlock) {
   const params = [];
-  // Updated regex to capture optional parameters with [brackets]
-  const paramRegex = /\*\s*@param\s+\{([^}]+)\}\s+\[?(\w+)\]?\s*-?\s*(.*)/g;
+  // Supports `{type} name`, `{type} [name]`, and `{type} [name=default]`.
+  const paramRegex = /\*\s*@param\s+\{([^}]+)\}\s+(?:\[([^\]]+)\]|([^\s]+))\s*-?\s*(.*)/g;
   
   let match;
   while ((match = paramRegex.exec(docBlock)) !== null) {
-    const [fullMatch, type, name, description] = match;
-    const isOptional = fullMatch.includes(`[${name}]`);
-    
+    const [, rawType, bracketedName, plainName, rawDescription] = match;
+    const identifier = (bracketedName ?? plainName ?? '').trim();
+    if (!identifier) continue;
+
+    const equalsIndex = identifier.indexOf('=');
+    const name = (equalsIndex >= 0 ? identifier.slice(0, equalsIndex) : identifier).trim();
+
+    // Nested JSDoc params (e.g. `options.foo`) describe properties of an
+    // object param that is already declared; they are not top-level tool args.
+    if (!name || name.includes('.')) continue;
+
+    const isOptional = bracketedName !== undefined || equalsIndex >= 0 || rawType.trim().endsWith('?');
+    const schema = jsDocTypeToJsonSchema(rawType);
+
     params.push({
       name,
-      type,
-      description: description.trim(),
-      required: !isOptional && !type.includes('?')
+      ...schema,
+      description: rawDescription.trim(),
+      required: !isOptional
     });
   }
   
@@ -731,6 +749,8 @@ async function generateAIToolRegistry(apiManifest, metaManifest, routerManifest,
     params: route.params
   }));
   
+  assertValidToolSchemas(Object.values(registry.categories).flat(), 'ai-tool-registry');
+
   fs.writeFileSync(
     path.join(MANIFEST_DIR, 'ai-tool-registry.json'),
     JSON.stringify(registry, null, 2)
@@ -746,11 +766,12 @@ function convertToAIFormat(parameters) {
   
   const formatted = {};
   parameters.forEach(param => {
-    formatted[param.name] = {
-      type: param.type,
-      required: param.required,
-      description: param.description
-    };
+    const { name, required, description, ...schema } = param;
+    formatted[name] = normalizeSchemaValue({
+      ...schema,
+      required,
+      description
+    });
   });
   return formatted;
 }

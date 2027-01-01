@@ -31,7 +31,7 @@ const contentTypeIcons = {
   snippet: Hash
 };
 
-export function ClipboardWidget({ onOpenFullPanel, showLabel = false }) {
+export function ClipboardWidget({ onOpenFullPanel }) {
   const [items, setItems] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -130,7 +130,6 @@ export function ClipboardWidget({ onOpenFullPanel, showLabel = false }) {
           aria-label="Open clipboard"
         >
           <Clipboard className="w-4 h-4" />
-          {showLabel && <span className="text-sm">Clipboard</span>}
           {items.length > 0 && (
             <Badge 
               variant="secondary" 

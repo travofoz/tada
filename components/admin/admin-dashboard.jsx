@@ -164,7 +164,7 @@ export function AdminDashboard() {
         </div>
 
         {/* System Overview Stats */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-4">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
@@ -225,29 +225,29 @@ export function AdminDashboard() {
           aria-label="Admin dashboard sections"
           data-tool-context="admin,navigation"
         >
-          <TabsList className="flex w-full justify-start overflow-x-auto">
+          <TabsList className="flex w-full justify-start overflow-x-auto md:grid md:grid-cols-5">
             <TabsTrigger 
               value="users" 
-              className="flex shrink-0 items-center gap-2"
+              className="flex flex-none items-center gap-2"
               aria-label="User management section"
               data-tool-action="admin.showUsers"
             >
               <Users className="h-4 w-4" aria-hidden="true" />
               Users
             </TabsTrigger>
-            <TabsTrigger value="workflows" className="flex shrink-0 items-center gap-2">
+            <TabsTrigger value="workflows" className="flex flex-none items-center gap-2">
               <Activity className="h-4 w-4" />
               Workflows
             </TabsTrigger>
-            <TabsTrigger value="config" className="flex shrink-0 items-center gap-2">
+            <TabsTrigger value="config" className="flex flex-none items-center gap-2">
               <Settings className="h-4 w-4" />
               Configuration
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex shrink-0 items-center gap-2">
+            <TabsTrigger value="analytics" className="flex flex-none items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="system" className="flex shrink-0 items-center gap-2">
+            <TabsTrigger value="system" className="flex flex-none items-center gap-2">
               <Server className="h-4 w-4" />
               System
             </TabsTrigger>
@@ -265,7 +265,7 @@ export function AdminDashboard() {
                   {users.length > 0 ? (
                     <>
                       {/* Mobile / tablet cards */}
-                      <div className="space-y-3 lg:hidden">
+                      <div className="space-y-3 md:hidden">
                         {users.map((user) => (
                           <div key={user.id} className="rounded-lg border p-4">
                             <div className="flex items-start gap-3">
@@ -305,7 +305,7 @@ export function AdminDashboard() {
                       </div>
 
                       {/* Desktop table */}
-                      <div className="hidden overflow-x-auto rounded-lg border lg:block">
+                      <div className="hidden overflow-x-auto rounded-lg border md:block">
                         <div className="min-w-[720px]">
                           <div className="grid grid-cols-5 gap-4 border-b bg-muted/50 p-4 font-medium">
                             <div>User</div>

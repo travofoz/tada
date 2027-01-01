@@ -1,17 +1,11 @@
 {
-  "generated": "2025-09-16T02:25:15.022Z",
-  "total_routes": 20,
+  "generated": "2027-01-01T21:57:00.045Z",
+  "total_routes": 24,
   "router_type": "app_router",
   "routes": [
     {
       "path": "/",
       "file": "app/page.js",
-      "dynamic": false,
-      "params": []
-    },
-    {
-      "path": "/webhooks",
-      "file": "app/webhooks/page.js",
       "dynamic": false,
       "params": []
     },
@@ -58,14 +52,8 @@
       "params": []
     },
     {
-      "path": "/projects/tasks",
-      "file": "app/projects/tasks/page.js",
-      "dynamic": false,
-      "params": []
-    },
-    {
-      "path": "/projects/gantt",
-      "file": "app/projects/gantt/page.js",
+      "path": "/webhooks",
+      "file": "app/webhooks/page.js",
       "dynamic": false,
       "params": []
     },
@@ -78,8 +66,14 @@
       ]
     },
     {
-      "path": "/legal/privacy",
-      "file": "app/legal/privacy/page.js",
+      "path": "/projects/tasks",
+      "file": "app/projects/tasks/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/projects/gantt",
+      "file": "app/projects/gantt/page.js",
       "dynamic": false,
       "params": []
     },
@@ -90,12 +84,42 @@
       "params": []
     },
     {
+      "path": "/legal/privacy",
+      "file": "app/legal/privacy/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
       "path": "/invitations/[token]",
       "file": "app/invitations/[token]/page.js",
       "dynamic": true,
       "params": [
         "token"
       ]
+    },
+    {
+      "path": "/dashboard/settings",
+      "file": "app/dashboard/settings/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/dashboard/calendar",
+      "file": "app/dashboard/calendar/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/dashboard/archive",
+      "file": "app/dashboard/archive/page.js",
+      "dynamic": false,
+      "params": []
+    },
+    {
+      "path": "/dashboard/profile",
+      "file": "app/dashboard/profile/page.js",
+      "dynamic": false,
+      "params": []
     },
     {
       "path": "/auth/register",

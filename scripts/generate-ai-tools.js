@@ -8,6 +8,13 @@
 
 import fs from 'fs';
 import path from 'path';
+import toolSchema from '../lib/tool-schema.js';
+
+const {
+  jsDocTypeToJsonSchema,
+  normalizeSchemaValue,
+  assertValidToolSchemas
+} = toolSchema;
 
 function findApiFiles(dir = 'app/api') {
   const files = [];
@@ -53,18 +60,27 @@ async function extractToolsFromCode() {
       const returns = docBlock.match(/\*\s*@returns\s+(.+)/)?.[1] || '';
       
       // Extract parameters
-      const paramRegex = /\*\s*@param\s+\{([^}]+)\}\s+(\[?)(\w+)\]?\s*-\s*(.+)/g;
+      const paramRegex = /\*\s*@param\s+\{([^}]+)\}\s+(?:\[([^\]]+)\]|([^\s]+))\s*-?\s*(.*)/g;
       let paramMatch;
       
       while ((paramMatch = paramRegex.exec(docBlock)) !== null) {
-        const type = paramMatch[1];
-        const optional = paramMatch[2] === '[';
-        const name = paramMatch[3];
-        const desc = paramMatch[4];
+        const rawType = paramMatch[1];
+        const bracketedName = paramMatch[2];
+        const plainName = paramMatch[3];
+        const desc = paramMatch[4].trim();
+        const identifier = (bracketedName ?? plainName ?? '').trim();
+        if (!identifier) continue;
+
+        const equalsIndex = identifier.indexOf('=');
+        const name = (equalsIndex >= 0 ? identifier.slice(0, equalsIndex) : identifier).trim();
+        if (!name || name.includes('.')) continue;
+
+        const optional = bracketedName !== undefined || equalsIndex >= 0 || rawType.trim().endsWith('?');
+        const schema = jsDocTypeToJsonSchema(rawType);
         
         params.push({
           name,
-          type: type.toLowerCase(),
+          ...schema,
           description: desc,
           required: !optional
         });
@@ -81,17 +97,19 @@ async function extractToolsFromCode() {
       
       // Add parameters
       params.forEach(param => {
-        tool.parameters[param.name] = {
-          type: param.type,
-          description: param.description,
-          required: param.required
-        };
+        const { name, description, required, ...schema } = param;
+        tool.parameters[name] = normalizeSchemaValue({
+          ...schema,
+          description,
+          required
+        });
       });
       
       tools.push(tool);
     }
   }
   
+  assertValidToolSchemas(tools, 'generated-ai-tools');
   return tools;
 }
 
@@ -135,6 +153,8 @@ ${tools.map(tool => {
   return `  {
     name: '${tool.name}',
     description: '${tool.description}',
+    endpoint: '${tool.endpoint}',
+    method: '${tool.method}',
     parameters: ${params},
     implementation: async (params) => {
       const queryParams = new URLSearchParams();

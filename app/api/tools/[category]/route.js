@@ -3,6 +3,9 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import fs from 'fs'
 import path from 'path'
+import toolSchema from '@/lib/tool-schema'
+
+const { normalizeTools } = toolSchema
 
 /**
  * @tool get_tools_for_category
@@ -30,7 +33,9 @@ export async function GET(request, { params }) {
 
     const registry = JSON.parse(fs.readFileSync(registryPath, 'utf8'))
 
-    const tools = registry.categories[category] || []
+    // Normalize at the boundary so even an older/stale manifest can never send
+    // invalid JSON Schema types (e.g. `string[]`) to the AI worker.
+    const tools = normalizeTools(registry.categories[category] || [])
     
     return NextResponse.json({
       category,

@@ -3,15 +3,11 @@
 import { useEffect } from 'react'
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { X, LogOut } from 'lucide-react'
+import { X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
 import { Badge } from '@/components/ui/badge'
-import { useSession, signOut } from 'next-auth/react'
 import { dashboardNavigation } from '@/lib/config/dashboard-navigation'
-import { QuickTaskWidget } from '@/components/tasks/quick-task-widget'
-import { ClipboardWidget } from '@/components/clipboard/clipboard-widget'
-import { ThemeSwitcher } from '@/components/theme-switcher'
 import { cn } from '@/lib/utils'
 
 export function MobileSidebar({ 
@@ -19,7 +15,6 @@ export function MobileSidebar({
   onClose 
 }) {
   const pathname = usePathname()
-  const { data: session } = useSession()
 
   // Handle escape key
   useEffect(() => {
@@ -42,12 +37,6 @@ export function MobileSidebar({
   // Close on navigation
   const handleLinkClick = () => {
     onClose()
-  }
-
-  const handleSignOut = async () => {
-    onClose()
-    await signOut({ redirect: false })
-    window.location.href = '/'
   }
 
   const renderNavGroup = (items, title) => (
@@ -134,45 +123,6 @@ export function MobileSidebar({
                 {renderNavGroup(dashboardNavigation.settings)}
               </div>
 
-              {/* Admin navigation - only show for admin users */}
-              {session?.user?.role === 'admin' && (
-                <>
-                  <Separator />
-                  <div>
-                    {renderNavGroup(dashboardNavigation.admin, 'Admin')}
-                  </div>
-                </>
-              )}
-
-            </div>
-          </div>
-
-          {/* Quick actions */}
-          <div className="shrink-0 space-y-3 border-t p-4">
-            <div className="grid grid-cols-2 gap-2 [&>button]:w-full">
-              <QuickTaskWidget />
-              <ClipboardWidget
-                showLabel
-                onOpenFullPanel={() => {
-                  onClose()
-                  window.location.href = '/clipboard'
-                }}
-              />
-            </div>
-            <div className="flex items-center gap-2">
-              <div className="flex-1 [&>button]:w-full">
-                <ThemeSwitcher showLabel />
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                className="h-9 shrink-0"
-                onClick={handleSignOut}
-                aria-label="Sign out"
-              >
-                <LogOut className="h-4 w-4" />
-                Sign Out
-              </Button>
             </div>
           </div>
 

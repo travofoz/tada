@@ -193,8 +193,8 @@ export function TaskTree() {
         onDrop={handleDrop}
       >
         <div 
-          className="group flex items-start gap-1.5 rounded border-l-2 border-transparent p-2 hover:border-blue-200 hover:bg-gray-50 sm:items-center sm:gap-2"
-          style={{ marginLeft: `${Math.min(level * 16, 48)}px` }}
+          className="group flex items-start gap-1.5 rounded border-l-2 border-transparent p-2 hover:border-blue-200 hover:bg-gray-50 sm:ml-[calc(var(--tree-level)*16px)] sm:items-center sm:gap-2 ml-[min(calc(var(--tree-level)*16px),3rem)]"
+          style={{ '--tree-level': level }}
         >
           <div className="flex items-center gap-1">
             {subtasks.length > 0 && (

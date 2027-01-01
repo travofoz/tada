@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Menu, Brain, LogOut } from 'lucide-react'
+import { Menu, Brain } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { ThemeSwitcher } from '@/components/theme-switcher'
@@ -27,7 +27,7 @@ export function DashboardHeader({
 
   return (
     <header className="sticky top-0 z-40 border-b bg-background">
-      <div className="flex h-16 items-center gap-2 px-3 sm:gap-3 sm:px-4 md:px-6">
+      <div className="flex min-h-16 flex-wrap items-center gap-x-2 gap-y-2 px-3 py-2 sm:gap-x-3 sm:px-4 md:h-16 md:flex-nowrap md:gap-4 md:px-6 md:py-0">
         {/* Mobile menu button */}
         <Button
           variant="ghost"
@@ -48,65 +48,65 @@ export function DashboardHeader({
         </div>
 
         {/* Page title */}
-        <h1 className="min-w-0 flex-1 truncate text-base font-semibold sm:text-lg md:text-xl lg:text-2xl">
+        <h1 className="min-w-0 flex-1 truncate text-lg font-semibold md:flex-none md:text-xl lg:text-2xl">
           {title}
         </h1>
 
         {/* Search bar */}
-        <div className="hidden w-56 shrink-0 lg:block xl:w-72">
+        <div className="hidden md:block flex-1 max-w-md mx-4">
           <GlobalSearch />
         </div>
 
+        {/* Spacer for desktop */}
+        <div className="hidden md:flex flex-1" />
+
         {/* Right side actions */}
-        <div className="flex shrink-0 items-center gap-1 lg:gap-2">
+        <div className="flex w-full min-w-0 items-center gap-2 overflow-x-auto pb-0.5 md:w-auto md:overflow-visible md:pb-0">
+          {/* Quick Task widget */}
+          <QuickTaskWidget />
+
           {/* AI Assistant button */}
           <Button
             variant={aiChatOpen ? "default" : "ghost"}
             size="sm"
             onClick={() => setAiChatOpen(!aiChatOpen)}
-            className="relative px-2 lg:px-3"
+            className="relative shrink-0"
             aria-label="Toggle AI assistant"
           >
-            <Brain className="h-4 w-4" />
-            <span className="hidden lg:inline">AI</span>
+            <Brain className="h-4 w-4 mr-1" />
+            AI
             {aiChatOpen && (
               <div className="absolute -top-1 -right-1 h-2 w-2 bg-primary rounded-full" />
             )}
           </Button>
 
-          <div className="hidden items-center gap-1 md:flex lg:gap-2">
-            {/* Quick Task widget */}
-            <QuickTaskWidget labelClassName="hidden xl:inline" />
+          {/* Role badge */}
+          <Badge
+            variant={userRole === 'admin' ? 'destructive' : 'secondary'}
+            className="hidden sm:inline-flex shrink-0 capitalize"
+          >
+            {userRole}
+          </Badge>
 
-            {/* Role badge */}
-            <Badge
-              variant={userRole === 'admin' ? 'destructive' : 'secondary'}
-              className="hidden 2xl:inline-flex capitalize"
-            >
-              {userRole}
-            </Badge>
+          {/* Clipboard widget */}
+          <ClipboardWidget onOpenFullPanel={() => window.location.href = '/clipboard'} />
 
-            {/* Clipboard widget */}
-            <ClipboardWidget onOpenFullPanel={() => window.location.href = '/clipboard'} />
+          {/* Theme selector */}
+          <ThemeSwitcher />
 
-            {/* Theme selector */}
-            <ThemeSwitcher />
+          {/* Sign out button */}
+          <Button
+            variant="outline"
+            size="sm"
+            className="shrink-0"
+            onClick={async () => {
+              await signOut({ redirect: false })
+              window.location.href = '/'
+            }}
+          >
+            Sign Out
+          </Button>
 
-            {/* Sign out button */}
-            <Button
-              variant="outline"
-              size="sm"
-              className="px-2 xl:px-3"
-              aria-label="Sign out"
-              onClick={async () => {
-                await signOut({ redirect: false })
-                window.location.href = '/'
-              }}
-            >
-              <LogOut className="h-4 w-4" />
-              <span className="hidden xl:inline">Sign Out</span>
-            </Button>
-          </div>
         </div>
       </div>
 

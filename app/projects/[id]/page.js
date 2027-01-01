@@ -117,7 +117,7 @@ export default async function ProjectDetailPage({ params }) {
         </div>
 
         {/* Project Stats */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-5">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">Status</CardTitle>
@@ -183,31 +183,31 @@ export default async function ProjectDetailPage({ params }) {
           aria-label="Project management view modes"
           data-tool-context="project,views,tabs"
         >
-          <TabsList className="flex w-full justify-start overflow-x-auto">
-            <TabsTrigger value="overview" className="flex shrink-0 items-center gap-2">
+          <TabsList className="flex w-full justify-start overflow-x-auto md:grid md:grid-cols-5">
+            <TabsTrigger value="overview" className="flex flex-none items-center gap-2">
               <List className="h-4 w-4" />
               Overview
             </TabsTrigger>
             {project.methodology === 'board' ? (
-              <TabsTrigger value="board" className="flex shrink-0 items-center gap-2">
+              <TabsTrigger value="board" className="flex flex-none items-center gap-2">
                 <Kanban className="h-4 w-4" />
                 Board
               </TabsTrigger>
             ) : (
-              <TabsTrigger value="waterfall" className="flex shrink-0 items-center gap-2">
+              <TabsTrigger value="waterfall" className="flex flex-none items-center gap-2">
                 <Timer className="h-4 w-4" />
                 Phases
               </TabsTrigger>
             )}
-            <TabsTrigger value="gantt" className="flex shrink-0 items-center gap-2">
+            <TabsTrigger value="gantt" className="flex flex-none items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Gantt
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex shrink-0 items-center gap-2">
+            <TabsTrigger value="analytics" className="flex flex-none items-center gap-2">
               <TrendingUp className="h-4 w-4" />
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="insights" className="flex shrink-0 items-center gap-2">
+            <TabsTrigger value="insights" className="flex flex-none items-center gap-2">
               <Target className="h-4 w-4" />
               Insights
             </TabsTrigger>
@@ -309,7 +309,7 @@ export default async function ProjectDetailPage({ params }) {
                                       <p className="break-words text-xs text-muted-foreground">{childTask.description}</p>
                                     )}
                                   </div>
-                                  <div className="flex shrink-0 items-center gap-2">
+                                  <div className="flex flex-none items-center gap-2">
                                     <Badge variant={
                                       childTask.priority === 'high' ? 'destructive' :
                                       childTask.priority === 'medium' ? 'default' : 'secondary'
