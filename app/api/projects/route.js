@@ -39,14 +39,11 @@ export async function GET(request) {
     if (options.status) where.status = options.status;
     
     // Get projects (tasks with is_project = true)
-    console.log('DEBUG: Query where =', where);
-    console.log('DEBUG: Querying database for user:', session.user.id);
     const rawProjects = userDb.select('tasks', {
       where,
       orderBy: { [options.orderBy]: options.direction },
       limit: options.limit
     });
-    console.log('DEBUG: Raw projects =', rawProjects);
     const projects = rawProjects.map(project => ({
       ...project,
       tags: JSON.parse(project.tags || '[]'),
