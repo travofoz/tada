@@ -328,7 +328,7 @@ export function RegisterForm({
     <div className={cn("flex flex-col gap-6", className)} {...props}>
       {/* Brand Header */}
       <div className="text-center mb-6">
-        <h1 className="text-4xl font-bold text-foreground mb-2">
+        <h1 className="mb-2 text-3xl font-bold text-foreground sm:text-4xl">
           tada
         </h1>
         <p className="text-lg text-muted-foreground">

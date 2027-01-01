@@ -193,8 +193,8 @@ export function TaskTree() {
         onDrop={handleDrop}
       >
         <div 
-          className="flex items-center gap-2 p-2 hover:bg-gray-50 rounded group border-l-2 border-transparent hover:border-blue-200"
-          style={{ marginLeft: `${level * 16}px` }}
+          className="group flex items-start gap-1.5 rounded border-l-2 border-transparent p-2 hover:border-blue-200 hover:bg-gray-50 sm:items-center sm:gap-2"
+          style={{ marginLeft: `${Math.min(level * 16, 48)}px` }}
         >
           <div className="flex items-center gap-1">
             {subtasks.length > 0 && (
@@ -210,8 +210,8 @@ export function TaskTree() {
           </div>
 
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className={`text-sm font-medium ${task.status === 'completed' ? 'line-through text-gray-500' : ''}`}>
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              <span className={`break-words text-sm font-medium ${task.status === 'completed' ? 'line-through text-gray-500' : ''}`}>
                 {task.title}
               </span>
               <Badge 
@@ -247,10 +247,11 @@ export function TaskTree() {
             )}
           </div>
 
-          <div className="opacity-0 group-hover:opacity-100 flex gap-1">
+          <div className="flex shrink-0 gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
             <Button
               variant="ghost"
               size="sm"
+              className="h-8 w-8 p-0"
               onClick={() => setShowForm({ parentId: task.id })}
               title="Add subtask"
             >
@@ -259,6 +260,7 @@ export function TaskTree() {
             <Button
               variant="ghost"
               size="sm"
+              className="h-8 w-8 p-0"
               onClick={() => setEditingItem({ type: 'tasks', id: task.id, data: task })}
               title="Edit task"
             >
@@ -267,6 +269,7 @@ export function TaskTree() {
             <Button
               variant="ghost"
               size="sm"
+              className="h-8 w-8 p-0"
               onClick={() => handleDelete('tasks', task.id)}
               title="Delete task and all subtasks"
             >
@@ -291,7 +294,7 @@ export function TaskTree() {
     
     return (
       <div className="mb-4">
-        <div className="flex items-center gap-3 p-3 hover:bg-gray-50 rounded-lg group border border-gray-200">
+        <div className="group flex items-start gap-2 rounded-lg border border-gray-200 p-2 hover:bg-gray-50 sm:items-center sm:gap-3 sm:p-3">
           <button
             onClick={() => toggleExpanded(`project-${project.id}`)}
             className="text-gray-500 hover:text-gray-700 p-1"
@@ -305,8 +308,8 @@ export function TaskTree() {
           />
           
           <div className="flex-1 min-w-0">
-            <div className="flex items-center gap-2 mb-1">
-              <span className="text-base font-semibold">{project.title}</span>
+            <div className="mb-1 flex flex-wrap items-center gap-2">
+              <span className="break-words text-base font-semibold">{project.title}</span>
               <Badge variant="secondary" className="text-xs">
                 {projectTasks.length} tasks
               </Badge>
@@ -333,10 +336,11 @@ export function TaskTree() {
             )}
           </div>
 
-          <div className="opacity-0 group-hover:opacity-100 flex gap-1">
+          <div className="flex shrink-0 gap-1 opacity-100 transition-opacity md:opacity-0 md:group-hover:opacity-100">
             <Button
               variant="ghost"
               size="sm"
+              className="h-8 w-8 p-0"
               onClick={() => setShowForm({ projectId: project.id })}
               title="Add root task"
             >
@@ -345,6 +349,7 @@ export function TaskTree() {
             <Button
               variant="ghost"
               size="sm"
+              className="h-8 w-8 p-0"
               onClick={() => setEditingItem({ type: 'tasks', id: project.id, data: project })}
               title="Edit project"
             >
@@ -353,6 +358,7 @@ export function TaskTree() {
             <Button
               variant="ghost"
               size="sm"
+              className="h-8 w-8 p-0"
               onClick={() => handleDelete('tasks', project.id)}
               title="Delete project and all tasks"
             >
@@ -362,7 +368,7 @@ export function TaskTree() {
         </div>
         
         {isExpanded && projectTasks.length > 0 && (
-          <div className="mt-2 ml-4 border-l-2 border-gray-100 pl-4">
+          <div className="mt-2 ml-2 border-l-2 border-gray-100 pl-2 sm:ml-4 sm:pl-4">
             {projectTasks.map(task => (
               <TaskItem key={task.id} task={task} level={0} projectId={project.id} />
             ))}
@@ -394,12 +400,12 @@ export function TaskTree() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold">Projects & Tasks</h1>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-bold sm:text-3xl">Projects & Tasks</h1>
           <p className="text-muted-foreground">Hierarchical task management across all projects</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
           <Button onClick={() => setShowProjectForm(true)} variant="outline" size="sm">
             <Folder className="h-4 w-4 mr-2" />
             New Project

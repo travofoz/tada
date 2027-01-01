@@ -100,7 +100,7 @@ function TaskCard({ task, index }) {
                 </h4>
                 <DropdownMenu>
                   <DropdownMenuTrigger asChild>
-                    <Button variant="ghost" size="sm" className="h-6 w-6 p-0 opacity-0 group-hover:opacity-100">
+                    <Button variant="ghost" size="sm" className="h-7 w-7 shrink-0 p-0 opacity-100 md:opacity-0 md:group-hover:opacity-100">
                       <MoreVertical className="h-3 w-3" />
                     </Button>
                   </DropdownMenuTrigger>
@@ -192,7 +192,7 @@ function KanbanColumn({ column, tasks, index }) {
   const isOverLimit = config.limit && taskCount > config.limit;
 
   return (
-    <div className="flex-shrink-0 w-80">
+    <div className="w-[calc(100vw-5rem)] max-w-80 flex-shrink-0 snap-start sm:w-80">
       <Card className={`h-full ${config.color}`}>
         <CardHeader className="pb-3">
           <div className="flex items-center justify-between">
@@ -229,7 +229,7 @@ function KanbanColumn({ column, tasks, index }) {
                   snapshot.isDraggingOver ? 'bg-primary/5 rounded-lg' : ''
                 }`}
               >
-                <ScrollArea className="h-[calc(100vh-300px)]">
+                <ScrollArea className="h-[calc(100dvh-300px)]">
                   <div className="space-y-2 group">
                     {tasks.map((task, index) => (
                       <TaskCard key={task.id} task={task} index={index} />
@@ -391,7 +391,7 @@ export function BoardView({ projectId, initialTasks = [], projectConfig = {} }) 
   return (
     <div className="h-full">
       <DragDropContext onDragEnd={handleDragEnd}>
-        <div className="flex gap-6 p-6 h-full overflow-x-auto">
+        <div className="flex h-full snap-x snap-mandatory gap-4 overflow-x-auto p-3 sm:gap-6 sm:p-6">
           {columns.map((column, index) => (
             <KanbanColumn
               key={column.id}

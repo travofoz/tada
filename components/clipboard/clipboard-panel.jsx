@@ -341,12 +341,12 @@ export function ClipboardPanel() {
       data-tool-context="clipboard,management"
     >
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2">
-          <Clipboard className="w-5 h-5" />
+          <Clipboard className="h-5 w-5" />
           <h2 className="text-lg font-semibold">Cloud Clipboard</h2>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ExportMenu items={items} type="clipboard" />
           <Button 
             onClick={handleAddFromClipboard} 
@@ -370,8 +370,8 @@ export function ClipboardPanel() {
       </div>
 
       {/* Filters */}
-      <div className="flex items-center gap-4">
-        <div className="flex-1">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-4">
+        <div className="min-w-0 flex-1">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground w-4 h-4" />
             <Input
@@ -387,7 +387,7 @@ export function ClipboardPanel() {
           </div>
         </div>
         <Select value={selectedType} onValueChange={setSelectedType}>
-          <SelectTrigger className="w-48">
+          <SelectTrigger className="w-full sm:w-48">
             <SelectValue placeholder="All types" />
           </SelectTrigger>
           <SelectContent>
@@ -420,9 +420,9 @@ export function ClipboardPanel() {
             return (
               <Card key={item.id}>
                 <CardContent className="p-4">
-                  <div className="flex items-start justify-between">
-                    <div className="flex-1 min-w-0">
-                      <div className="flex items-center gap-2 mb-2">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0 flex-1">
+                      <div className="mb-2 flex flex-wrap items-center gap-2">
                         <Icon className="w-4 h-4 text-muted-foreground" />
                         <span className="font-medium truncate">
                           {item.title || 'Untitled'}
@@ -435,7 +435,7 @@ export function ClipboardPanel() {
                         )}
                       </div>
                       
-                      <div className="text-sm text-muted-foreground mb-2 font-mono bg-muted/50 p-2 rounded">
+                      <div className="mb-2 break-words rounded bg-muted/50 p-2 font-mono text-sm text-muted-foreground">
                         {getContentPreview(item.content)}
                       </div>
 
@@ -449,7 +449,7 @@ export function ClipboardPanel() {
                         </div>
                       )}
 
-                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:gap-4">
                         <div className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {formatDate(item.created_at)}
@@ -468,7 +468,7 @@ export function ClipboardPanel() {
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 ml-4">
+                    <div className="flex shrink-0 items-center gap-2 self-end sm:ml-4 sm:self-auto">
                       <Button
                         size="sm"
                         variant="ghost"

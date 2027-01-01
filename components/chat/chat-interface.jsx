@@ -276,9 +276,9 @@ export function ChatInterface({ teamSlug }) {
   const messageGroups = groupMessagesByDay(messages);
 
   return (
-    <div className="flex h-96 border rounded-lg overflow-hidden">
+    <div className="flex h-[32rem] flex-col overflow-hidden rounded-lg border md:h-96 md:flex-row">
       {/* Channels Sidebar */}
-      <div className="w-60 bg-muted/30 border-r">
+      <div className="w-full shrink-0 border-b bg-muted/30 md:w-60 md:border-b-0 md:border-r">
         <div className="p-3 border-b">
           <div className="flex items-center justify-between">
             <h3 className="font-semibold text-sm">Channels</h3>
@@ -288,8 +288,8 @@ export function ChatInterface({ teamSlug }) {
           </div>
         </div>
         
-        <ScrollArea className="h-80">
-          <div className="p-2 space-y-1">
+        <ScrollArea className="h-auto max-h-36 md:h-80 md:max-h-none">
+          <div className="flex gap-1 overflow-x-auto p-2 md:block md:space-y-1">
             {channels.map(channel => {
               const Icon = channelTypeIcons[channel.type] || Hash;
               const isActive = activeChannel?.id === channel.id;
@@ -298,14 +298,14 @@ export function ChatInterface({ teamSlug }) {
                 <button
                   key={channel.id}
                   onClick={() => setActiveChannel(channel)}
-                  className={`w-full flex items-center gap-2 px-2 py-2 rounded text-sm transition-colors ${
+                  className={`flex w-auto shrink-0 items-center gap-2 rounded px-2 py-2 text-sm transition-colors md:w-full ${
                     isActive 
                       ? 'bg-primary text-primary-foreground' 
                       : 'hover:bg-muted text-muted-foreground hover:text-foreground'
                   }`}
                 >
                   <Icon className="w-4 h-4" />
-                  {channel.name}
+                  <span className="whitespace-nowrap">{channel.name}</span>
                   {channel.type === 'private' && (
                     <Users className="w-3 h-3 ml-auto" />
                   )}
@@ -317,19 +317,19 @@ export function ChatInterface({ teamSlug }) {
       </div>
 
       {/* Chat Area */}
-      <div className="flex-1 flex flex-col">
+      <div className="flex min-h-0 flex-1 flex-col">
         {activeChannel ? (
           <>
             {/* Channel Header */}
-            <div className="p-3 border-b flex items-center justify-between">
-              <div className="flex items-center gap-2">
+            <div className="flex items-center justify-between gap-2 border-b p-3">
+              <div className="flex min-w-0 items-center gap-2">
                 {(() => {
                   const Icon = channelTypeIcons[activeChannel.type] || Hash;
                   return <Icon className="w-5 h-5" />;
                 })()}
                 <h2 className="font-semibold">{activeChannel.name}</h2>
                 {activeChannel.description && (
-                  <span className="text-sm text-muted-foreground">
+                  <span className="hidden truncate text-sm text-muted-foreground sm:inline">
                     • {activeChannel.description}
                   </span>
                 )}
@@ -365,7 +365,7 @@ export function ChatInterface({ teamSlug }) {
                           </AvatarFallback>
                         </Avatar>
                         <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2">
+                          <div className="flex flex-wrap items-center gap-2">
                             <span className="font-medium text-sm">{msg.user_name}</span>
                             <span className="text-xs text-muted-foreground">
                               {formatTime(msg.created_at)}

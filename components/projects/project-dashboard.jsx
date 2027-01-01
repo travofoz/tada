@@ -71,7 +71,7 @@ export function ProjectDashboard() {
       data-tool-context="projects,dashboard"
     >
       {/* Quick Stats & Quick Task */}
-      <div className="grid gap-4 md:grid-cols-4">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <Card>
           <CardHeader className="pb-2">
             <CardTitle className="text-sm font-medium">Active Projects</CardTitle>
@@ -148,14 +148,14 @@ export function ProjectDashboard() {
       {/* Main Project Management Interface */}
       <Tabs defaultValue="overview" className="space-y-6">
         <TabsList 
-          className="grid w-full grid-cols-6"
+          className="flex w-full justify-start overflow-x-auto"
           role="tablist"
           aria-label="Project view modes"
           data-tool-context="projects,views"
         >
           <TabsTrigger 
             value="overview" 
-            className="flex items-center gap-2"
+            className="flex shrink-0 items-center gap-2"
             aria-label="Overview view"
             data-tool-action="projects.viewOverview"
           >
@@ -164,26 +164,26 @@ export function ProjectDashboard() {
           </TabsTrigger>
           <TabsTrigger 
             value="tree" 
-            className="flex items-center gap-2"
+            className="flex shrink-0 items-center gap-2"
             aria-label="Hierarchical tree view"
             data-tool-action="projects.viewTree"
           >
             <TreePine className="h-4 w-4" aria-hidden="true" />
             Tree View
           </TabsTrigger>
-          <TabsTrigger value="board" className="flex items-center gap-2">
+          <TabsTrigger value="board" className="flex shrink-0 items-center gap-2">
             <Kanban className="h-4 w-4" />
             Board
           </TabsTrigger>
-          <TabsTrigger value="list" className="flex items-center gap-2">
+          <TabsTrigger value="list" className="flex shrink-0 items-center gap-2">
             <List className="h-4 w-4" />
             List View
           </TabsTrigger>
-          <TabsTrigger value="timeline" className="flex items-center gap-2">
+          <TabsTrigger value="timeline" className="flex shrink-0 items-center gap-2">
             <Calendar className="h-4 w-4" />
             Timeline
           </TabsTrigger>
-          <TabsTrigger value="analytics" className="flex items-center gap-2">
+          <TabsTrigger value="analytics" className="flex shrink-0 items-center gap-2">
             <BarChart3 className="h-4 w-4" />
             Analytics
           </TabsTrigger>
@@ -199,7 +199,7 @@ export function ProjectDashboard() {
 
         <TabsContent value="board">
           <Card>
-            <CardContent className="p-6">
+            <CardContent className="p-3 sm:p-6">
               <BoardView projectId="all" />
             </CardContent>
           </Card>
@@ -214,12 +214,12 @@ export function ProjectDashboard() {
               <CardContent>
                 <div className="space-y-2">
                   {tasks.map(task => (
-                    <div key={task.id} className="flex items-center justify-between p-3 border rounded">
-                      <div>
-                        <h4 className="font-medium">{task.title}</h4>
-                        <p className="text-sm text-muted-foreground">{task.description}</p>
+                    <div key={task.id} className="flex flex-col gap-2 rounded border p-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="min-w-0">
+                        <h4 className="break-words font-medium">{task.title}</h4>
+                        <p className="break-words text-sm text-muted-foreground">{task.description}</p>
                       </div>
-                      <div className="flex gap-2">
+                      <div className="flex shrink-0 flex-wrap gap-2">
                         <Badge variant="outline" className={`
                           ${task.status === 'completed' ? 'bg-green-500' : 
                             task.status === 'in_progress' ? 'bg-blue-500' : 'bg-gray-500'} text-white
@@ -250,14 +250,14 @@ export function ProjectDashboard() {
             <CardContent>
               <div className="space-y-4">
                 {tasks.filter(t => t.due_date).sort((a, b) => new Date(a.due_date) - new Date(b.due_date)).map(task => (
-                  <div key={task.id} className="flex items-center gap-4 p-3 border-l-4 border-blue-500">
-                    <div className="flex-1">
-                      <h4 className="font-medium">{task.title}</h4>
+                  <div key={task.id} className="flex items-center gap-3 border-l-4 border-blue-500 p-3 sm:gap-4">
+                    <div className="min-w-0 flex-1">
+                      <h4 className="break-words font-medium">{task.title}</h4>
                       <p className="text-sm text-muted-foreground">
                         Due: {new Date(task.due_date).toLocaleDateString()}
                       </p>
                     </div>
-                    <Badge variant={task.status === 'completed' ? 'default' : 'secondary'}>
+                    <Badge variant={task.status === 'completed' ? 'default' : 'secondary'} className="shrink-0">
                       {task.status}
                     </Badge>
                   </div>
@@ -281,7 +281,7 @@ export function ProjectDashboard() {
                     return (
                       <div key={status} className="flex items-center justify-between">
                         <span className="capitalize">{status.replace('_', ' ')}</span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex shrink-0 items-center gap-2">
                           <div className="w-20 bg-gray-200 rounded-full h-2">
                             <div 
                               className={`h-2 rounded-full ${
@@ -313,7 +313,7 @@ export function ProjectDashboard() {
                     return (
                       <div key={priority} className="flex items-center justify-between">
                         <span className="capitalize">{priority}</span>
-                        <div className="flex items-center gap-2">
+                        <div className="flex shrink-0 items-center gap-2">
                           <div className="w-20 bg-gray-200 rounded-full h-2">
                             <div 
                               className={`h-2 rounded-full ${

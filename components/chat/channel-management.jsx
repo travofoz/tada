@@ -156,7 +156,7 @@ export function ChannelManagement({ teamSlug, channels = [], onChannelCreated, u
     <div className="space-y-6">
       {/* Channel Creation */}
       {canManageChannels && (
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-lg font-semibold">Channel Management</h3>
           <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
             <DialogTrigger asChild>
@@ -250,11 +250,11 @@ export function ChannelManagement({ teamSlug, channels = [], onChannelCreated, u
             return (
               <Card key={channel.id}>
                 <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-3">
-                      <Icon className="w-5 h-5 text-muted-foreground" />
-                      <div>
-                        <div className="flex items-center gap-2">
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex min-w-0 items-start gap-3">
+                      <Icon className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground sm:mt-0" />
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
                           <span className="font-medium">#{channel.name}</span>
                           <Badge variant="outline" className="text-xs">
                             {channel.type}
@@ -265,7 +265,7 @@ export function ChannelManagement({ teamSlug, channels = [], onChannelCreated, u
                             {channel.description}
                           </p>
                         )}
-                        <div className="flex items-center gap-4 mt-2 text-xs text-muted-foreground">
+                        <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:gap-4">
                           <span>Created {new Date(channel.created_at).toLocaleDateString()}</span>
                           {channel.last_message_at && (
                             <span>Last message {new Date(channel.last_message_at).toLocaleDateString()}</span>

@@ -69,7 +69,7 @@ export default async function ProfilePage() {
       <div className="space-y-6">
         {/* Header */}
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Profile</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Profile</h1>
           <p className="text-muted-foreground">
             Manage your account information and personal settings
           </p>
@@ -116,17 +116,17 @@ export default async function ProfilePage() {
 
               {/* Account Status */}
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-4">
                   <span className="text-sm font-medium">Account Status</span>
                   <Badge variant="default" className="bg-green-100 text-green-800">
                     Active
                   </Badge>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-4">
                   <span className="text-sm font-medium">Plan</span>
                   <Badge variant="outline">Free</Badge>
                 </div>
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-4">
                   <span className="text-sm font-medium">Member Since</span>
                   <span className="text-sm text-muted-foreground">
                     {formatDate(user.createdAt)}
@@ -252,7 +252,7 @@ export default async function ProfilePage() {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1">
                     <p className="text-sm font-medium">Password</p>
                     <p className="text-xs text-muted-foreground">
@@ -264,7 +264,7 @@ export default async function ProfilePage() {
                   </Button>
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1">
                     <p className="text-sm font-medium">Two-Factor Auth</p>
                     <p className="text-xs text-muted-foreground">
@@ -276,7 +276,7 @@ export default async function ProfilePage() {
                   </Button>
                 </div>
 
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-4">
                   <div className="space-y-1">
                     <p className="text-sm font-medium">Login Activity</p>
                     <p className="text-xs text-muted-foreground">

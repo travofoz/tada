@@ -93,7 +93,7 @@ export default async function ProjectDetailPage({ params }) {
       <div className="space-y-6">
         {/* Header */}
         <div 
-          className="flex items-center gap-4"
+          className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:gap-4"
           role="banner"
           aria-label="Project header with navigation and details"
           data-tool-context="project,header,navigation"
@@ -110,14 +110,14 @@ export default async function ProjectDetailPage({ params }) {
               Back to Projects
             </Button>
           </Link>
-          <div>
-            <h1 className="text-3xl font-bold">{project.title}</h1>
-            <p className="text-muted-foreground">{project.description}</p>
+          <div className="min-w-0">
+            <h1 className="break-words text-2xl font-bold sm:text-3xl">{project.title}</h1>
+            <p className="break-words text-muted-foreground">{project.description}</p>
           </div>
         </div>
 
         {/* Project Stats */}
-        <div className="grid gap-4 md:grid-cols-5">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium">Status</CardTitle>
@@ -183,31 +183,31 @@ export default async function ProjectDetailPage({ params }) {
           aria-label="Project management view modes"
           data-tool-context="project,views,tabs"
         >
-          <TabsList className="grid w-full grid-cols-5">
-            <TabsTrigger value="overview" className="flex items-center gap-2">
+          <TabsList className="flex w-full justify-start overflow-x-auto">
+            <TabsTrigger value="overview" className="flex shrink-0 items-center gap-2">
               <List className="h-4 w-4" />
               Overview
             </TabsTrigger>
             {project.methodology === 'board' ? (
-              <TabsTrigger value="board" className="flex items-center gap-2">
+              <TabsTrigger value="board" className="flex shrink-0 items-center gap-2">
                 <Kanban className="h-4 w-4" />
                 Board
               </TabsTrigger>
             ) : (
-              <TabsTrigger value="waterfall" className="flex items-center gap-2">
+              <TabsTrigger value="waterfall" className="flex shrink-0 items-center gap-2">
                 <Timer className="h-4 w-4" />
                 Phases
               </TabsTrigger>
             )}
-            <TabsTrigger value="gantt" className="flex items-center gap-2">
+            <TabsTrigger value="gantt" className="flex shrink-0 items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Gantt
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-2">
+            <TabsTrigger value="analytics" className="flex shrink-0 items-center gap-2">
               <TrendingUp className="h-4 w-4" />
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="insights" className="flex items-center gap-2">
+            <TabsTrigger value="insights" className="flex shrink-0 items-center gap-2">
               <Target className="h-4 w-4" />
               Insights
             </TabsTrigger>
@@ -270,16 +270,16 @@ export default async function ProjectDetailPage({ params }) {
                     return (
                       <Card key={task.id} className="overflow-hidden">
                         <CardHeader>
-                          <CardTitle className="flex items-center justify-between">
-                            <div className="flex items-center gap-2">
-                              <span>{task.title}</span>
+                          <CardTitle className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex min-w-0 flex-wrap items-center gap-2">
+                              <span className="break-words">{task.title}</span>
                               {childTasks.length > 0 && (
                                 <Badge variant="outline" className="text-xs">
                                   {childTasks.length} subtasks
                                 </Badge>
                               )}
                             </div>
-                            <div className="flex items-center gap-2">
+                            <div className="flex shrink-0 flex-wrap items-center gap-2">
                               <Badge variant={
                                 task.priority === 'high' ? 'destructive' :
                                 task.priority === 'medium' ? 'default' : 'secondary'
@@ -300,16 +300,16 @@ export default async function ProjectDetailPage({ params }) {
                         </CardHeader>
                         {childTasks.length > 0 && (
                           <CardContent>
-                            <div className="space-y-2 border-l-2 border-muted ml-4 pl-4">
+                            <div className="ml-2 space-y-2 border-l-2 border-muted pl-2 sm:ml-4 sm:pl-4">
                               {childTasks.map((childTask) => (
-                                <div key={childTask.id} className="flex items-center justify-between p-3 border rounded-lg bg-muted/30">
-                                  <div className="flex-1">
-                                    <h4 className="font-medium text-sm">{childTask.title}</h4>
+                                <div key={childTask.id} className="flex flex-col gap-2 rounded-lg border bg-muted/30 p-3 sm:flex-row sm:items-center sm:justify-between">
+                                  <div className="min-w-0 flex-1">
+                                    <h4 className="break-words text-sm font-medium">{childTask.title}</h4>
                                     {childTask.description && (
-                                      <p className="text-xs text-muted-foreground">{childTask.description}</p>
+                                      <p className="break-words text-xs text-muted-foreground">{childTask.description}</p>
                                     )}
                                   </div>
-                                  <div className="flex items-center gap-2">
+                                  <div className="flex shrink-0 items-center gap-2">
                                     <Badge variant={
                                       childTask.priority === 'high' ? 'destructive' :
                                       childTask.priority === 'medium' ? 'default' : 'secondary'
@@ -352,7 +352,7 @@ export default async function ProjectDetailPage({ params }) {
 
           <TabsContent value="gantt">
             <Card>
-              <CardContent className="p-6">
+              <CardContent className="p-3 sm:p-6">
                 <GanttChart 
                   projectId={id} 
                   methodology={project.methodology}

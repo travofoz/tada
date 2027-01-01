@@ -129,18 +129,18 @@ export function AdminDashboard() {
     >
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
             <h1 
-              className="text-3xl font-bold flex items-center gap-2"
+              className="flex items-center gap-2 text-2xl font-bold sm:text-3xl"
               aria-label="Administrative dashboard main section"
             >
-              <Shield className="h-8 w-8" aria-hidden="true" />
-              Admin Dashboard
+              <Shield className="h-7 w-7 shrink-0 sm:h-8 sm:w-8" aria-hidden="true" />
+              <span className="truncate">Admin Dashboard</span>
             </h1>
             <p className="text-muted-foreground">System management and configuration</p>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <Button 
               variant="outline" 
               size="sm"
@@ -164,7 +164,7 @@ export function AdminDashboard() {
         </div>
 
         {/* System Overview Stats */}
-        <div className="grid gap-4 md:grid-cols-4">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <Card>
             <CardHeader className="pb-2">
               <CardTitle className="text-sm font-medium flex items-center gap-2">
@@ -225,29 +225,29 @@ export function AdminDashboard() {
           aria-label="Admin dashboard sections"
           data-tool-context="admin,navigation"
         >
-          <TabsList className="grid w-full grid-cols-5">
+          <TabsList className="flex w-full justify-start overflow-x-auto">
             <TabsTrigger 
               value="users" 
-              className="flex items-center gap-2"
+              className="flex shrink-0 items-center gap-2"
               aria-label="User management section"
               data-tool-action="admin.showUsers"
             >
               <Users className="h-4 w-4" aria-hidden="true" />
               Users
             </TabsTrigger>
-            <TabsTrigger value="workflows" className="flex items-center gap-2">
+            <TabsTrigger value="workflows" className="flex shrink-0 items-center gap-2">
               <Activity className="h-4 w-4" />
               Workflows
             </TabsTrigger>
-            <TabsTrigger value="config" className="flex items-center gap-2">
+            <TabsTrigger value="config" className="flex shrink-0 items-center gap-2">
               <Settings className="h-4 w-4" />
               Configuration
             </TabsTrigger>
-            <TabsTrigger value="analytics" className="flex items-center gap-2">
+            <TabsTrigger value="analytics" className="flex shrink-0 items-center gap-2">
               <BarChart3 className="h-4 w-4" />
               Analytics
             </TabsTrigger>
-            <TabsTrigger value="system" className="flex items-center gap-2">
+            <TabsTrigger value="system" className="flex shrink-0 items-center gap-2">
               <Server className="h-4 w-4" />
               System
             </TabsTrigger>
@@ -263,53 +263,98 @@ export function AdminDashboard() {
               <CardContent>
                 <div className="space-y-4">
                   {users.length > 0 ? (
-                    <div className="border rounded-lg">
-                      <div className="grid grid-cols-5 gap-4 p-4 border-b bg-muted/50 font-medium">
-                        <div>User</div>
-                        <div>Role</div>
-                        <div>Status</div>
-                        <div>Last Active</div>
-                        <div>Actions</div>
+                    <>
+                      {/* Mobile / tablet cards */}
+                      <div className="space-y-3 lg:hidden">
+                        {users.map((user) => (
+                          <div key={user.id} className="rounded-lg border p-4">
+                            <div className="flex items-start gap-3">
+                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-medium text-white">
+                                {user.name?.charAt(0) || user.email?.charAt(0)}
+                              </div>
+                              <div className="min-w-0 flex-1">
+                                <div className="truncate font-medium">{user.name || 'Unknown'}</div>
+                                <div className="truncate text-sm text-muted-foreground">{user.email}</div>
+                              </div>
+                              <Badge variant={user.role === 'admin' ? 'default' : 'secondary'} className="shrink-0">
+                                {user.role || 'user'}
+                              </Badge>
+                            </div>
+                            <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
+                              <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+                                <Badge variant={user.status === 'active' ? 'default' : 'secondary'}>
+                                  {user.status || 'active'}
+                                </Badge>
+                                <span>
+                                  Last active: {user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}
+                                </span>
+                              </div>
+                              <Button
+                                variant="outline"
+                                size="sm"
+                                onClick={() => handleUserStatusUpdate(
+                                  user.id,
+                                  user.status === 'active' ? 'suspended' : 'active'
+                                )}
+                              >
+                                {user.status === 'active' ? 'Suspend' : 'Activate'}
+                              </Button>
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      {users.map((user) => (
-                        <div key={user.id} className="grid grid-cols-5 gap-4 p-4 border-b last:border-b-0">
-                          <div className="flex items-center gap-3">
-                            <div className="h-8 w-8 rounded-full bg-blue-500 text-white flex items-center justify-center text-sm font-medium">
-                              {user.name?.charAt(0) || user.email?.charAt(0)}
+
+                      {/* Desktop table */}
+                      <div className="hidden overflow-x-auto rounded-lg border lg:block">
+                        <div className="min-w-[720px]">
+                          <div className="grid grid-cols-5 gap-4 border-b bg-muted/50 p-4 font-medium">
+                            <div>User</div>
+                            <div>Role</div>
+                            <div>Status</div>
+                            <div>Last Active</div>
+                            <div>Actions</div>
+                          </div>
+                          {users.map((user) => (
+                            <div key={user.id} className="grid grid-cols-5 gap-4 border-b p-4 last:border-b-0">
+                              <div className="flex min-w-0 items-center gap-3">
+                                <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-500 text-sm font-medium text-white">
+                                  {user.name?.charAt(0) || user.email?.charAt(0)}
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="truncate font-medium">{user.name || 'Unknown'}</div>
+                                  <div className="truncate text-sm text-muted-foreground">{user.email}</div>
+                                </div>
+                              </div>
+                              <div>
+                                <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
+                                  {user.role || 'user'}
+                                </Badge>
+                              </div>
+                              <div>
+                                <Badge variant={user.status === 'active' ? 'default' : 'secondary'}>
+                                  {user.status || 'active'}
+                                </Badge>
+                              </div>
+                              <div className="text-sm text-muted-foreground">
+                                {user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}
+                              </div>
+                              <div className="flex gap-2">
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => handleUserStatusUpdate(
+                                    user.id,
+                                    user.status === 'active' ? 'suspended' : 'active'
+                                  )}
+                                >
+                                  {user.status === 'active' ? 'Suspend' : 'Activate'}
+                                </Button>
+                              </div>
                             </div>
-                            <div>
-                              <div className="font-medium">{user.name || 'Unknown'}</div>
-                              <div className="text-sm text-muted-foreground">{user.email}</div>
-                            </div>
-                          </div>
-                          <div>
-                            <Badge variant={user.role === 'admin' ? 'default' : 'secondary'}>
-                              {user.role || 'user'}
-                            </Badge>
-                          </div>
-                          <div>
-                            <Badge variant={user.status === 'active' ? 'default' : 'secondary'}>
-                              {user.status || 'active'}
-                            </Badge>
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            {user.last_login ? new Date(user.last_login).toLocaleDateString() : 'Never'}
-                          </div>
-                          <div className="flex gap-2">
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={() => handleUserStatusUpdate(
-                                user.id, 
-                                user.status === 'active' ? 'suspended' : 'active'
-                              )}
-                            >
-                              {user.status === 'active' ? 'Suspend' : 'Activate'}
-                            </Button>
-                          </div>
+                          ))}
                         </div>
-                      ))}
-                    </div>
+                      </div>
+                    </>
                   ) : (
                     <div className="text-center py-8">
                       <UserCog className="h-12 w-12 mx-auto text-muted-foreground/50 mb-4" />

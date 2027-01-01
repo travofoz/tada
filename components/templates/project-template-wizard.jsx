@@ -293,7 +293,7 @@ export function ProjectTemplateWizard({ onCreateProject }) {
                 />
               </div>
               
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="text-sm font-medium">Start Date</label>
                   <Input
@@ -402,7 +402,7 @@ export function ProjectTemplateWizard({ onCreateProject }) {
   return (
     <div className="space-y-6">
       <div className="text-center space-y-2">
-        <h2 className="text-3xl font-bold">Choose a Project Template</h2>
+        <h2 className="text-2xl font-bold sm:text-3xl">Choose a Project Template</h2>
         <p className="text-muted-foreground">
           Get started quickly with professionally designed project templates
         </p>
@@ -449,7 +449,7 @@ export function ProjectTemplateWizard({ onCreateProject }) {
                   {template.description}
                 </p>
                 
-                <div className="grid grid-cols-2 gap-4 text-sm">
+                <div className="grid grid-cols-2 gap-2 text-sm sm:gap-4">
                   <div className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {template.duration}

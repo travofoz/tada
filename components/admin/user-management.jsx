@@ -123,10 +123,10 @@ export function UserManagement() {
       data-tool-context="admin,users"
     >
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-1">
           <h1 
-          className="text-2xl font-bold flex items-center gap-2"
+          className="flex items-center gap-2 text-xl font-bold sm:text-2xl"
           aria-label="User management section"
         >
             <Users className="w-6 h-6" aria-hidden="true" />
@@ -190,14 +190,14 @@ export function UserManagement() {
           filteredUsers.map(user => (
             <Card key={user.id}>
               <CardContent className="pt-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-4">
-                    <Avatar>
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex min-w-0 items-start gap-3 sm:gap-4">
+                    <Avatar className="shrink-0">
                       <AvatarFallback>{getInitials(user.name)}</AvatarFallback>
                     </Avatar>
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2">
-                        <h3 className="font-medium">{user.name}</h3>
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <h3 className="break-words font-medium">{user.name}</h3>
                         <Badge 
                           variant={user.role === 'admin' ? 'default' : 'secondary'}
                           className={user.role === 'admin' ? 'bg-red-500' : ''}
@@ -206,8 +206,8 @@ export function UserManagement() {
                           {user.role}
                         </Badge>
                       </div>
-                      <p className="text-sm text-muted-foreground">{user.email}</p>
-                      <div className="flex items-center gap-4 text-xs text-muted-foreground">
+                      <p className="break-all text-sm text-muted-foreground">{user.email}</p>
+                      <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground sm:gap-4">
                         <div className="flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           Joined {formatDate(user.created_at)}
@@ -219,7 +219,7 @@ export function UserManagement() {
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
                     <Dialog 
                       open={editingUser === user.id} 
                       onOpenChange={(open) => setEditingUser(open ? user.id : null)}

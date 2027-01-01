@@ -31,7 +31,7 @@ const contentTypeIcons = {
   snippet: Hash
 };
 
-export function ClipboardWidget({ onOpenFullPanel }) {
+export function ClipboardWidget({ onOpenFullPanel, showLabel = false }) {
   const [items, setItems] = useState([]);
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -127,8 +127,10 @@ export function ClipboardWidget({ onOpenFullPanel }) {
           variant="ghost" 
           size="sm"
           className="relative"
+          aria-label="Open clipboard"
         >
           <Clipboard className="w-4 h-4" />
+          {showLabel && <span className="text-sm">Clipboard</span>}
           {items.length > 0 && (
             <Badge 
               variant="secondary" 
@@ -139,7 +141,7 @@ export function ClipboardWidget({ onOpenFullPanel }) {
           )}
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0" side="bottom" align="end">
+      <PopoverContent className="w-[calc(100vw-1rem)] sm:w-80 p-0" side="bottom" align="end">
         <div className="flex items-center justify-between p-3 border-b">
           <div className="flex items-center gap-2">
             <Clipboard className="w-4 h-4" />
@@ -200,7 +202,7 @@ export function ClipboardWidget({ onOpenFullPanel }) {
                         {getContentPreview(item.content)}
                       </div>
                     </div>
-                    <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                    <div className="flex items-center gap-1 opacity-100 transition-opacity lg:opacity-0 lg:group-hover:opacity-100">
                       <Badge variant="outline" className="text-xs">
                         {item.content_type}
                       </Badge>

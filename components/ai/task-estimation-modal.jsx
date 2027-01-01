@@ -269,7 +269,7 @@ Project: ${taskDescription}`
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-3">
-                  <div className="grid grid-cols-3 gap-3">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
                     <div className="text-center p-3 bg-card rounded-lg border">
                       <div className="text-2xl font-bold text-green-700 dark:text-green-400">
                         {estimation.totalHours?.minimum || 0}h

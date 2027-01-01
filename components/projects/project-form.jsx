@@ -101,7 +101,7 @@ export function ProjectForm({ project = null, onSubmit, onCancel }) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Status</Label>
               <Select value={formData.status} onValueChange={(value) => handleChange('status', value)}>
@@ -133,7 +133,7 @@ export function ProjectForm({ project = null, onSubmit, onCancel }) {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label htmlFor="dueDate">Due Date</Label>
               <Input

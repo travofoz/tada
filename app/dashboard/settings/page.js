@@ -37,7 +37,7 @@ export default async function SettingsPage() {
       <div className="space-y-6">
         {/* Header */}
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Settings</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Settings</h1>
           <p className="text-muted-foreground">
             Manage your preferences and application configuration
           </p>
@@ -56,7 +56,7 @@ export default async function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="theme-switcher" className="text-sm font-medium">
                     Theme
@@ -70,7 +70,7 @@ export default async function SettingsPage() {
 
               <Separator />
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="compact-mode" className="text-sm font-medium">
                     Compact Mode
@@ -82,7 +82,7 @@ export default async function SettingsPage() {
                 <Switch id="compact-mode" />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="animations" className="text-sm font-medium">
                     Animations
@@ -108,7 +108,7 @@ export default async function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="desktop-notifications" className="text-sm font-medium">
                     Desktop Notifications
@@ -120,7 +120,7 @@ export default async function SettingsPage() {
                 <Switch id="desktop-notifications" defaultChecked />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="due-date-reminders" className="text-sm font-medium">
                     Due Date Reminders
@@ -132,7 +132,7 @@ export default async function SettingsPage() {
                 <Switch id="due-date-reminders" defaultChecked />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="team-updates" className="text-sm font-medium">
                     Team Updates
@@ -177,7 +177,7 @@ export default async function SettingsPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="two-factor" className="text-sm font-medium">
                     Two-Factor Authentication
@@ -191,7 +191,7 @@ export default async function SettingsPage() {
                 </Button>
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="activity-logging" className="text-sm font-medium">
                     Activity Logging
@@ -203,7 +203,7 @@ export default async function SettingsPage() {
                 <Switch id="activity-logging" defaultChecked />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="data-sharing" className="text-sm font-medium">
                     Analytics & Insights
@@ -278,7 +278,7 @@ export default async function SettingsPage() {
 
               <Separator />
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="auto-archive" className="text-sm font-medium">
                     Auto-archive Completed
@@ -290,7 +290,7 @@ export default async function SettingsPage() {
                 <Switch id="auto-archive" defaultChecked />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="time-tracking" className="text-sm font-medium">
                     Automatic Time Tracking
@@ -302,7 +302,7 @@ export default async function SettingsPage() {
                 <Switch id="time-tracking" />
               </div>
 
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-4">
                 <div className="space-y-1">
                   <Label htmlFor="ai-suggestions" className="text-sm font-medium">
                     AI Task Suggestions

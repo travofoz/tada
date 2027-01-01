@@ -409,7 +409,7 @@ export function GanttChart({ projectId, tasks = mockTasks }) {
         >
           <div className="flex min-w-max">
             {/* Task Names Column */}
-            <div className="w-80 bg-muted/50 border-r">
+            <div className="w-48 border-r bg-muted/50 sm:w-64 md:w-80">
               {/* Header */}
               <div className="h-12 border-b bg-background flex items-center px-4 font-semibold sticky top-0 z-10">
                 Task Name
@@ -456,7 +456,7 @@ export function GanttChart({ projectId, tasks = mockTasks }) {
                         )}
                       </div>
                       
-                      <div className="text-xs text-muted-foreground opacity-0 group-hover:opacity-100">
+                      <div className="text-xs text-muted-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100">
                         {task.progress}%
                       </div>
                     </div>

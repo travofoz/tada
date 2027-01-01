@@ -248,24 +248,24 @@ export default function Home() {
       </div>
 
       {/* Hero Section */}
-      <section className="relative py-20 px-4">
+      <section className="relative px-4 py-12 sm:py-20">
         <div className="container mx-auto text-center">
           <div className="animate-fade-in-up">
-            <h1 className="text-7xl md:text-8xl font-black text-foreground mb-6 animate-bounce-subtle">
+            <h1 className="mb-4 animate-bounce-subtle text-5xl font-black text-foreground sm:mb-6 sm:text-7xl md:text-8xl">
               TADA
             </h1>
-            <p className="text-2xl md:text-3xl text-muted-foreground mb-4 animate-fade-in-up delay-200">
+            <p className="mb-4 animate-fade-in-up text-xl text-muted-foreground delay-200 sm:text-2xl md:text-3xl">
               AI-Powered <span className="line-through">Chaos</span> Project Management <span className="text-primary font-bold">Slop</span>
             </p>
-            <p className="text-lg text-muted-foreground mb-12 max-w-2xl mx-auto animate-fade-in-up delay-400">
+            <p className="mx-auto mb-8 max-w-2xl animate-fade-in-up text-base text-muted-foreground delay-400 sm:mb-12 sm:text-lg">
               Far beyond todo lists. Complete project lifecycle management with AI estimation, 
               team collaboration, time tracking, billing, and advanced analytics. Self-host for small teams.
             </p>
           </div>
 
-          <div className="flex flex-col sm:flex-row gap-4 justify-center mb-20 animate-fade-in-up delay-600">
+          <div className="mb-12 flex animate-fade-in-up flex-col justify-center gap-4 delay-600 sm:mb-20 sm:flex-row">
             {session ? (
-              <Button size="lg" asChild className="text-lg px-8 py-4 animate-pulse-glow">
+              <Button size="lg" asChild className="w-full animate-pulse-glow px-8 py-4 text-lg sm:w-auto">
                 <Link href="/dashboard">
                   <Sparkles className="mr-2 h-5 w-5" />
                   Go to Dashboard
@@ -273,13 +273,13 @@ export default function Home() {
               </Button>
             ) : (
               <>
-                <Button size="lg" asChild className="text-lg px-8 py-4 animate-pulse-glow">
+                <Button size="lg" asChild className="w-full animate-pulse-glow px-8 py-4 text-lg sm:w-auto">
                   <Link href="/auth/register">
                     <Sparkles className="mr-2 h-5 w-5" />
                     Join Open Beta
                   </Link>
                 </Button>
-                <Button size="lg" variant="outline" asChild className="text-lg px-8 py-4">
+                <Button size="lg" variant="outline" asChild className="w-full px-8 py-4 text-lg sm:w-auto">
                   <Link href="/auth/login">Sign In</Link>
                 </Button>
               </>
@@ -287,12 +287,12 @@ export default function Home() {
           </div>
 
           {/* Live AI Demo */}
-          <div className="grid lg:grid-cols-3 gap-8 mb-20">
+          <div className="mb-12 grid gap-6 sm:mb-20 sm:gap-8 lg:grid-cols-3">
             {/* Main AI Demo */}
             <div className="lg:col-span-2">
               <Card className="animate-fade-in-up delay-800 border-primary/20 shadow-2xl h-full">
                 <CardHeader>
-                  <CardTitle className="flex items-center justify-center gap-2 text-2xl">
+                  <CardTitle className="flex flex-wrap items-center justify-center gap-2 text-xl sm:text-2xl">
                     <Bot className="h-6 w-6 text-primary animate-bounce" />
                     AI Project Estimator
                     <Bot className="h-6 w-6 text-primary animate-bounce" style={{animationDelay: '0.5s'}} />
@@ -369,11 +369,11 @@ export default function Home() {
                       {/* Project Header */}
                       <Card className="border-primary/20 bg-primary/5">
                         <CardContent className="p-4">
-                          <div className="flex items-center justify-between">
-                            <h3 className="text-lg font-bold text-primary">
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <h3 className="min-w-0 break-words text-lg font-bold text-primary">
                               {estimation.projectName || 'AI Generated Project'}
                             </h3>
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                               <span className={`px-2 py-1 text-xs rounded-full border ${
                                 estimation.complexity === 'low' ? 'bg-green-500/10 text-green-700 dark:text-green-400 border-green-500/20' :
                                 estimation.complexity === 'medium' ? 'bg-accent/10 text-accent border-accent/20' :
@@ -422,21 +422,21 @@ export default function Home() {
                             <Clock className="h-4 w-4" />
                             Time Estimates
                           </h4>
-                          <div className="grid grid-cols-3 gap-3">
-                            <div className="text-center p-3 bg-card rounded-lg border">
-                              <div className="text-xl font-bold text-green-700 dark:text-green-400">
+                          <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                            <div className="rounded-lg border bg-card p-2 text-center sm:p-3">
+                              <div className="text-lg font-bold text-green-700 dark:text-green-400 sm:text-xl">
                                 {estimation.timeEstimate?.minimum ? estimation.timeEstimate.minimum + 'h' : '??'}
                               </div>
                               <div className="text-xs text-green-600 dark:text-green-400">Best Case</div>
                             </div>
-                            <div className="text-center p-3 bg-card rounded-lg border">
-                              <div className="text-xl font-bold text-primary">
+                            <div className="rounded-lg border bg-card p-2 text-center sm:p-3">
+                              <div className="text-lg font-bold text-primary sm:text-xl">
                                 {estimation.timeEstimate?.hours ? estimation.timeEstimate.hours + 'h' : estimation.timeEstimate?.total ? estimation.timeEstimate.total + 'h' : '??'}
                               </div>
                               <div className="text-xs text-primary/80">Most Likely</div>
                             </div>
-                            <div className="text-center p-3 bg-card rounded-lg border">
-                              <div className="text-xl font-bold text-orange-700 dark:text-orange-400">
+                            <div className="rounded-lg border bg-card p-2 text-center sm:p-3">
+                              <div className="text-lg font-bold text-orange-700 dark:text-orange-400 sm:text-xl">
                                 {estimation.timeEstimate?.maximum ? estimation.timeEstimate.maximum + 'h' : '??'}
                               </div>
                               <div className="text-xs text-orange-600 dark:text-orange-400">Worst Case</div>
@@ -459,8 +459,8 @@ export default function Home() {
                             <div className="space-y-3">
                               {estimation.tasks.map((task) => (
                                 <div key={task.id} className="border rounded-lg p-3 bg-card text-left">
-                                  <div className="flex items-start justify-between mb-2">
-                                    <div className="flex-1 text-left">
+                                  <div className="mb-2 flex items-start justify-between gap-2">
+                                    <div className="min-w-0 flex-1 text-left">
                                       <div className="flex items-center gap-2 mb-1 flex-wrap">
                                         <span className="font-medium text-sm">{task.name}</span>
                                         <span className={`px-2 py-0.5 text-xs rounded-full border ${
@@ -610,7 +610,7 @@ export default function Home() {
                       )}
 
                       {/* Quick Actions */}
-                      <div className="flex gap-3">
+                      <div className="flex flex-col gap-3 sm:flex-row">
                         <Button 
                           onClick={handleCreateProject} 
                           className="flex-1 bg-gradient-to-r from-primary to-accent hover:from-primary/90 hover:to-accent/90"
@@ -707,12 +707,12 @@ export default function Home() {
       </section>
 
       {/* Features Grid */}
-      <section className="py-20 px-4 bg-muted/5">
+      <section className="bg-muted/5 px-4 py-12 sm:py-20">
         <div className="container mx-auto">
-          <h2 className="text-4xl font-bold text-center mb-16 animate-fade-in-up">
+          <h2 className="mb-8 animate-fade-in-up text-center text-2xl font-bold sm:mb-16 sm:text-4xl">
             Why Choose TADA? (Because You Hate Yourself)
           </h2>
-          <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+          <div className="grid gap-4 sm:gap-8 md:grid-cols-2 lg:grid-cols-3">
             {features.map((feature, i) => (
               <Card key={i} className="text-center p-6 hover:shadow-lg transition-all duration-300 animate-fade-in-up border-primary/10 hover:border-primary/30 group">
                 <CardContent>
@@ -727,14 +727,14 @@ export default function Home() {
       </section>
 
       {/* Open Beta Features Section */}
-      <section className="py-20 px-4 bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10">
+      <section className="bg-gradient-to-r from-primary/10 via-accent/10 to-primary/10 px-4 py-12 sm:py-20">
         <div className="container mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-4xl font-bold mb-4">Open Beta Slop</h2>
-            <p className="text-xl text-muted-foreground">Join early access to barely-functional project management</p>
+          <div className="mb-8 text-center sm:mb-12">
+            <h2 className="mb-3 text-2xl font-bold sm:mb-4 sm:text-4xl">Open Beta Slop</h2>
+            <p className="text-base text-muted-foreground sm:text-xl">Join early access to barely-functional project management</p>
           </div>
           
-          <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
             {/* Core Features */}
             <div className="space-y-4">
               <h3 className="text-lg font-bold text-primary flex items-center gap-2">
@@ -859,24 +859,24 @@ export default function Home() {
       </section>
 
       {/* CTA Section */}
-      <section className="py-20 px-4">
+      <section className="px-4 py-12 sm:py-20">
         <div className="container mx-auto text-center">
-          <h2 className="text-4xl font-bold mb-6 animate-fade-in-up">
+          <h2 className="mb-4 animate-fade-in-up text-2xl font-bold sm:mb-6 sm:text-4xl">
             Ready to Transform Your Projects?
           </h2>
-          <p className="text-xl text-muted-foreground mb-12 max-w-2xl mx-auto animate-fade-in-up delay-200">
+          <p className="mx-auto mb-8 max-w-2xl animate-fade-in-up text-base text-muted-foreground delay-200 sm:mb-12 sm:text-xl">
             Join thousands of teams using TADA for complete project lifecycle management - from AI estimation to delivery.
           </p>
           <div className="flex flex-col sm:flex-row gap-4 justify-center animate-fade-in-up delay-400">
             {session ? (
-              <Button size="lg" asChild className="text-lg px-12 py-6 animate-pulse-glow">
+              <Button size="lg" asChild className="w-full animate-pulse-glow px-8 py-6 text-lg sm:w-auto sm:px-12">
                 <Link href="/dashboard">
                   <Sparkles className="mr-2 h-5 w-5" />
                   Go to Dashboard
                 </Link>
               </Button>
             ) : (
-              <Button size="lg" asChild className="text-lg px-12 py-6 animate-pulse-glow">
+              <Button size="lg" asChild className="w-full animate-pulse-glow px-8 py-6 text-lg sm:w-auto sm:px-12">
                 <Link href="/auth/register">
                   <Sparkles className="mr-2 h-5 w-5" />
                   Join Open Beta

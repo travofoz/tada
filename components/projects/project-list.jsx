@@ -83,10 +83,10 @@ export function ProjectList({ teamId = null }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <FolderOpen className="w-6 h-6" />
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-1">
+          <h1 className="flex items-center gap-2 text-xl font-bold sm:text-2xl">
+            <FolderOpen className="h-5 w-5 shrink-0 sm:h-6 sm:w-6" />
             Projects
           </h1>
           <p className="text-muted-foreground">
@@ -97,6 +97,7 @@ export function ProjectList({ teamId = null }) {
           onClick={() => setShowForm(true)}
           data-tool-action="create.project"
           aria-label="Create new project"
+          className="w-full sm:w-auto"
         >
           <Plus className="w-4 h-4 mr-2" />
           New Project
@@ -135,7 +136,7 @@ export function ProjectList({ teamId = null }) {
                         {project.title}
                       </Link>
                     </CardTitle>
-                    <div className="flex gap-2 mt-2">
+                    <div className="mt-2 flex flex-wrap gap-2">
                       <Badge className={`${statusColors[project.status]} text-white text-xs`}>
                         {project.status}
                       </Badge>
@@ -160,8 +161,8 @@ export function ProjectList({ teamId = null }) {
                   </p>
                 )}
                 
-                <div className="flex items-center justify-between text-xs text-muted-foreground">
-                  <div className="flex items-center gap-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted-foreground">
+                  <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                     {project.due_date && (
                       <div className="flex items-center gap-1">
                         <Calendar className="w-3 h-3" />

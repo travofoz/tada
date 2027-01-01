@@ -13,7 +13,7 @@ function LoadingForm() {
 export default function LoginPage() {
   return (
     <div 
-      className="bg-muted flex min-h-svh flex-col items-center justify-center p-6 md:p-10"
+      className="bg-muted flex min-h-svh flex-col items-center justify-center p-4 pt-16 md:p-10"
       role="main"
       aria-label="User authentication page"
       data-tool-context="auth,login"

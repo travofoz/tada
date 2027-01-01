@@ -340,21 +340,24 @@ export function WebhookDashboard() {
 
   return (
     <div className="space-y-6">
-      <div className="flex items-center justify-between">
-        <div>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0">
           <h2 className="text-2xl font-bold">Webhook Automation</h2>
           <p className="text-muted-foreground">
             Connect TADA to external services and APIs
           </p>
         </div>
-        <Button onClick={() => setEditingWebhook({ events: [], active: true, retry_count: 3, timeout: 30 })}>
+        <Button
+          onClick={() => setEditingWebhook({ events: [], active: true, retry_count: 3, timeout: 30 })}
+          className="w-full sm:w-auto"
+        >
           <Plus className="w-4 h-4 mr-2" />
           Create Webhook
         </Button>
       </div>
 
       <Tabs defaultValue="webhooks" className="space-y-4">
-        <TabsList>
+        <TabsList className="max-w-full overflow-x-auto">
           <TabsTrigger value="webhooks">Active Webhooks</TabsTrigger>
           <TabsTrigger value="templates">Templates</TabsTrigger>
           <TabsTrigger value="logs">Recent Activity</TabsTrigger>
@@ -380,14 +383,14 @@ export function WebhookDashboard() {
               {webhooks.map(webhook => (
                 <Card key={webhook.id}>
                   <CardHeader className="pb-3">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-3">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="flex min-w-0 items-start gap-3 sm:items-center">
                         <div className="p-2 rounded-md bg-muted">
                           <Webhook className="w-5 h-5" />
                         </div>
                         <div>
                           <CardTitle className="text-lg">{webhook.name}</CardTitle>
-                          <div className="flex items-center gap-2 text-sm text-muted-foreground">
+                          <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
                             {webhook.active ? (
                               <Badge variant="outline" className="text-green-600">
                                 Active
@@ -404,7 +407,7 @@ export function WebhookDashboard() {
                           </div>
                         </div>
                       </div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <Button
                           variant="outline"
                           size="sm"
@@ -436,7 +439,7 @@ export function WebhookDashboard() {
                     <div className="space-y-3">
                       <div>
                         <Label className="text-xs text-muted-foreground">ENDPOINT URL</Label>
-                        <div className="font-mono text-sm bg-muted p-2 rounded">
+                        <div className="break-all rounded bg-muted p-2 font-mono text-sm">
                           {webhook.url}
                         </div>
                       </div>
@@ -450,7 +453,7 @@ export function WebhookDashboard() {
                           ))}
                         </div>
                       </div>
-                      <div className="grid grid-cols-3 gap-4 text-sm">
+                      <div className="grid grid-cols-1 gap-3 text-sm sm:grid-cols-3 sm:gap-4">
                         <div>
                           <div className="text-muted-foreground">Success Rate</div>
                           <div className="font-medium">
@@ -568,8 +571,8 @@ export function WebhookDashboard() {
 
       {/* Webhook Editor Modal */}
       {editingWebhook && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <Card className="w-full max-w-2xl max-h-[90vh] overflow-auto">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <Card className="max-h-[90dvh] w-full max-w-2xl overflow-auto">
             <CardHeader>
               <CardTitle>
                 {editingWebhook.id ? 'Edit Webhook' : 'Create Webhook'}
@@ -620,7 +623,7 @@ export function WebhookDashboard() {
 
               <div>
                 <Label htmlFor="webhook-events">Events</Label>
-                <div className="grid grid-cols-2 gap-2 mt-2">
+                <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
                   {eventTypes.map(event => (
                     <label key={event.value} className="flex items-center space-x-2">
                       <input

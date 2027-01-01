@@ -232,8 +232,8 @@ export function NotificationCenter({ className = "" }) {
   return (
     <Card className={className}>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <CardTitle className="flex flex-wrap items-center gap-2">
             <Bell className="w-5 h-5" />
             Notifications
             {unreadCount > 0 && (
@@ -254,7 +254,7 @@ export function NotificationCenter({ className = "" }) {
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex gap-2 mt-4">
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-1">
           {[
             { key: 'all', label: 'All', count: notifications.length },
             { key: 'unread', label: 'Unread', count: unreadCount },
@@ -267,7 +267,7 @@ export function NotificationCenter({ className = "" }) {
               size="sm"
               variant={filter === tab.key ? 'default' : 'outline'}
               onClick={() => setFilter(tab.key)}
-              className="relative"
+              className="relative shrink-0"
             >
               {tab.label}
               {tab.count > 0 && (
@@ -318,7 +318,7 @@ export function NotificationCenter({ className = "" }) {
                               </p>
                             )}
                             
-                            <div className="flex items-center gap-4 mt-2">
+                            <div className="mt-2 flex flex-wrap items-center gap-2 sm:gap-4">
                               <span className="text-xs text-muted-foreground">
                                 {formatTime(notification.created_at)}
                               </span>
@@ -338,7 +338,7 @@ export function NotificationCenter({ className = "" }) {
                             </div>
                           </div>
 
-                          <div className="flex gap-1">
+                          <div className="flex shrink-0 gap-1">
                             {notification.action_url && (
                               <Button size="sm" variant="ghost" asChild>
                                 <a href={notification.action_url}>

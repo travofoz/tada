@@ -191,7 +191,7 @@ export default async function ArchivePage() {
       <div className="space-y-6">
         {/* Header */}
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Archive</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Archive</h1>
           <p className="text-muted-foreground">
             Browse your completed and archived tasks
           </p>

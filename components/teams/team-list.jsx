@@ -74,8 +74,8 @@ export function TeamList() {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex items-center justify-between">
-        <div className="space-y-1">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 space-y-1">
           <h1 className="text-2xl font-bold flex items-center gap-2">
             <Users className="w-6 h-6" />
             Teams
@@ -84,7 +84,7 @@ export function TeamList() {
             Collaborate with your team members
           </p>
         </div>
-        <Button onClick={() => setShowForm(true)}>
+        <Button onClick={() => setShowForm(true)} className="w-full sm:w-auto">
           <Plus className="w-4 h-4 mr-2" />
           Create Team
         </Button>

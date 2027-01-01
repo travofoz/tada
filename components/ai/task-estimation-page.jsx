@@ -276,7 +276,7 @@ Project: ${taskDescription}`
             <Brain className="h-6 w-6 text-primary" />
           </div>
           <div>
-            <h1 className="text-3xl font-bold tracking-tight">AI Project Planner*</h1>
+            <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">AI Project Planner*</h1>
             <p className="text-muted-foreground">
               *AI is just a fancy autocomplete that somehow plans your projects better than you do
               <br />
@@ -346,7 +346,7 @@ Project: ${taskDescription}`
                   className="w-full"
                 />
                 <div className="text-xs text-muted-foreground space-y-1">
-                  <div className="grid grid-cols-3 text-center border rounded p-2">
+                  <div className="grid grid-cols-1 gap-2 rounded border p-2 text-center sm:grid-cols-3 sm:gap-0">
                     <span>0.1-0.3<br/>Conservative</span>
                     <span>0.4-0.7<br/>Balanced</span>
                     <span>0.8-1.0<br/>Creative</span>
@@ -432,21 +432,21 @@ Project: ${taskDescription}`
                   </CardTitle>
                 </CardHeader>
                 <CardContent className="space-y-4">
-                  <div className="grid grid-cols-3 gap-3">
-                    <div className="text-center p-4 bg-card rounded-lg border">
-                      <div className="text-2xl font-bold text-green-700 dark:text-green-400">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-3">
+                    <div className="rounded-lg border bg-card p-2 text-center sm:p-4">
+                      <div className="text-xl font-bold text-green-700 dark:text-green-400 sm:text-2xl">
                         {estimation.totalHours?.minimum || 0}h
                       </div>
                       <div className="text-sm text-green-600 dark:text-green-400">Best Case</div>
                     </div>
                     <div className="text-center p-4 bg-card rounded-lg border">
-                      <div className="text-2xl font-bold text-primary">
+                      <div className="text-xl font-bold text-primary sm:text-2xl">
                         {estimation.totalHours?.likely || 0}h
                       </div>
                       <div className="text-sm text-primary/80">Most Likely</div>
                     </div>
                     <div className="text-center p-4 bg-card rounded-lg border">
-                      <div className="text-2xl font-bold text-orange-700 dark:text-orange-400">
+                      <div className="text-xl font-bold text-orange-700 dark:text-orange-400 sm:text-2xl">
                         {estimation.totalHours?.maximum || 0}h
                       </div>
                       <div className="text-sm text-orange-600 dark:text-orange-400">Worst Case</div>
@@ -633,7 +633,7 @@ Project: ${taskDescription}`
                 </div>
                 
                 <div className="border-t pt-4 space-y-2">
-                  <div className="grid grid-cols-2 gap-4 text-sm">
+                  <div className="grid grid-cols-1 gap-2 text-sm sm:grid-cols-2 sm:gap-4">
                     <div className="flex items-center justify-between">
                       <span className="text-muted-foreground">Model:</span>
                       <span className="font-mono text-xs">GPT-OSS-120B</span>

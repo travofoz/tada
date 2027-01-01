@@ -368,10 +368,10 @@ Available tools: ${currentTools.map(t => t.name).join(', ')}`;
   if (!isOpen) return null
 
   return (
-    <div className="fixed top-16 right-4 w-96 h-96 z-50 bg-background border rounded-lg shadow-lg flex flex-col">
-      <div className="flex items-center justify-between p-3 border-b">
-        <div className="flex items-center gap-2">
-          <Brain className="h-4 w-4 text-primary" />
+    <div className="fixed left-2 right-2 top-16 bottom-2 z-50 flex w-auto flex-col overflow-hidden rounded-lg border bg-background shadow-lg sm:bottom-auto sm:left-auto sm:right-4 sm:h-96 sm:w-96">
+      <div className="flex shrink-0 items-start justify-between gap-2 border-b p-3">
+        <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          <Brain className="h-4 w-4 shrink-0 text-primary" />
           <span className="font-medium">AI Assistant</span>
           <Badge variant="secondary" className="text-xs">
             {input.includes('gpt') ? 'GPT-OSS 120B' : 'MISTRAL SMALL 3.1'}
@@ -382,7 +382,7 @@ Available tools: ${currentTools.map(t => t.name).join(', ')}`;
             </Badge>
           )}
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose}>
+        <Button variant="ghost" size="sm" className="shrink-0" onClick={onClose} aria-label="Close AI assistant">
           ✕
         </Button>
       </div>
@@ -439,7 +439,7 @@ Available tools: ${currentTools.map(t => t.name).join(', ')}`;
         <div ref={messagesEndRef} />
       </div>
 
-      <form onSubmit={handleSubmit} className="p-3 border-t">
+      <form onSubmit={handleSubmit} className="shrink-0 border-t p-3">
         <div className="flex gap-2">
           <Input
             value={input}

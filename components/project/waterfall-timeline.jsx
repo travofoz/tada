@@ -106,9 +106,9 @@ function PhaseCard({ phase, tasks, isExpanded, onToggle }) {
         className="cursor-pointer hover:bg-muted/50 transition-colors"
         onClick={onToggle}
       >
-        <div className="flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            {isExpanded ? <ChevronDown className="w-4 h-4" /> : <ChevronRight className="w-4 h-4" />}
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex min-w-0 items-start gap-2 sm:items-center sm:gap-3">
+            {isExpanded ? <ChevronDown className="w-4 h-4 shrink-0" /> : <ChevronRight className="w-4 h-4 shrink-0" />}
             <div className={`w-3 h-3 rounded-full ${config.color}`} />
             <div>
               <CardTitle className="text-lg">{config.title}</CardTitle>
@@ -116,12 +116,12 @@ function PhaseCard({ phase, tasks, isExpanded, onToggle }) {
             </div>
           </div>
           
-          <div className="flex items-center gap-4 text-sm">
+          <div className="flex shrink-0 flex-wrap items-center gap-3 text-sm sm:gap-4">
             <div className="text-right">
               <div className="font-medium">{completedTasks}/{totalTasks} tasks</div>
               <div className="text-muted-foreground">{completedHours}h/{totalHours}h</div>
             </div>
-            <div className="w-32">
+            <div className="w-24 sm:w-32">
               <Progress value={progress} className="h-2" />
               <div className="text-xs text-muted-foreground mt-1 text-center">
                 {Math.round(progress)}%
@@ -354,10 +354,10 @@ export function WaterfallTimeline({ projectId, initialTasks = [] }) {
       {/* Project Overview */}
       <Card>
         <CardHeader>
-          <div className="flex items-center justify-between">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <Milestone className="w-5 h-5" />
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="min-w-0">
+              <CardTitle className="flex flex-wrap items-center gap-2">
+                <Milestone className="h-5 w-5 shrink-0" />
                 Waterfall Project Timeline
               </CardTitle>
               <p className="text-sm text-muted-foreground mt-1">
@@ -374,7 +374,7 @@ export function WaterfallTimeline({ projectId, initialTasks = [] }) {
       </Card>
 
       {/* Phase Timeline */}
-      <ScrollArea className="h-[calc(100vh-200px)]">
+      <ScrollArea className="h-[calc(100dvh-200px)]">
         <div className="space-y-4">
           {phases.map((phase) => (
             <PhaseCard

@@ -194,7 +194,7 @@ export default async function CalendarPage() {
       <div className="space-y-6">
         {/* Header */}
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Task Calendar</h1>
+          <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">Task Calendar</h1>
           <p className="text-muted-foreground">
             View and manage tasks by due dates and scheduling
           </p>

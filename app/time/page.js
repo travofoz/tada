@@ -26,7 +26,7 @@ export default async function TimePage() {
         <div className="flex items-center justify-between">
           <div>
             <h1 
-              className="text-3xl font-bold"
+              className="text-2xl font-bold sm:text-3xl"
               role="heading"
               aria-level="1"
             >

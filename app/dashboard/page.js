@@ -70,7 +70,7 @@ export default async function DashboardPage() {
           aria-label="Dashboard welcome section"
         >
           <h1 
-            className="text-3xl font-bold tracking-tight"
+            className="text-2xl font-bold tracking-tight sm:text-3xl"
             aria-label="Dashboard title"
           >
             Welcome to tada

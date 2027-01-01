@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
  * Quick task creation widget with form validation and feedback
  * @returns {JSX.Element} Quick task widget component
  */
-export function QuickTaskWidget() {
+export function QuickTaskWidget({ labelClassName = '' }) {
   const [isOpen, setIsOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [title, setTitle] = useState('');
@@ -110,12 +110,12 @@ export function QuickTaskWidget() {
   return (
     <Popover open={isOpen} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
-        <Button variant="ghost" size="sm" className="h-8">
+        <Button variant="ghost" size="sm" className="h-8" aria-label="Create quick task">
           <Plus className="h-4 w-4 mr-1" />
-          Quick Task
+          <span className={labelClassName}>Quick Task</span>
         </Button>
       </PopoverTrigger>
-      <PopoverContent className="w-80" align="end">
+      <PopoverContent className="w-[calc(100vw-1rem)] sm:w-80" align="end">
         <div className="space-y-3">
           <h4 className="font-medium text-sm">Create Quick Task</h4>
 

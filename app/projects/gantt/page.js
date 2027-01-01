@@ -80,10 +80,10 @@ export default async function ProjectGanttPage({ searchParams }) {
     >
       <div className="space-y-6">
         {/* Header */}
-        <div className="flex items-center justify-between">
-          <div>
-            <h1 className="text-3xl font-bold flex items-center gap-3">
-              <BarChart3 className="h-8 w-8" />
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <h1 className="flex items-center gap-2 text-2xl font-bold sm:gap-3 sm:text-3xl">
+              <BarChart3 className="h-6 w-6 shrink-0 sm:h-8 sm:w-8" />
               Gantt Timeline View
             </h1>
             <p className="text-muted-foreground">Project timelines, dependencies, and progress visualization</p>
@@ -91,12 +91,12 @@ export default async function ProjectGanttPage({ searchParams }) {
           
           {/* Project Selector */}
           {projects.length > 1 && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
               <span className="text-sm text-muted-foreground">Project:</span>
               <Select value={selectedProject.id} onValueChange={(value) => {
                 window.location.href = `/projects/gantt?projectId=${value}`
               }}>
-                <SelectTrigger className="w-64">
+                <SelectTrigger className="w-full sm:w-64">
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
@@ -120,7 +120,7 @@ export default async function ProjectGanttPage({ searchParams }) {
         {/* Project Info */}
         <Card>
           <CardHeader>
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-3">
                 <div 
                   className="w-4 h-4 rounded-full" 

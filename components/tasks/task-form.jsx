@@ -78,7 +78,7 @@ export function TaskForm({ task = null, onSubmit, onCancel }) {
           </div>
 
           {/* Status and Priority */}
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div className="space-y-2">
               <Label>Status</Label>
               <Select value={formData.status} onValueChange={(value) => handleChange('status', value)}>
@@ -133,7 +133,7 @@ export function TaskForm({ task = null, onSubmit, onCancel }) {
             </div>
 
             {formData.trackTime && (
-              <div className="grid grid-cols-2 gap-4 ml-6">
+              <div className="grid grid-cols-1 gap-4 sm:ml-6 sm:grid-cols-2">
                 <div className="space-y-2">
                   <Label htmlFor="estimatedHours">Estimated Hours</Label>
                   <Input

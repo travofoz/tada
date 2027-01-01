@@ -193,7 +193,7 @@ export function TaskEstimator({ onEstimate }) {
             />
           </div>
 
-          <div className="grid grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <Label htmlFor="task-type">Task Type</Label>
               <select
@@ -264,7 +264,7 @@ export function TaskEstimator({ onEstimate }) {
               </CardTitle>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-3 gap-4 mb-6">
+              <div className="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div className="text-center p-4 border rounded">
                   <div className="text-2xl font-bold text-green-600">
                     {formatDuration(estimation.hours.minimum)}

@@ -92,11 +92,11 @@ export function TeamsOverview() {
   return (
     <div className="space-y-6">
       {/* Team Selector */}
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-4">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-4">
           <h2 className="text-2xl font-bold">Teams</h2>
           {activeTeam && (
-            <div className="flex items-center gap-2">
+            <div className="flex flex-wrap items-center gap-2">
               <span className="text-muted-foreground">•</span>
               <span className="font-medium">{activeTeam.name}</span>
               <Badge variant={getRoleBadgeVariant(activeTeam.role)}>
@@ -105,7 +105,7 @@ export function TeamsOverview() {
             </div>
           )}
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button variant="outline" size="sm">
             <Plus className="w-4 h-4 mr-2" />
             Join Team
@@ -128,7 +128,7 @@ export function TeamsOverview() {
                 variant={activeTeam?.id === team.id ? 'default' : 'outline'}
                 size="sm"
                 onClick={() => setActiveTeam(team)}
-                className="flex items-center gap-2 whitespace-nowrap"
+                className="flex shrink-0 items-center gap-2 whitespace-nowrap"
               >
                 <RoleIcon className="w-4 h-4" />
                 {team.name}
@@ -141,7 +141,7 @@ export function TeamsOverview() {
       {activeTeam && (
         <>
           {/* View Selector */}
-          <div className="flex items-center gap-2 border-b">
+          <div className="flex items-center gap-2 overflow-x-auto border-b">
             <Button
               variant={activeView === 'chat' ? 'default' : 'ghost'}
               size="sm"
